@@ -6,6 +6,7 @@ import {
   PARTICIPANTES,
   PRAZO,
   PREMIO,
+  corDoAvatar,
   iniciais,
   indiceAleatorio,
   type Participante,
@@ -428,10 +429,88 @@ function Roleta({ itens, posicao, parado }: { itens: Participante[]; posicao: nu
   );
 }
 
+const G = {
+  cartao: "#2D2E31",
+  texto: "#E3E3E3",
+  suave: "#9AA0A6",
+  estrela: "#FBBC04",
+  pilula: "#3C4043",
+};
+const FONTE_GOOGLE = "Roboto, 'Google Sans', Arial, sans-serif";
+
+/** Avatar redondo: foto, se houver; senão a primeira letra num círculo colorido. */
+function AvatarCartao({ p }: { p: Participante }) {
+  const [erro, setErro] = useState(false);
+  const base: CSSProperties = {
+    width: 56,
+    height: 56,
+    borderRadius: "50%",
+    flexShrink: 0,
+    overflow: "hidden",
+    display: "grid",
+    placeItems: "center",
+    color: "#fff",
+    fontSize: 26,
+    fontWeight: 500,
+    background: corDoAvatar(p.nome),
+  };
+  if (p.foto && !erro) {
+    return (
+      <div style={base}>
+        <img src={p.foto} alt={p.nome} onError={() => setErro(true)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      </div>
+    );
+  }
+  return <div style={base}>{(p.nome.match(/\p{L}|\p{N}/u)?.[0] ?? "?").toUpperCase()}</div>;
+}
+
+/** Cartão do ganhador no formato de uma avaliação do Google. */
+function CartaoAvaliacao({ p }: { p: Participante }) {
+  return (
+    <div
+      className="sorteio-entrada"
+      style={{
+        width: "100%",
+        boxSizing: "border-box",
+        textAlign: "left",
+        background: G.cartao,
+        color: G.texto,
+        borderRadius: 24,
+        padding: "20px 20px 22px",
+        fontFamily: FONTE_GOOGLE,
+        boxShadow: "0 0 0 2px rgba(212,175,95,.55), 0 20px 60px rgba(0,0,0,.55)",
+        display: "grid",
+        gap: 14,
+      }}
+    >
+      <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
+        <AvatarCartao p={p} />
+        <div style={{ minWidth: 0, display: "grid", gap: 2 }}>
+          <div style={{ fontSize: 20, lineHeight: 1.25, overflowWrap: "anywhere" }}>{p.nome}</div>
+          {p.info && <div style={{ fontSize: 15, color: G.suave }}>{p.info}</div>}
+        </div>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 12px" }}>
+        <span style={{ color: G.estrela, fontSize: 20, letterSpacing: 1, lineHeight: 1 }} aria-label="5 estrelas">
+          ★★★★★
+        </span>
+        {p.quando && <span style={{ color: G.suave, fontSize: 15 }}>{p.quando}</span>}
+        <span style={{ background: G.pilula, borderRadius: 999, padding: "4px 12px", fontSize: 14, fontWeight: 500 }}>
+          Nova
+        </span>
+      </div>
+      {p.texto && <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>{p.texto}</p>}
+    </div>
+  );
+}
+
 function Resultado({ ganhador }: { ganhador: Participante }) {
   return (
-    <div style={{ display: "grid", gap: 14, justifyItems: "center", textAlign: "center" }}>
-      <Foto p={ganhador} tamanho={170} />
+    <div style={{ width: "100%", display: "grid", gap: 16, justifyItems: "center", textAlign: "center" }}>
+      <style>{`
+        @keyframes sorteio-entrada { from { opacity: 0; transform: scale(.85) translateY(12px); } to { opacity: 1; transform: none; } }
+        .sorteio-entrada { animation: sorteio-entrada .6s cubic-bezier(.2,1.4,.4,1) both; }
+      `}</style>
       <span
         style={{
           display: "inline-flex",
@@ -445,13 +524,12 @@ function Resultado({ ganhador }: { ganhador: Participante }) {
       >
         <Trophy size={16} /> Temos um ganhador
       </span>
-      <h2 style={{ margin: 0, fontSize: "clamp(26px, 7vw, 36px)", lineHeight: 1.15, fontWeight: 700 }}>
-        {ganhador.nome}
+      <CartaoAvaliacao p={ganhador} />
+      <h2 style={{ margin: "4px 0 0", fontSize: "clamp(24px, 6.5vw, 32px)", lineHeight: 1.2, fontWeight: 700 }}>
+        {ganhador.nome} <span style={{ color: C.ouro }}>ganhou o sorteio!</span> 🎉
       </h2>
-      <p style={{ margin: 0, fontSize: 18 }}>ganhou o sorteio! 🎉</p>
       <div
         style={{
-          marginTop: 6,
           padding: "14px 18px",
           borderRadius: 16,
           border: `1px dashed ${C.ouro}`,
