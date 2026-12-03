@@ -34,7 +34,7 @@ export const Route = createFileRoute("/sorteio")({
 const DURACAO_MS = 15_000;
 const ALTURA_ITEM = 62;
 const ITENS_NA_ROLETA = 160;
-const CHAVE_HISTORICO = "welke-sorteio-historico";
+const CHAVE_HISTORICO = "welke-sorteio-historico-v2";
 
 const TITULO = "'Anton', 'Bebas Neue', Impact, sans-serif";
 const TEXTO = "'Montserrat', ui-sans-serif, system-ui, sans-serif";
