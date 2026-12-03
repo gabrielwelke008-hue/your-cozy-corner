@@ -18,6 +18,9 @@ export type Participante = {
 export const PREMIO = "Voucher de R$\u00a080";
 /** Último dia para o ganhador agendar e usar o voucher. */
 export const PRAZO = new Date(2026, 11, 16, 23, 59, 59); // 16/12/2026
+/** Dia em que o sorteio acontece. */
+export const DATA_SORTEIO = new Date(2026, 11, 3); // 03/12/2026
+export const INSTAGRAM = "@WELKEBARBERSPA";
 
 export const PARTICIPANTES: Participante[] = [
   { nome: "Natann5_nk", info: "1 avaliação", quando: "6 horas atrás", texto: "Melhor barbeiro de p.a city" },
