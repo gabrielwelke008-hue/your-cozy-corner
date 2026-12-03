@@ -57,7 +57,10 @@ export function somComemoracao() {
 }
 
 /** Chuva de confete em tela cheia. */
-export function soltarConfete(duracaoMs = 3200) {
+export function soltarConfete(
+  duracaoMs = 3200,
+  cores = ["#E06A86", "#F4A7B7", "#FFFFFF", "#B8445F", "#FBD3DC", "#1F1F1F"],
+) {
   if (typeof window === "undefined") return;
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -81,7 +84,6 @@ export function soltarConfete(duracaoMs = 3200) {
   canvas.height = H * dpr;
   c.scale(dpr, dpr);
 
-  const cores = ["#E06A86", "#F4A7B7", "#FFFFFF", "#B8445F", "#FBD3DC", "#1F1F1F"];
   const pecas = Array.from({ length: 160 }, (_, i) => {
     const doLado = i % 2 === 0;
     return {
@@ -127,4 +129,11 @@ export function soltarConfete(duracaoMs = 3200) {
     else canvas.remove();
   };
   requestAnimationFrame(passo);
+}
+
+/** "Tique" curtinho de roleta, a cada nome que passa no sorteio. */
+export function somTique() {
+  const ac = audio();
+  if (!ac) return;
+  nota(ac, 1800, 0, 0.035, 0.05, "square");
 }

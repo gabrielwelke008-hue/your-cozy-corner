@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LimpezaRouteImport } from './routes/limpeza'
+import { Route as SorteioRouteImport } from './routes/sorteio'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const LimpezaRoute = LimpezaRouteImport.update({
   path: '/limpeza',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SorteioRoute = SorteioRouteImport.update({
+  id: '/sorteio',
+  path: '/sorteio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/limpeza': typeof LimpezaRoute
+  '/sorteio': typeof SorteioRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/limpeza': typeof LimpezaRoute
+  '/sorteio': typeof SorteioRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/limpeza': typeof LimpezaRoute
+  '/sorteio': typeof SorteioRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/limpeza'
+  fullPaths: '/' | '/limpeza' | '/sorteio'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/limpeza'
-  id: '__root__' | '/' | '/limpeza'
+  to: '/' | '/limpeza' | '/sorteio'
+  id: '__root__' | '/' | '/limpeza' | '/sorteio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LimpezaRoute: typeof LimpezaRoute
+  SorteioRoute: typeof SorteioRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,23 +75,21 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LimpezaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sorteio': {
+      id: '/sorteio'
+      path: '/sorteio'
+      fullPath: '/sorteio'
+      preLoaderRoute: typeof SorteioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LimpezaRoute: LimpezaRoute,
+  SorteioRoute: SorteioRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
