@@ -1,23 +1,32 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   AlertTriangle,
+  ArrowRight,
   Check,
   ChevronDown,
   Clock,
-  ListOrdered,
   Package,
   RotateCcw,
-  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 
 import { REGRAS_DE_OURO, TAREFAS, type Tarefa } from "@/lib/limpeza-tarefas";
+import { somComemoracao, somTarefa, soltarConfete } from "@/lib/comemoracao";
 
 export const Route = createFileRoute("/limpeza")({
   head: () => ({
     meta: [
       { title: "Checklist de Limpeza · Barbearia Welke" },
       { name: "description", content: "Padrão de limpeza diária da Barbearia Welke." },
+    ],
+    links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap",
+      },
     ],
   }),
   component: ChecklistLimpeza,
@@ -48,25 +57,102 @@ function hora(iso?: string) {
   return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
-// Cores do padrão visual Welke (usadas via style para não sofrer com o tema global).
+// Paleta rosé (aplicada via style para não sofrer com o tema global do projeto).
 const C = {
-  fundo: "#F4F2ED",
-  cartao: "#FFFFFF",
-  tinta: "#1D1C1A",
-  suave: "#6B675F",
-  linha: "#E4E0D7",
-  ouro: "#9C7A3C",
-  ok: "#2E7D4F",
-  okFundo: "#EEF6F1",
-  alerta: "#9A5B13",
-  alertaFundo: "#FBF4E8",
+  tinta: "#1F1B1C",
+  suave: "#7A5F66",
+  rosa: "#E06A86",
+  rosaEscuro: "#B8445F",
+  rosaClaro: "#FBE3E8",
+  pilula: "#1F1F1F",
+  alertaFundo: "#FFF1F4",
+  alertaTexto: "#9C344E",
 };
+
+const FONTE = "'Poppins', ui-sans-serif, system-ui, sans-serif";
+
+const vidro: CSSProperties = {
+  background: "rgba(255,255,255,.42)",
+  backdropFilter: "blur(22px) saturate(140%)",
+  WebkitBackdropFilter: "blur(22px) saturate(140%)",
+  border: "1px solid rgba(255,255,255,.7)",
+  boxShadow: "0 12px 40px rgba(176,64,96,.12)",
+};
+
+const solido: CSSProperties = {
+  background: "rgba(255,255,255,.88)",
+  border: "1px solid rgba(255,255,255,.9)",
+  boxShadow: "0 12px 40px rgba(176,64,96,.10)",
+};
+
+const esferaRosa =
+  "radial-gradient(circle at 32% 28%, #FFE1E7 0%, #F4A7B7 28%, #E06A86 62%, #C24D6B 100%)";
+
+function Fundo({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className="relative min-h-screen overflow-x-clip"
+      style={{
+        background: "linear-gradient(180deg, #E48C9F 0%, #EFB2BD 30%, #F6D6D7 62%, #F8E7E3 100%)",
+        color: C.tinta,
+        fontFamily: FONTE,
+      }}
+    >
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          className="absolute rounded-full"
+          style={{ width: 420, height: 420, right: -170, top: 70, background: esferaRosa, opacity: 0.85 }}
+        />
+        <div
+          className="absolute rounded-full"
+          style={{ width: 360, height: 360, left: -160, bottom: 40, background: esferaRosa, filter: "blur(40px)", opacity: 0.55 }}
+        />
+      </div>
+      <div className="relative">{children}</div>
+    </div>
+  );
+}
+
+function Pilula({
+  children,
+  onClick,
+  disabled,
+  icone = <ArrowRight size={18} />,
+}: {
+  children: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  icone?: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="group inline-flex h-12 items-center rounded-full pl-6 pr-1.5 text-[15px] font-medium transition-transform active:scale-[.98] disabled:cursor-not-allowed"
+      style={{
+        background: disabled ? "rgba(31,31,31,.22)" : C.pilula,
+        color: disabled ? "rgba(255,255,255,.85)" : "#FFFFFF",
+        border: "none",
+      }}
+    >
+      <span className="pr-4">{children}</span>
+      <span
+        className="flex h-9 w-9 items-center justify-center rounded-full transition-transform group-hover:translate-x-0.5"
+        style={{ background: disabled ? "rgba(255,255,255,.25)" : "#FFFFFF", color: disabled ? "#FFFFFF" : C.pilula }}
+      >
+        {icone}
+      </span>
+    </button>
+  );
+}
 
 function ChecklistLimpeza() {
   const [estado, setEstado] = useState<Estado>({ concluidas: [] });
   const [carregado, setCarregado] = useState(false);
   const [aberta, setAberta] = useState<string | null>(null);
   const [verAgradecimento, setVerAgradecimento] = useState(false);
+  const [comemorar, setComemorar] = useState(false);
 
   useEffect(() => {
     const e = lerEstado();
@@ -85,7 +171,7 @@ function ChecklistLimpeza() {
   }, [estado, carregado]);
 
   const total = TAREFAS.length;
-  const feitas = estado.concluidas.length;
+  const feitas = TAREFAS.filter((t) => estado.concluidas.includes(t.id)).length;
   const faltam = total - feitas;
   const tudoPronto = faltam === 0;
 
@@ -96,6 +182,7 @@ function ChecklistLimpeza() {
   );
 
   function alternar(id: string) {
+    if (!estado.concluidas.includes(id)) somTarefa();
     setEstado((e) => {
       const marcada = e.concluidas.includes(id);
       return {
@@ -116,9 +203,13 @@ function ChecklistLimpeza() {
     setEstado((e) => ({ ...e, fim: new Date().toISOString() }));
     setVerAgradecimento(true);
     window.scrollTo({ top: 0 });
+    setComemorar(true);
+    somComemoracao();
+    soltarConfete();
   }
 
   function novaLimpeza() {
+    setComemorar(false);
     setEstado({ concluidas: [] });
     setAberta(null);
     setVerAgradecimento(false);
@@ -130,6 +221,7 @@ function ChecklistLimpeza() {
       <Agradecimento
         inicio={estado.inicio}
         fim={estado.fim}
+        comemorar={comemorar}
         dataHoje={dataHoje}
         onVoltar={() => setVerAgradecimento(false)}
         onNova={novaLimpeza}
@@ -137,56 +229,84 @@ function ChecklistLimpeza() {
     );
   }
 
+  const pct = Math.round((feitas / total) * 100);
+
   return (
-    <div className="min-h-screen" style={{ background: C.fundo, color: C.tinta }}>
-      <div className="mx-auto max-w-2xl px-4 pb-40 pt-8 sm:pt-12">
-        {/* Cabeçalho */}
-        <header>
-          <div className="flex items-center gap-3">
-            <Monograma />
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[.22em]" style={{ color: C.ouro }}>
-                Barbearia Welke
-              </p>
-              <p className="text-sm" style={{ color: C.suave }}>
-                Padrão de Limpeza
+    <Fundo>
+      <div className="mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
+        {/* Topo */}
+        <div className="flex items-center justify-between">
+          <span className="rounded-full px-4 py-2 text-[13px] font-medium" style={vidro}>
+            Barbearia Welke
+          </span>
+          <span className="text-[13px]" style={{ color: "rgba(31,27,28,.7)" }}>
+            Padrão de limpeza
+          </span>
+        </div>
+
+        {/* Saudação + progresso */}
+        <div className="mt-6 grid gap-3 sm:grid-cols-[1.25fr_1fr]">
+          <div className="rounded-[28px] p-6" style={vidro}>
+            <p className="text-sm first-letter:uppercase" style={{ color: C.suave }}>
+              {dataHoje}
+            </p>
+            <h1 className="mt-3 text-[44px] font-light leading-[1.02] tracking-[-.03em]">
+              Olá,
+              <br />
+              <span style={{ color: C.rosaEscuro }}>{NOME}</span>
+            </h1>
+            <p className="mt-3 text-sm" style={{ color: C.suave }}>
+              Suas tarefas de hoje, na ordem certa.
+            </p>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-[28px] p-6" style={solido}>
+            <p className="text-sm" style={{ color: C.suave }}>
+              Progresso
+            </p>
+            <p className="mt-2 text-[48px] font-light leading-none tracking-[-.03em] tabular-nums">
+              {feitas}
+              <span style={{ color: "rgba(31,27,28,.3)" }}>/{total}</span>
+            </p>
+            <div className="mt-5">
+              <div className="h-2.5 overflow-hidden rounded-full" style={{ background: C.rosaClaro }}>
+                <div
+                  className="h-full rounded-full transition-[width] duration-500"
+                  style={{ width: `${pct}%`, background: `linear-gradient(90deg, #F4A7B7, ${C.rosa})` }}
+                />
+              </div>
+              <p className="mt-2 text-xs" style={{ color: C.suave }}>
+                {pct}% concluído
               </p>
             </div>
           </div>
-
-          <h1 className="mt-8 text-[28px] font-semibold leading-tight tracking-tight sm:text-3xl">
-            Olá, {NOME}
-          </h1>
-          <p className="mt-1 text-[15px] first-letter:uppercase" style={{ color: C.suave }}>
-            {dataHoje} · tarefas do dia
-          </p>
-
-          <Progresso feitas={feitas} total={total} />
-        </header>
+        </div>
 
         {/* Regras de ouro */}
-        <div
-          className="mt-6 rounded-xl border p-5"
-          style={{ background: C.cartao, borderColor: C.linha }}
-        >
+        <div className="mt-3 rounded-[28px] p-6" style={vidro}>
           <div className="flex items-center gap-2">
-            <ShieldCheck size={18} style={{ color: C.ouro }} />
-            <h2 className="text-[15px] font-semibold">Regras de ouro</h2>
+            <Sparkles size={18} style={{ color: C.rosaEscuro }} />
+            <h2 className="text-base font-medium">Regras de ouro</h2>
           </div>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {REGRAS_DE_OURO.map((r) => (
-              <li key={r.titulo} className="text-sm leading-snug">
-                <span className="font-semibold">{r.titulo}.</span>{" "}
-                <span style={{ color: C.suave }}>{r.texto}</span>
+              <li key={r.titulo} className="rounded-2xl p-4 text-sm leading-snug" style={{ background: "rgba(255,255,255,.55)" }}>
+                <span className="block font-medium">{r.titulo}</span>
+                <span className="mt-1 block" style={{ color: C.suave }}>
+                  {r.texto}
+                </span>
               </li>
             ))}
           </ul>
         </div>
 
         {/* Lista de tarefas */}
-        <h2 className="mt-8 text-[11px] font-semibold uppercase tracking-[.16em]" style={{ color: C.suave }}>
-          Lista de tarefas · siga a ordem
-        </h2>
+        <div className="mt-8 flex items-end justify-between px-1">
+          <h2 className="text-[26px] font-light tracking-[-.02em]">Tarefas do dia</h2>
+          <span className="pb-1 text-[13px]" style={{ color: "rgba(31,27,28,.65)" }}>
+            siga a ordem
+          </span>
+        </div>
         <ol className="mt-3 space-y-3">
           {TAREFAS.map((t, i) => (
             <ItemTarefa
@@ -204,71 +324,25 @@ function ChecklistLimpeza() {
       </div>
 
       {/* Barra de finalização */}
-      <div
-        className="fixed inset-x-0 bottom-0 z-20 border-t"
-        style={{ background: "rgba(244,242,237,.96)", borderColor: C.linha, backdropFilter: "blur(8px)" }}
-      >
-        <div className="mx-auto flex max-w-2xl items-center gap-4 px-4 py-4">
-          <p className="flex-1 text-sm" style={{ color: C.suave }}>
+      <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-full py-2 pl-5 pr-2" style={vidro}>
+          <p className="flex-1 text-sm">
             {tudoPronto ? (
-              <span className="font-medium" style={{ color: C.ok }}>
-                Todas as tarefas concluídas.
+              <span className="font-medium" style={{ color: C.rosaEscuro }}>
+                Tudo pronto!
               </span>
             ) : (
-              <>
-                Faltam <strong style={{ color: C.tinta }}>{faltam}</strong>{" "}
-                {faltam === 1 ? "tarefa" : "tarefas"}
-              </>
+              <span style={{ color: C.suave }}>
+                Faltam <strong style={{ color: C.tinta }}>{faltam}</strong> {faltam === 1 ? "tarefa" : "tarefas"}
+              </span>
             )}
           </p>
-          <button
-            type="button"
-            onClick={finalizar}
-            disabled={!tudoPronto}
-            className="h-12 rounded-lg px-6 text-[15px] font-semibold transition-opacity disabled:cursor-not-allowed"
-            style={{
-              background: tudoPronto ? C.tinta : "#D6D2C9",
-              color: tudoPronto ? "#FFFFFF" : "#8C877D",
-              border: "none",
-            }}
-          >
-            Finalizar limpeza
-          </button>
+          <Pilula onClick={finalizar} disabled={!tudoPronto}>
+            Finalizar
+          </Pilula>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Monograma() {
-  return (
-    <div
-      className="flex h-11 w-11 items-center justify-center rounded-full font-serif text-xl font-semibold"
-      style={{ background: C.tinta, color: "#F4E9D2" }}
-      aria-hidden
-    >
-      W
-    </div>
-  );
-}
-
-function Progresso({ feitas, total }: { feitas: number; total: number }) {
-  const pct = Math.round((feitas / total) * 100);
-  return (
-    <div className="mt-6">
-      <div className="flex items-baseline justify-between text-sm">
-        <span className="font-medium">
-          {feitas} de {total} concluídas
-        </span>
-        <span style={{ color: C.suave }}>{pct}%</span>
-      </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: C.linha }}>
-        <div
-          className="h-full rounded-full transition-[width] duration-500"
-          style={{ width: `${pct}%`, background: pct === 100 ? C.ok : C.ouro }}
-        />
-      </div>
-    </div>
+    </Fundo>
   );
 }
 
@@ -292,33 +366,31 @@ function ItemTarefa({
   const painelId = `painel-${tarefa.id}`;
   return (
     <li
-      className="overflow-hidden rounded-xl border transition-colors"
-      style={{
-        background: concluida ? C.okFundo : C.cartao,
-        borderColor: concluida ? "#C9E2D3" : aberta ? "#CFC8B8" : C.linha,
-      }}
+      className="overflow-hidden rounded-[24px] transition-all"
+      style={aberta ? solido : { ...vidro, background: concluida ? "rgba(255,255,255,.62)" : vidro.background }}
     >
       <div className="flex items-stretch">
         {/* Caixa de conclusão — área própria, separada da seta */}
-        <div className="flex items-center pl-3 pr-3 sm:pl-4">
+        <div className="flex items-center pl-4 pr-3">
           <button
             type="button"
             role="checkbox"
             aria-checked={concluida}
             aria-label={`Marcar "${tarefa.titulo}" como concluída`}
             onClick={onAlternar}
-            className="flex h-8 w-8 items-center justify-center rounded-md transition-colors"
+            className="flex h-9 w-9 items-center justify-center rounded-full transition-all active:scale-90"
             style={{
-              border: `2px solid ${concluida ? C.ok : "#BDB6A6"}`,
-              background: concluida ? C.ok : "#FFFFFF",
+              border: concluida ? "2px solid transparent" : `2px solid ${C.rosa}`,
+              background: concluida ? `linear-gradient(135deg, #F08AA1, ${C.rosaEscuro})` : "rgba(255,255,255,.85)",
               color: "#FFFFFF",
+              boxShadow: concluida ? "0 6px 16px rgba(184,68,95,.35)" : "none",
             }}
           >
             {concluida && <Check size={18} strokeWidth={3} />}
           </button>
         </div>
 
-        <div className="my-3 w-px" style={{ background: C.linha }} aria-hidden />
+        <div className="my-4 w-px" style={{ background: "rgba(184,68,95,.18)" }} aria-hidden />
 
         {/* Nome + seta — abre e recolhe as instruções */}
         <button
@@ -326,37 +398,43 @@ function ItemTarefa({
           onClick={onAbrir}
           aria-expanded={aberta}
           aria-controls={painelId}
-          className="flex min-h-[68px] flex-1 items-center gap-3 py-3 pl-4 pr-3 text-left sm:pr-4"
-          style={{ background: "transparent", border: "none" }}
+          className="flex min-h-[72px] flex-1 items-center gap-3 py-3 pl-4 pr-3 text-left"
+          style={{ background: "transparent", border: "none", color: C.tinta }}
         >
           <span className="flex-1">
             <span
-              className="block text-[15px] font-semibold leading-snug sm:text-base"
+              className="block text-[15px] font-medium leading-snug"
               style={{
-                color: concluida ? C.suave : C.tinta,
+                color: concluida ? "rgba(31,27,28,.45)" : C.tinta,
                 textDecoration: concluida ? "line-through" : "none",
               }}
             >
-              <span style={{ color: C.ouro }} className="mr-1.5 tabular-nums">
+              <span className="mr-1.5 tabular-nums" style={{ color: C.rosa }}>
                 {String(numero).padStart(2, "0")}
               </span>
               {tarefa.titulo}
             </span>
-            <span className="mt-1 flex items-center gap-3 text-xs" style={{ color: C.suave }}>
+            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" style={{ color: C.suave }}>
               <span>{tarefa.area}</span>
               <span className="inline-flex items-center gap-1">
                 <Clock size={12} /> ~{tarefa.minutos} min
               </span>
               {concluida && (
-                <span className="font-semibold" style={{ color: C.ok }}>
+                <span
+                  className="rounded-full px-2 py-0.5 font-medium"
+                  style={{ background: C.rosaClaro, color: C.rosaEscuro }}
+                >
                   Concluída
                 </span>
               )}
             </span>
           </span>
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors"
-            style={{ background: aberta ? C.tinta : C.fundo, color: aberta ? "#FFFFFF" : C.tinta }}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors"
+            style={{
+              background: aberta ? C.pilula : "rgba(255,255,255,.85)",
+              color: aberta ? "#FFFFFF" : C.tinta,
+            }}
           >
             <ChevronDown
               size={18}
@@ -374,66 +452,50 @@ function ItemTarefa({
         style={{ gridTemplateRows: aberta ? "1fr" : "0fr" }}
       >
         <div className="overflow-hidden">
-          <div className="border-t px-4 pb-5 pt-5 sm:px-6" style={{ borderColor: C.linha, background: C.cartao }}>
+          <div className="px-5 pb-5 pt-2 sm:px-6">
+            <div className="h-px" style={{ background: "rgba(184,68,95,.14)" }} />
+
             <Bloco icone={<Package size={16} />} titulo="Materiais">
-              <ul className="space-y-1.5">
+              <ul className="flex flex-wrap gap-2">
                 {tarefa.materiais.map((m) => (
-                  <li key={m} className="flex gap-2 text-sm leading-snug">
-                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: C.ouro }} />
+                  <li
+                    key={m}
+                    className="rounded-2xl px-3 py-2 text-sm leading-snug"
+                    style={{ background: C.rosaClaro, color: "#5B3B44" }}
+                  >
                     {m}
                   </li>
                 ))}
               </ul>
             </Bloco>
 
-            <Bloco icone={<ListOrdered size={16} />} titulo="Passo a passo">
-              <ol className="space-y-2.5">
-                {tarefa.passos.map((p, i) => (
-                  <li key={p} className="flex gap-3 text-sm leading-snug">
-                    <span
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums"
-                      style={{ background: C.fundo, color: C.tinta }}
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="pt-0.5">{p}</span>
-                  </li>
-                ))}
-              </ol>
-            </Bloco>
-
-            <div className="mt-5 rounded-lg p-4" style={{ background: C.alertaFundo }}>
-              <div className="flex items-center gap-2 text-sm font-semibold" style={{ color: C.alerta }}>
+            <div className="mt-5 rounded-[20px] p-4" style={{ background: C.alertaFundo }}>
+              <div className="flex items-center gap-2 text-sm font-medium" style={{ color: C.alertaTexto }}>
                 <AlertTriangle size={16} /> Cuidados
               </div>
               <ul className="mt-2 space-y-1.5">
                 {tarefa.cuidados.map((c) => (
-                  <li key={c} className="flex gap-2 text-sm leading-snug" style={{ color: "#5C3D12" }}>
-                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: C.alerta }} />
+                  <li key={c} className="flex gap-2 text-sm leading-snug" style={{ color: "#6E2A3C" }}>
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: C.rosa }} />
                     {c}
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={onAbrir}
-                className="h-11 rounded-lg px-4 text-sm font-medium"
-                style={{ background: "transparent", color: C.suave, border: `1px solid ${C.linha}` }}
+                className="h-12 rounded-full px-5 text-sm"
+                style={{ background: "transparent", color: C.suave, border: "1px solid rgba(184,68,95,.25)" }}
               >
-                Recolher instruções
+                Recolher
               </button>
               {!concluida && (
-                <button
-                  type="button"
-                  onClick={onConcluir}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold"
-                  style={{ background: C.ok, color: "#FFFFFF", border: "none" }}
-                >
-                  <Check size={16} strokeWidth={3} /> Marcar como concluída
-                </button>
+                <Pilula onClick={onConcluir} icone={<Check size={18} strokeWidth={3} />}>
+                  Marcar como concluída
+                </Pilula>
               )}
             </div>
           </div>
@@ -445,9 +507,9 @@ function ItemTarefa({
 
 function Bloco({ icone, titulo, children }: { icone: ReactNode; titulo: string; children: ReactNode }) {
   return (
-    <div className="mt-5 first:mt-0">
-      <div className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.16em]" style={{ color: C.suave }}>
-        <span style={{ color: C.ouro }}>{icone}</span>
+    <div className="mt-5">
+      <div className="mb-3 flex items-center gap-2 text-sm font-medium">
+        <span style={{ color: C.rosa }}>{icone}</span>
         {titulo}
       </div>
       {children}
@@ -458,79 +520,77 @@ function Bloco({ icone, titulo, children }: { icone: ReactNode; titulo: string; 
 function Agradecimento({
   inicio,
   fim,
+  comemorar,
   dataHoje,
   onVoltar,
   onNova,
 }: {
   inicio: string | undefined;
   fim: string;
+  comemorar: boolean;
   dataHoje: string;
   onVoltar: () => void;
   onNova: () => void;
 }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center px-4 py-12"
-      style={{ background: C.fundo, color: C.tinta }}
-    >
-      <div
-        className="w-full max-w-md rounded-2xl border p-8 text-center sm:p-10"
-        style={{ background: C.cartao, borderColor: C.linha }}
-      >
+    <Fundo>
+      <div className="flex min-h-screen items-center justify-center px-4 py-12">
         <div
-          className="mx-auto flex h-16 w-16 items-center justify-center rounded-full"
-          style={{ background: C.okFundo, color: C.ok }}
+          className={`w-full max-w-md rounded-[32px] p-8 text-center sm:p-10 ${comemorar ? "welke-sobe" : ""}`}
+          style={solido}
         >
-          <Check size={32} strokeWidth={2.5} />
-        </div>
-        <p className="mt-6 text-[11px] font-semibold uppercase tracking-[.22em]" style={{ color: C.ouro }}>
-          Barbearia Welke
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Obrigado, {NOME}!</h1>
-        <p className="mt-3 text-[15px] leading-relaxed" style={{ color: C.suave }}>
-          A barbearia está limpa e pronta para receber os clientes. Seu cuidado faz parte da
-          experiência Welke.
-        </p>
-
-        <div className="mt-8 grid grid-cols-3 border-y py-4" style={{ borderColor: C.linha }}>
-          <Dado rotulo="Tarefas" valor={`${TAREFAS.length}/${TAREFAS.length}`} />
-          <Dado rotulo="Início" valor={hora(inicio)} />
-          <Dado rotulo="Fim" valor={hora(fim)} />
-        </div>
-        <p className="mt-4 text-xs first-letter:uppercase" style={{ color: C.suave }}>
-          {dataHoje}
-        </p>
-
-        <div className="mt-8 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={onVoltar}
-            className="h-12 rounded-lg text-[15px] font-semibold"
-            style={{ background: C.tinta, color: "#FFFFFF", border: "none" }}
+          <div
+            className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full ${comemorar ? "welke-pop" : ""}`}
+            style={{ background: esferaRosa, color: "#FFFFFF", boxShadow: "0 14px 34px rgba(194,77,107,.35)" }}
           >
-            Ver lista do dia
-          </button>
-          <button
-            type="button"
-            onClick={onNova}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium"
-            style={{ background: "transparent", color: C.suave, border: `1px solid ${C.linha}` }}
-          >
-            <RotateCcw size={14} /> Iniciar nova limpeza
-          </button>
+            <Check size={36} strokeWidth={2.5} />
+          </div>
+          <p className="mt-6 text-sm" style={{ color: C.suave }}>
+            Barbearia Welke
+          </p>
+          <h1 className="mt-1 text-[40px] font-light leading-[1.05] tracking-[-.03em]">
+            Obrigado,
+            <br />
+            <span style={{ color: C.rosaEscuro }}>{NOME}!</span>
+          </h1>
+          <p className="mt-4 text-[15px] leading-relaxed" style={{ color: C.suave }}>
+            A barbearia está limpa e pronta para receber os clientes. Seu cuidado faz parte da
+            experiência Welke.
+          </p>
+
+          <div className="mt-8 grid grid-cols-3 gap-2">
+            <Dado rotulo="Tarefas" valor={`${TAREFAS.length}/${TAREFAS.length}`} />
+            <Dado rotulo="Início" valor={hora(inicio)} />
+            <Dado rotulo="Fim" valor={hora(fim)} />
+          </div>
+          <p className="mt-4 text-xs first-letter:uppercase" style={{ color: C.suave }}>
+            {dataHoje}
+          </p>
+
+          <div className="mt-8 flex flex-col items-center gap-3">
+            <Pilula onClick={onVoltar}>Ver lista do dia</Pilula>
+            <button
+              type="button"
+              onClick={onNova}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm"
+              style={{ background: "transparent", color: C.suave, border: "1px solid rgba(184,68,95,.25)" }}
+            >
+              <RotateCcw size={14} /> Iniciar nova limpeza
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </Fundo>
   );
 }
 
 function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
-    <div>
-      <p className="text-[11px] uppercase tracking-[.14em]" style={{ color: C.suave }}>
+    <div className="rounded-2xl py-3" style={{ background: C.rosaClaro }}>
+      <p className="text-xs" style={{ color: C.suave }}>
         {rotulo}
       </p>
-      <p className="mt-1 text-lg font-semibold tabular-nums">{valor}</p>
+      <p className="mt-1 text-lg font-medium tabular-nums">{valor}</p>
     </div>
   );
 }
