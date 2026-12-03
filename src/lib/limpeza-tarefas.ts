@@ -14,14 +14,7 @@ export const REGRAS_DE_OURO: { titulo: string; texto: string }[] = [
   { titulo: "De cima para baixo", texto: "Sempre comece pelo alto. A sujeira cai e o chão fica por último." },
   { titulo: "Seco antes do úmido", texto: "Tire poeira e cabelo primeiro. Depois use pano úmido." },
   { titulo: "Um produto por vez", texto: "Nunca misture produtos. Use um, enxágue, e só depois outro." },
-  { titulo: "Cada pano no seu lugar", texto: "Respeite as cores dos panos. Pano do banheiro não sai do banheiro." },
-];
-
-export const CORES_DE_PANO: { cor: string; hex: string; uso: string }[] = [
-  { cor: "Azul", hex: "#2F6FB5", uso: "Vidros e espelhos" },
-  { cor: "Amarelo", hex: "#D9A520", uso: "Bancadas, móveis e poltrona" },
-  { cor: "Verde", hex: "#3E8E5A", uso: "Cafeteira e bebedouro" },
-  { cor: "Vermelho", hex: "#C0392B", uso: "Somente banheiro" },
+  { titulo: "Cada pano no seu lugar", texto: "Use panos separados para cada área. Pano do banheiro não sai do banheiro." },
 ];
 
 export const TAREFAS: Tarefa[] = [
@@ -32,7 +25,7 @@ export const TAREFAS: Tarefa[] = [
     minutos: 10,
     materiais: [
       "Limpa-vidros",
-      "2 panos de microfibra azuis (um para limpar, um para secar)",
+      "2 panos de microfibra (um para limpar, um para secar)",
       "Espanador",
     ],
     passos: [
@@ -55,7 +48,7 @@ export const TAREFAS: Tarefa[] = [
     minutos: 10,
     materiais: [
       "Limpa-vidros",
-      "2 panos de microfibra azuis (limpar e secar)",
+      "2 panos de microfibra (limpar e secar)",
       "Álcool 70% para o puxador",
       "Rodo pequeno de vidro (se tiver)",
     ],
@@ -79,14 +72,14 @@ export const TAREFAS: Tarefa[] = [
     minutos: 10,
     materiais: [
       "Borrifador com detergente neutro diluído em água",
-      "Pano de microfibra amarelo",
+      "Pano de microfibra",
       "Pano seco",
       "Álcool 70%",
     ],
     passos: [
       "Desligue e retire tudo da bancada: máquinas, pentes, frascos.",
       "Recolha os cabelos com o pano seco, puxando para uma pá.",
-      "Borrife o detergente e passe o pano amarelo do fundo para a frente.",
+      "Borrife o detergente e passe o pano do fundo para a frente.",
       "Passe o pano úmido só com água para tirar o detergente.",
       "Seque bem toda a superfície.",
       "Finalize com álcool 70% e deixe secar.",
@@ -105,21 +98,21 @@ export const TAREFAS: Tarefa[] = [
     minutos: 8,
     materiais: [
       "Espanador",
-      "Pano de microfibra verde seco",
-      "Pano de microfibra verde levemente úmido (só água)",
+      "Pano de microfibra seco",
+      "Pano de microfibra levemente úmido (só água)",
     ],
     passos: [
       "Desligue a cafeteira da tomada e espere esfriar.",
       "Retire os objetos da prateleira.",
       "Tire a poeira da prateleira de cima para baixo.",
-      "Passe o pano verde úmido e seque em seguida.",
+      "Passe o pano úmido e seque em seguida.",
       "Limpe a cafeteira por fora com o pano úmido e seque.",
       "Recoloque os objetos alinhados e ligue a cafeteira.",
     ],
     cuidados: [
       "Nunca molhe a parte elétrica nem a tomada.",
       "Não use produto com cheiro forte perto do café.",
-      "O pano verde é só desta área e do bebedouro.",
+      "Use panos só desta área e do bebedouro.",
     ],
   },
   {
@@ -129,7 +122,7 @@ export const TAREFAS: Tarefa[] = [
     minutos: 10,
     materiais: [
       "Escova macia ou aspirador",
-      "Pano amarelo úmido com detergente neutro",
+      "Pano úmido com detergente neutro",
       "Pano seco",
       "Álcool 70% (só para as partes de metal)",
     ],
@@ -154,7 +147,7 @@ export const TAREFAS: Tarefa[] = [
     minutos: 10,
     materiais: [
       "Saco de lixo",
-      "Pano amarelo úmido",
+      "Pano úmido",
       "Pano seco",
       "Álcool 70%",
     ],
@@ -178,14 +171,14 @@ export const TAREFAS: Tarefa[] = [
     area: "Área do café",
     minutos: 8,
     materiais: [
-      "Pano de microfibra verde",
+      "Pano de microfibra exclusivo do bebedouro e da cafeteira",
       "Detergente neutro",
       "Escovinha de uso exclusivo do bebedouro",
       "Álcool 70%",
     ],
     passos: [
       "Retire a bandeja de água e lave com detergente.",
-      "Limpe a parte de fora de cima para baixo com o pano verde.",
+      "Limpe a parte de fora de cima para baixo com o pano.",
       "Limpe as torneiras com a escovinha.",
       "Passe álcool 70% por fora das torneiras e deixe secar.",
       "Seque tudo e recoloque a bandeja.",
@@ -193,7 +186,7 @@ export const TAREFAS: Tarefa[] = [
     ],
     cuidados: [
       "Não use cloro nem sapólio no bebedouro.",
-      "O pano verde nunca pode vir do banheiro.",
+      "O pano do bebedouro nunca pode vir do banheiro.",
     ],
   },
   {
@@ -202,7 +195,7 @@ export const TAREFAS: Tarefa[] = [
     area: "Banheiro",
     minutos: 20,
     materiais: [
-      "Kit vermelho exclusivo do banheiro: luvas, pano vermelho, balde e escova sanitária",
+      "Kit exclusivo do banheiro: luvas, pano, balde e escova sanitária",
       "Desinfetante",
       "Água sanitária (somente no vaso, sozinha)",
       "Limpa-vidros e 1 pano guardado só para o espelho do banheiro",
@@ -214,15 +207,15 @@ export const TAREFAS: Tarefa[] = [
       "Aplique o produto dentro do vaso e deixe agir.",
       "Enquanto age, limpe de cima para baixo: espelho, prateleiras, pia e torneira.",
       "Esfregue o vaso por dentro com a escova e dê descarga.",
-      "Limpe por fora do vaso: tampa, assento e base, com o pano vermelho.",
+      "Limpe por fora do vaso: tampa, assento e base, com o pano do kit do banheiro.",
       "Limpe o piso por último, do fundo para a porta.",
       "Reponha papel higiênico, papel toalha e sabonete.",
-      "Lave o kit vermelho, guarde separado e lave as mãos.",
+      "Lave o kit do banheiro, guarde separado e lave as mãos.",
     ],
     cuidados: [
       "NUNCA misture água sanitária com desinfetante, multiuso, vinagre ou amônia: forma gás tóxico.",
       "Use um produto, enxágue com água, e só então use outro.",
-      "Nada do kit vermelho sai do banheiro.",
+      "Nada do kit do banheiro sai do banheiro.",
     ],
   },
   {

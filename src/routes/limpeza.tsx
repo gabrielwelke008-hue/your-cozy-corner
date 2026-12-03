@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { CORES_DE_PANO, REGRAS_DE_OURO, TAREFAS, type Tarefa } from "@/lib/limpeza-tarefas";
+import { REGRAS_DE_OURO, TAREFAS, type Tarefa } from "@/lib/limpeza-tarefas";
 
 export const Route = createFileRoute("/limpeza")({
   head: () => ({
@@ -181,20 +181,6 @@ function ChecklistLimpeza() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 border-t pt-4" style={{ borderColor: C.linha }}>
-            <p className="text-[11px] font-semibold uppercase tracking-[.16em]" style={{ color: C.suave }}>
-              Cores dos panos
-            </p>
-            <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {CORES_DE_PANO.map((p) => (
-                <li key={p.cor} className="flex items-center gap-2 text-sm">
-                  <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: p.hex }} />
-                  <span className="font-medium">{p.cor}</span>
-                  <span style={{ color: C.suave }}>— {p.uso}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
 
         {/* Lista de tarefas */}
