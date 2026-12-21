@@ -62,6 +62,12 @@ h1.big span{display:block;white-space:nowrap}h1.big{font-size:clamp(28px,8vw,58p
 .price span{font-size:.4em;vertical-align:.9em;margin-right:4px}
 .old{color:var(--mute);text-decoration:line-through;font-size:18px}
 .save{display:inline-block;background:var(--ok);color:#fff;font-weight:700;border-radius:8px;padding:4px 10px;font-size:14px;margin:8px 0 18px}
+.steps{text-align:left;margin:22px 0 0;padding:20px;border-radius:18px;background:var(--soft);counter-reset:n;list-style:none}
+.steps li{counter-increment:n;position:relative;padding:6px 0 6px 40px}
+.steps li::before{content:counter(n);position:absolute;left:0;top:4px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.coupon{display:inline-flex;align-items:center;gap:8px;margin-top:6px}
+.coupon code{font:700 20px/1 Inter,sans-serif;letter-spacing:.08em;border:2px dashed var(--red);color:var(--red);padding:8px 14px;border-radius:10px}
+.coupon button{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer}
 .alone{margin-top:14px;font-size:15px;color:var(--mute)}.alone a{color:var(--mute)}
 details{border-bottom:1px solid var(--line);padding:18px 0}
 summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px;align-items:center}
@@ -180,6 +186,12 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
         <div class="save">Você economiza R$ 16,39</div><br>
         <a class="btn cta-combo" href="#">Quero as duas mentorias</a>
         <p class="alone" style="margin-top:10px">Garantia de 7 dias · Acesso imediato</p>
+        <ol class="steps" aria-label="Como levar as duas">
+          <li>Clique no botão e vá para o pagamento</li>
+          <li>Lá embaixo, marque o <b>Anti-Sanfona</b></li>
+          <li>Coloque o cupom e clique em aplicar:<br><span class="coupon"><code id="cupom">JAPA1</code><button type="button" id="copiar">Copiar</button></span></li>
+          <li>Pronto: as duas por R$ 18,37. É só finalizar.</li>
+        </ol>
         <p class="alone">Prefere só uma? <a class="cta-rj" href="#">Receita Japonesa por R$ 19,87</a> · <a class="cta-as" href="#">Anti-Sanfona por R$ 14,89</a></p>
       </div>
     </div>
@@ -189,6 +201,7 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
 <section>
   <div class="wrap" style="max-width:820px">
     <h2>Perguntas frequentes</h2>
+    <details><summary>Como eu levo as duas pelo preço de uma?</summary><p>No pagamento, marque o Anti-Sanfona lá embaixo, digite o cupom JAPA1 e clique em aplicar. O desconto entra na hora e é só finalizar a compra.</p></details>
     <details><summary>Como funciona a garantia?</summary><p>Se em 7 dias você não perder pelo menos 3 kg, devolvemos todo o valor pago. E seguimos te acompanhando até você chegar lá.</p></details>
     <details><summary>A mentoria é individual?</summary><p>Sim. A gente entende como é o seu dia a dia e molda o plano a partir dele, ajustando conforme você evolui.</p></details>
     <details><summary>Como recebo o acesso?</summary><p>Logo depois da confirmação do pagamento, você recebe o acesso no seu e-mail.</p></details>
@@ -214,13 +227,19 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
 {
   // Cole aqui os links de checkout
   const LINKS = {
-    combo: "#",   // Receita Japonesa + Anti-Sanfona (R$ 18,37)
+    combo: "#",   // Checkout da Receita Japonesa (lá a pessoa marca o Anti-Sanfona e usa o cupom JAPA1)
     rj: "#",      // Só Receita Japonesa (R$ 19,87)
     as: "#"       // Só Anti-Sanfona (R$ 14,89)
   };
   const set = (cls, url) => document.querySelectorAll(cls).forEach(a => {
     if (url !== "#") { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
     else if (!a.getAttribute("href").startsWith("#oferta")) a.href = "#oferta";
+  });
+  const cb = document.getElementById("copiar");
+  cb.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText("JAPA1"); cb.textContent = "Copiado!"; }
+    catch { cb.textContent = "Copie: JAPA1"; }
+    setTimeout(() => cb.textContent = "Copiar", 2000);
   });
   set(".cta-combo", LINKS.combo); set(".cta-rj", LINKS.rj); set(".cta-as", LINKS.as);
 }
