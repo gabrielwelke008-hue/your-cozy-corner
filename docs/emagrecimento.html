@@ -95,6 +95,12 @@ details{padding-inline:18px;border:1px solid var(--line);border-radius:14px;marg
 h2{position:relative}h2::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:14px;border-radius:2px}
 .final h2::after,.box h2::after,.guar h2::after{display:none}
 .sticky{background:#fffaf1ee;backdrop-filter:blur(8px)}
+
+.dragon{background:linear-gradient(90deg,#021f1ef2 0%,#021f1ecc 45%,#021f1e33 75%,#021f1e00 100%),url(fundo-dragao.jpg) right bottom / auto 125% no-repeat #022221;color:#e9efe9}
+.dragon .guar{background:transparent;border-color:#c9a45c;max-width:760px}
+.dragon .guar p{color:#c9d6cf}.dragon h2{color:#fff}
+.dragon .seal{background:var(--red);box-shadow:0 0 0 6px #c9a45c55}
+@media(max-width:760px){.dragon{background:linear-gradient(#021f1ee6,#021f1ecc),url(fundo-dragao.jpg) center/cover #022221}}
 @media(max-width:760px){.hero .wrap,.box{grid-template-columns:minmax(0,1fr)}.art{max-width:280px;margin:0 auto}section{padding:48px 0}.sticky b{display:none}.sticky .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
@@ -149,13 +155,13 @@ h2{position:relative}h2::after{content:"";display:block;width:56px;height:3px;ba
   </div>
 </section>
 
-<section style="padding-top:0">
+<section class="dragon">
   <div class="wrap">
     <div class="guar">
       <div class="seal"><div><b>7</b>dias de<br>garantia</div></div>
       <div>
         <h2>Perca pelo menos 3 kg ou receba seu dinheiro de volta</h2>
-        <p style="color:var(--mute);margin:0">Se em 7 dias você não emagrecer pelo menos 3 kg, devolvemos todo o seu dinheiro. E continuamos te dando todo o auxílio até você chegar nesses 3 kg. O risco é todo nosso.</p>
+        <p style="margin:0">Se em 7 dias você não emagrecer pelo menos 3 kg, devolvemos todo o seu dinheiro. E continuamos te dando todo o auxílio até você chegar nesses 3 kg. O risco é todo nosso.</p>
       </div>
     </div>
   </div>
