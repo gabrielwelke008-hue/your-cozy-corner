@@ -166,7 +166,7 @@ footer{color:#95a78d}
 section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
 /* comparativo com a caneta */
-.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:14px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
 .vs>div{border-radius:20px;padding:22px 22px 12px}
 .vs h3{margin:0 0 6px;font-size:20px}
 .vs ul{list-style:none;margin:0;padding:0}
@@ -179,6 +179,7 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 .vs-them h3{color:#fff}
 .vs-them li{border-top-color:#ffffff1f}
 .vs-them li::before{content:"✕";background:#ffffff26}
+@media(max-width:600px){.vs{gap:8px}.vs>div{padding:14px 10px 6px;border-radius:16px}.vs h3{font-size:16px}.vs li{font-size:13.5px;line-height:1.3;padding:8px 0 8px 24px}.vs li::before{width:18px;height:18px;font-size:10px;line-height:18px;top:8px}}
 </style>
 </head>
 <body>
