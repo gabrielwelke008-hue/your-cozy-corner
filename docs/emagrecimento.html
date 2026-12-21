@@ -44,16 +44,16 @@ h1.heavy mark{background:#fff;color:var(--red);padding:0 .14em;border-radius:6px
 .why b{display:block;font-size:19px;margin-bottom:4px}
 .res{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px max(20px,calc((100vw - 1180px)/2 + 20px)) 48px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .res::-webkit-scrollbar{display:none}
-.rcard{flex:0 0 min(80%,340px);scroll-snap-align:center;background:var(--card);color:var(--ink);border-radius:22px;padding:12px 12px 18px;box-shadow:0 14px 34px #0005}
-.rcard:nth-child(even){margin-top:44px}
-.rcard:nth-child(odd){margin-bottom:44px}
-.pics{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.pics figure{margin:0}
-.pics img,.pics .ph{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;border-radius:14px;background:#dfe5d9}
+.rcard{flex:0 0 min(88%,560px);scroll-snap-align:center;color:#fff}
+.rcard:nth-child(even){margin-top:56px}
+.rcard:nth-child(odd){margin-bottom:56px}
+.pics{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pics figure{margin:0;position:relative}
+.pics img,.pics .ph{display:block;width:100%;aspect-ratio:9/14;object-fit:cover;object-position:50% 25%;border-radius:16px;background:#0b2b29;box-shadow:0 14px 34px #0007}
 .pics .ph{display:grid;place-items:center;text-align:center;background:#dfe5d9;color:#7b8775;font:700 12px/1.3 Inter,sans-serif;letter-spacing:.12em}
-.pics figcaption{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);text-align:center;margin-top:6px}
-.kg{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:var(--red);color:#fff;font:400 22px/1 "Dela Gothic One",sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 6px 18px #0006;white-space:nowrap}
-.rcard h3{margin:14px 6px 4px;font-size:21px}
+.pics figcaption{position:absolute;top:8px;left:8px;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#fff;background:#0009;padding:5px 9px;border-radius:999px}
+.kg{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);background:var(--red);color:#fff;font:400 22px/1 "Dela Gothic One",sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 6px 18px #0006;white-space:nowrap}
+.rcard h3{margin:30px 2px 0;font-size:24px;color:#fff;text-align:center}
 .rcard p{margin:0 6px;font-size:15px;line-height:1.45;color:var(--mute)}
 .hint{color:#95a78d;font-size:14px;margin:-6px 0 0}
 @media(max-width:560px){.guar{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
@@ -201,28 +201,25 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
         <div class="pics">
           <figure><img src="resultados/beatriz-antes.jpg" alt="Beatriz antes" loading="lazy"><figcaption>Antes</figcaption></figure>
           <figure><img src="resultados/beatriz-depois.jpg" alt="Beatriz depois" loading="lazy"><figcaption>Depois</figcaption></figure>
-          <span class="kg">−00 kg</span>
+          <span class="kg">−32 kg</span>
         </div>
         <h3>Beatriz</h3>
-        <p>Texto curto: qual era a dificuldade e em quanto tempo chegou no resultado.</p>
       </article>
       <article class="rcard">
         <div class="pics">
           <figure><img src="resultados/rafaela-antes.jpg" alt="Rafaela antes" loading="lazy"><figcaption>Antes</figcaption></figure>
           <figure><img src="resultados/rafaela-depois.jpg" alt="Rafaela depois" loading="lazy"><figcaption>Depois</figcaption></figure>
-          <span class="kg">−00 kg</span>
+          <span class="kg">−52 kg</span>
         </div>
         <h3>Rafaela</h3>
-        <p>Texto curto: qual era a dificuldade e em quanto tempo chegou no resultado.</p>
       </article>
       <article class="rcard">
         <div class="pics">
           <figure><img src="resultados/gabriel-antes.jpg" alt="Gabriel antes" loading="lazy"><figcaption>Antes</figcaption></figure>
           <figure><img src="resultados/gabriel-depois.jpg" alt="Gabriel depois" loading="lazy"><figcaption>Depois</figcaption></figure>
-          <span class="kg">−00 kg</span>
+          <span class="kg">−8 kg</span>
         </div>
         <h3>Gabriel</h3>
-        <p>Texto curto: qual era a dificuldade e em quanto tempo chegou no resultado.</p>
       </article>
   </div>
 </section>
