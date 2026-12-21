@@ -12,6 +12,7 @@
 :root{color-scheme:light;--bg:#022221;--card:#f3f5ef;--ink:#1f1612;--mute:#5a6157;--red:#c8102e;--gold:#a2ab96;--soft:#011b1a;--line:#dfe6da;--ok:#1f8a4c}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-family:"Zen Kaku Gothic New",Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
 h1{font-size:clamp(34px,6vw,58px);font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;line-height:1.15;letter-spacing:.01em}
@@ -149,7 +150,7 @@ h2{position:relative}h2::after{content:"";display:block;width:56px;height:3px;ba
 
 /* passagem do vermelho pro verde: luz suave */
 .seam{position:relative;height:0;z-index:1;pointer-events:none}
-.seam::before{content:"";position:absolute;left:50%;top:-150px;width:min(1200px,170%);height:260px;transform:translateX(-50%);background:radial-gradient(ellipse 50% 50% at 50% 50%,#ff6b4a55 0%,#e8a85a26 38%,#a2ab9612 58%,#0000 72%);filter:blur(6px);animation:glow 6s ease-in-out infinite}
+.seam::before{content:"";position:absolute;left:0;right:0;top:-150px;height:260px;background:radial-gradient(ellipse 50% 50% at 50% 50%,#ff6b4a55 0%,#e8a85a26 38%,#a2ab9612 58%,#0000 72%);filter:blur(6px);animation:glow 6s ease-in-out infinite}
 .seam::after{content:"";position:absolute;left:0;right:0;top:-150px;height:280px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.5'%3E%3Cpath d='M0 40a40 40 0 0 1 80 0M10 40a30 30 0 0 1 60 0M20 40a20 20 0 0 1 40 0M30 40a10 10 0 0 1 20 0'/%3E%3Cpath d='M-40 20a40 40 0 0 1 80 0M-30 20a30 30 0 0 1 60 0M-20 20a20 20 0 0 1 40 0M-10 20a10 10 0 0 1 20 0M40 20a40 40 0 0 1 80 0M50 20a30 30 0 0 1 60 0M60 20a20 20 0 0 1 40 0M70 20a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 40px;-webkit-mask-image:linear-gradient(#0000 0%,#000 55%,#0000 100%);mask-image:linear-gradient(#0000 0%,#000 55%,#0000 100%)}
 @keyframes glow{0%,100%{opacity:.75}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.seam::before{animation:none}}
