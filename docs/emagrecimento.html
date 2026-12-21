@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121012);--ink:light-dark(#1a1416,#f4eeee);--mute:light-dark(#5e5458,#b9adb1);--red:#c8102e;--soft:light-dark(#fbeaec,#2a1a1e);--line:light-dark(#eadfe1,#33282b);--ok:#1f8a4c}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f5ecdd;--card:#fffaf1;--ink:#1f1612;--mute:#6b5a4e;--red:#c8102e;--gold:#b8893b;--soft:#efe2cc;--line:#e3d2b6;--ok:#1f8a4c}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-family:"Zen Kaku Gothic New",Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
@@ -50,7 +50,7 @@ h1.big span{display:block;white-space:nowrap}h1.big{font-size:clamp(28px,8vw,58p
 .prod ul{padding:0;margin:16px 0 0;list-style:none}
 .prod li{padding:8px 0 8px 30px;position:relative;border-top:1px solid var(--line)}
 .prod li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--red)}
-.offer{background:var(--soft)}
+.offer{}
 .box{background:var(--bg);border-radius:28px;padding:clamp(24px,5vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;box-shadow:0 20px 60px #c8102e1f}
 .bars div{margin-bottom:18px}
 .bars .top{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:6px}
@@ -79,6 +79,22 @@ details p{margin:10px 0 0;color:var(--mute)}
 footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:14px;z-index:9}
 .sticky b{font-size:15px}.sticky .btn{min-height:48px;padding:10px 22px;font-size:16px}
+
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),var(--bg)}
+.seigaiha{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23b8893b' stroke-opacity='.16' stroke-width='1.5'%3E%3Cpath d='M0 40a40 40 0 0 1 80 0M10 40a30 30 0 0 1 60 0M20 40a20 20 0 0 1 40 0M30 40a10 10 0 0 1 20 0'/%3E%3Cpath d='M-40 20a40 40 0 0 1 80 0M-30 20a30 30 0 0 1 60 0M-20 20a20 20 0 0 1 40 0M-10 20a10 10 0 0 1 20 0M40 20a40 40 0 0 1 80 0M50 20a30 30 0 0 1 60 0M60 20a20 20 0 0 1 40 0M70 20a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 40px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),var(--soft)}
+.divider{display:block;position:relative;z-index:2;width:100%;height:40px;margin-top:-39px}
+.sun{position:relative;overflow:hidden;isolation:isolate}
+.sun::before{content:"";position:absolute;z-index:-1;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#c8102e1a 0 55%,transparent 56%);right:-140px;top:-120px}
+.sun.l::before{left:-160px;right:auto;top:auto;bottom:-160px}
+.enso{position:absolute;z-index:-1;width:300px;height:300px;right:4%;bottom:-40px;opacity:.12}
+.prod,.box,details{background:var(--card)}
+.prod{box-shadow:0 10px 30px #6b4a2a14}
+.pain div{background:var(--card);border-left:4px solid var(--red)}
+.guar{background:var(--card)}
+details{padding-inline:18px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+h2{position:relative}h2::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:14px;border-radius:2px}
+.final h2::after,.box h2::after,.guar h2::after{display:none}
+.sticky{background:#fffaf1ee;backdrop-filter:blur(8px)}
 @media(max-width:760px){.hero .wrap,.box{grid-template-columns:minmax(0,1fr)}.art{max-width:280px;margin:0 auto}section{padding:48px 0}.sticky b{display:none}.sticky .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
@@ -97,8 +113,9 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
     <div class="art"><img src="segredo-japones.jpg" alt="Hashis sobre uma tigela de molho shoyu em pedra escura" width="368" height="651"></div>
   </div>
 </header>
+<svg class="divider" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46V8c60 0 60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 V46z" fill="#f3e9d9"/></svg>
 
-<section>
+<section class="sun">
   <div class="wrap">
     <h2>Sabemos que você já tentou de tudo e nada dá certo</h2>
     <p style="color:var(--mute);max-width:40em">Dieta que dá fome, cardápio que não cabe na rotina, e quando para, engorda tudo de novo. O problema não é força de vontade. Falta um método simples, feito para o seu dia a dia, e alguém do seu lado até o resultado aparecer.</p>
@@ -152,7 +169,7 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
   </div>
 </section>
 
-<section class="offer" id="oferta">
+<section class="offer seigaiha" id="oferta">
   <div class="wrap">
     <div class="box">
       <div>
@@ -181,7 +198,8 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
   </div>
 </section>
 
-<section>
+<section class="sun l">
+  <svg class="enso" viewBox="0 0 100 100" aria-hidden="true"><path d="M78 22C66 10 44 8 29 19 12 32 9 57 21 74c13 18 40 22 58 9 14-10 19-27 15-43" fill="none" stroke="#1f1612" stroke-width="7" stroke-linecap="round"/></svg>
   <div class="wrap" style="max-width:820px">
     <h2>Perguntas frequentes</h2>
     <details><summary>Como eu levo as duas pelo preço de uma?</summary><p>No pagamento, marque o Plano Anti-Sanfona lá embaixo, digite o cupom JAPA1 e clique em aplicar. O desconto entra na hora e é só finalizar a compra.</p></details>
