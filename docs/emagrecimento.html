@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Segredo Japonês + Plano Anti-Sanfona</title>
 <meta name="claude:search" content="Página de vendas de duas mentorias de emagrecimento, Segredo Japonês e Plano Anti-Sanfona, com garantia de 7 dias e com oferta do combo mais barato que o produto principal. Visual branco e vermelho inspirado no Japão, página curta com comparação de preços. Landing page, página de oferta.">
-<meta name="description" content="Leve o Segredo Japonês e o Plano Anti-Sanfona juntos por R$ 18,37, menos do que o Segredo Japonês sozinho.">
+<meta name="description" content="O método japonês para emagrecer: pouco esforço, resultado rápido e garantia de 7 dias. Leve o Segredo Japonês e o Plano Anti-Sanfona juntos por R$ 18,37, menos do que o Segredo Japonês sozinho.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter:wght@400;600;700&display=swap">
 <style>
@@ -28,8 +28,14 @@ section{padding:64px 0}
 .hero p{font-size:19px;color:#ffe9ec;max-width:34em}
 .hero .btn{background:#fff;color:var(--red);box-shadow:0 8px 24px #0003}
 .tag{display:inline-block;background:#fff2;border:1px solid #fff5;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;margin-bottom:18px}
-.pillars{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px;padding:0;list-style:none}
-.pillars li{background:#fff;color:var(--red);font-weight:700;border-radius:12px;padding:8px 14px;font-size:15px}
+.pillars{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.pillars a{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:#fff2;border:1.5px solid #fff;color:#fff;font-weight:700;border-radius:999px;padding:8px 18px;font-size:16px;text-decoration:none;transition:background .15s,color .15s}
+.pillars a::before{content:"✓";font-weight:900}
+.pillars a:hover,.pillars a:focus-visible{background:#fff;color:var(--red);outline:none}
+h1.heavy{font-family:"Zen Kaku Gothic New",Inter,sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(38px,9.5vw,76px);line-height:1.12;letter-spacing:-.02em;margin-bottom:14px;max-width:12em}
+h1.heavy mark{background:#fff;color:var(--red);padding:0 .14em;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero .punch{font:900 clamp(22px,4.6vw,30px)/1.15 "Zen Kaku Gothic New",Inter,sans-serif;color:#fff;margin:0 0 12px}
+.hero .lead{font-size:18px;max-width:30em;margin-bottom:22px}
 .guar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;border:3px solid var(--red);border-radius:28px;padding:clamp(22px,4vw,40px)}
 .seal{width:132px;height:132px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;font:900 15px/1.1 "Zen Kaku Gothic New",sans-serif}
 .seal b{display:block;font-size:46px}
@@ -115,8 +121,13 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
   <div class="sakura" aria-hidden="true"><i style="left:8%;animation-duration:14s;animation-delay:-2s;transform:scale(1)"></i><i style="left:22%;animation-duration:18s;animation-delay:-9s;transform:scale(0.7)"></i><i style="left:37%;animation-duration:16s;animation-delay:-5s;transform:scale(0.9)"></i><i style="left:55%;animation-duration:20s;animation-delay:-12s;transform:scale(0.6)"></i><i style="left:68%;animation-duration:15s;animation-delay:-3s;transform:scale(1)"></i><i style="left:82%;animation-duration:19s;animation-delay:-7s;transform:scale(0.8)"></i><i style="left:93%;animation-duration:17s;animation-delay:-11s;transform:scale(0.7)"></i><i style="left:46%;animation-duration:22s;animation-delay:-15s;transform:scale(0.5)"></i></div>
   <div class="wrap">
     <div>
-      <span class="tag">Método individualizado · condição por tempo limitado</span>
-      <h1 class="big"><span>Pouco esforço</span><span>Resultado rápido</span><span>Garantia de 7 dias</span></h1>
+      <span class="tag">O método japonês</span>
+      <h1 class="heavy">O Japão é o país rico <mark>mais magro</mark> do mundo.</h1>
+      <p class="punch">Nós descobrimos por quê.</p>
+      <p class="lead">Lá, menos de 5 em cada 100 adultos são obesos. Aqui, 1 em cada 4. Pegamos o que eles fazem e transformamos num método simples.</p>
+      <nav class="pillars" aria-label="O método">
+        <a href="#leva">Pouco esforço</a><a href="#leva">Resultado rápido</a><a href="#garantia">Garantia de 7 dias</a>
+      </nav>
       <a class="btn cta-combo" href="#oferta">Quero as duas por R$ 18,37</a>
       <small>Acesso imediato · Pagamento seguro</small>
     </div>
@@ -138,7 +149,7 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 
 <section style="padding-top:0">
   <div class="wrap">
-    <h2>O que você leva</h2>
+    <h2 id="leva">O que você leva</h2>
     <div class="prods">
       <article class="prod main">
         <div class="lbl">Mentoria principal</div>
@@ -156,7 +167,7 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 
 <section style="padding-top:0">
   <div class="wrap">
-    <div class="guar">
+    <div class="guar" id="garantia">
       <div class="seal"><div><b>7</b>dias de<br>garantia</div></div>
       <div>
         <h2>Perca pelo menos 3 kg ou receba seu dinheiro de volta</h2>
@@ -203,7 +214,7 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
   </div>
 </section>
 
-<footer class="wrap">Os resultados variam de pessoa para pessoa. Este conteúdo não substitui o acompanhamento de um médico ou nutricionista.</footer>
+<footer class="wrap">Fontes: OCDE (Health at a Glance) e Ministério da Saúde (Vigitel). Os resultados variam de pessoa para pessoa. Este conteúdo não substitui o acompanhamento de um médico ou nutricionista.</footer>
 
 <div class="sticky"><b>As duas mentorias por R$ 18,37</b><a class="btn cta-combo" href="#">Quero as duas</a></div>
 
