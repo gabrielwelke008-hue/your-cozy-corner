@@ -42,7 +42,20 @@ h1.heavy mark{background:#fff;color:var(--red);padding:0 .14em;border-radius:6px
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
 .why div{border-top:4px solid var(--red);padding-top:14px}
 .why b{display:block;font-size:19px;margin-bottom:4px}
-.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
+.res{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px max(20px,calc((100vw - 1180px)/2 + 20px)) 48px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.res::-webkit-scrollbar{display:none}
+.rcard{flex:0 0 min(80%,340px);scroll-snap-align:center;background:var(--card);color:var(--ink);border-radius:22px;padding:12px 12px 18px;box-shadow:0 14px 34px #0005}
+.rcard:nth-child(even){margin-top:44px}
+.rcard:nth-child(odd){margin-bottom:44px}
+.pics{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pics figure{margin:0}
+.pics img,.pics .ph{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px}
+.pics .ph{display:grid;place-items:center;text-align:center;background:#dfe5d9;color:#7b8775;font:700 12px/1.3 Inter,sans-serif;letter-spacing:.12em}
+.pics figcaption{font:700 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);text-align:center;margin-top:6px}
+.kg{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:var(--red);color:#fff;font:400 22px/1 "Dela Gothic One",sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 6px 18px #0006;white-space:nowrap}
+.rcard h3{margin:14px 6px 4px;font-size:21px}
+.rcard p{margin:0 6px;font-size:15px;line-height:1.45;color:var(--mute)}
+.hint{color:#95a78d;font-size:14px;margin:-6px 0 0}
 @media(max-width:560px){.guar{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
 h1.big span{display:block;white-space:nowrap}h1.big{font-size:clamp(28px,8vw,58px)}h1.big{margin-bottom:28px}
 .hero small{display:block;margin-top:12px;color:#ffd5db;font-size:14px}
@@ -177,11 +190,40 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
   </div>
 </section>
 
-<!-- RESULTADOS REAIS: tire o "hidden" quando tiver as fotos e depoimentos -->
-<section id="resultados" hidden>
+<!-- RESULTADOS REAIS: troque cada .ph por <img src="..." alt="..."> com a foto do cliente -->
+<section id="resultados" style="padding-top:0">
   <div class="wrap">
     <h2>Resultados reais</h2>
-    <div class="res"></div>
+    <p class="hint">Arraste para o lado →</p>
+  </div>
+  <div class="res">
+      <article class="rcard">
+        <div class="pics">
+          <figure><div class="ph">FOTO<br>ANTES</div><figcaption>Antes</figcaption></figure>
+          <figure><div class="ph">FOTO<br>DEPOIS</div><figcaption>Depois</figcaption></figure>
+          <span class="kg">−20 kg</span>
+        </div>
+        <h3>Júlia</h3>
+        <p>Uma das clientes que mais deu trabalho: não queria abrir mão do doce nem do refri. Em 2 meses, chegou nesse resultado.</p>
+      </article>
+      <article class="rcard">
+        <div class="pics">
+          <figure><div class="ph">FOTO<br>ANTES</div><figcaption>Antes</figcaption></figure>
+          <figure><div class="ph">FOTO<br>DEPOIS</div><figcaption>Depois</figcaption></figure>
+          <span class="kg">−00 kg</span>
+        </div>
+        <h3>Nome do cliente</h3>
+        <p>Texto curto: qual era a dificuldade dele e em quanto tempo chegou no resultado.</p>
+      </article>
+      <article class="rcard">
+        <div class="pics">
+          <figure><div class="ph">FOTO<br>ANTES</div><figcaption>Antes</figcaption></figure>
+          <figure><div class="ph">FOTO<br>DEPOIS</div><figcaption>Depois</figcaption></figure>
+          <span class="kg">−00 kg</span>
+        </div>
+        <h3>Nome do cliente</h3>
+        <p>Texto curto: qual era a dificuldade dela e em quanto tempo chegou no resultado.</p>
+      </article>
   </div>
 </section>
 
