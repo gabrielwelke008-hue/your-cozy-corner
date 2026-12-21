@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Segredo Japonês + Plano Anti-Sanfona</title>
-<meta name="claude:search" content="Página de vendas de duas mentorias de emagrecimento, Segredo Japonês e Plano Anti-Sanfona, com garantia de 7 dias e com oferta do combo mais barato que o produto principal. Visual branco e vermelho inspirado no Japão, com foto de hashis sobre tigela de shoyu, comparação de preços e perguntas frequentes. Landing page, página de oferta.">
+<meta name="claude:search" content="Página de vendas de duas mentorias de emagrecimento, Segredo Japonês e Plano Anti-Sanfona, com garantia de 7 dias e com oferta do combo mais barato que o produto principal. Visual branco e vermelho inspirado no Japão, página curta com comparação de preços. Landing page, página de oferta.">
 <meta name="description" content="Leve o Segredo Japonês e o Plano Anti-Sanfona juntos por R$ 18,37, menos do que o Segredo Japonês sozinho.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter:wght@400;600;700&display=swap">
@@ -24,7 +24,7 @@ section{padding:64px 0}
 .btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn.ghost{background:transparent;color:var(--red);box-shadow:none;border:2px solid var(--red)}
 .hero{position:relative;isolation:isolate;color:#fff;padding:48px 0 0;overflow:hidden;background:linear-gradient(90deg,#5a0410cc 0%,#7a081833 55%,#0000 100%),url(fundo-ondas.jpg) center/cover #a50b22}.hero .wrap{position:relative}.sakura{position:absolute;inset:0;pointer-events:none;z-index:-1}.sakura i{position:absolute;width:14px;height:14px;background:#ffd1dc;border-radius:14px 0;opacity:.75;animation:fall linear infinite}@keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(760px) rotate(540deg)}}@media(prefers-reduced-motion:reduce){.sakura{display:none}}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero{padding-bottom:56px}
 .hero p{font-size:19px;color:#ffe9ec;max-width:34em}
 .hero .btn{background:#fff;color:var(--red);box-shadow:0 8px 24px #0003}
 .tag{display:inline-block;background:#fff2;border:1px solid #fff5;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;margin-bottom:18px}
@@ -40,7 +40,6 @@ section{padding:64px 0}
 @media(max-width:560px){.guar{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
 h1.big span{display:block;white-space:nowrap}h1.big{font-size:clamp(28px,8vw,58px)}h1.big{margin-bottom:28px}
 .hero small{display:block;margin-top:12px;color:#ffd5db;font-size:14px}
-.art{align-self:center;justify-self:center;padding-bottom:48px}.art img{display:block;width:100%;max-width:340px;height:auto;border-radius:24px;box-shadow:0 24px 60px #0006}
 .pain{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:12px}
 .pain div{background:var(--soft);border-radius:18px;padding:22px;font-weight:600}
 .prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px;margin-top:28px}
@@ -79,7 +78,7 @@ details p{margin:10px 0 0;color:var(--mute)}
 footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:14px;z-index:9}
 .sticky b{font-size:15px}.sticky .btn{min-height:48px;padding:10px 22px;font-size:16px}
-@media(max-width:760px){.hero .wrap,.box{grid-template-columns:minmax(0,1fr)}.art{max-width:280px;margin:0 auto}section{padding:48px 0}.sticky b{display:none}.sticky .btn{flex:1}}
+@media(max-width:760px){.box{grid-template-columns:minmax(0,1fr)}section{padding:48px 0}.sticky b{display:none}.sticky .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
@@ -94,18 +93,15 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
       <a class="btn cta-combo" href="#oferta">Quero as duas por R$ 18,37</a>
       <small>Acesso imediato · Pagamento seguro</small>
     </div>
-    <div class="art"><img src="segredo-japones.jpg" alt="Hashis sobre uma tigela de molho shoyu em pedra escura" width="368" height="651"></div>
   </div>
 </header>
 
 <section>
   <div class="wrap">
     <h2>Sabemos que você já tentou de tudo e nada dá certo</h2>
-    <p style="color:var(--mute);max-width:40em">Dieta que dá fome, cardápio que não cabe na rotina, e quando para, engorda tudo de novo. O problema não é força de vontade. Falta um método simples, feito para o seu dia a dia, e alguém do seu lado até o resultado aparecer.</p>
-    <h3 style="margin-top:28px">O que geralmente te entregam:</h3>
     <div class="pain">
-      <div>Programas entediantes que não dão resultado</div>
-      <div>Até faz perder alguns quilos, mas depois volta tudo, porque ninguém te ensina a manter</div>
+      <div>Programas chatos que não funcionam</div>
+      <div>Perde uns quilos e depois volta tudo</div>
       <div>Não saber o que comer e ainda passar fome</div>
     </div>
     <p style="margin-top:22px;font-weight:700;font-size:19px;color:var(--red)">Aqui você vai ver que nada disso é necessário.</p>
@@ -119,14 +115,12 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
       <article class="prod main">
         <div class="lbl">Mentoria principal</div>
         <h3>Segredo Japonês</h3>
-        <p style="color:var(--mute)">O método japonês para desinchar e secar a barriga, com acompanhamento durante todo o seu projeto de emagrecimento.</p>
-        <ul><li>Receita personalizada com passo a passo para começar hoje</li><li>Mentoria com suporte e atualizações durante todo o processo</li><li>Plano moldado à sua rotina e ajustado conforme você evolui</li><li>Simples, rápido e prático para o seu dia a dia</li></ul>
+        <ul><li>Receita personalizada para começar hoje</li><li>Plano moldado à sua rotina</li><li>Suporte durante todo o processo</li></ul>
       </article>
       <article class="prod">
         <div class="lbl">Mentoria complementar</div>
         <h3>Plano Anti-Sanfona</h3>
-        <p style="color:var(--mute)">Para você nunca mais se sentir incapaz de mudar o seu corpo.</p>
-        <ul><li>Aprenda a manter o peso saudável, ou a perder ainda mais, quando quiser</li><li>Sem aquela disciplina exagerada que ninguém aguenta</li><li>Créditos com a gente: descontos garantidos nos próximos produtos</li></ul>
+        <ul><li>Mantenha o peso sem voltar a engordar</li><li>Descontos nos próximos produtos</li></ul>
       </article>
     </div>
   </div>
@@ -138,7 +132,7 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
       <div class="seal"><div><b>7</b>dias de<br>garantia</div></div>
       <div>
         <h2>Perca pelo menos 3 kg ou receba seu dinheiro de volta</h2>
-        <p style="color:var(--mute);margin:0">Se em 7 dias você não emagrecer pelo menos 3 kg, devolvemos todo o seu dinheiro. E continuamos te dando todo o auxílio até você chegar nesses 3 kg. O risco é todo nosso.</p>
+        <p style="color:var(--mute);margin:0">Não perdeu 3 kg em 7 dias? Devolvemos tudo. O risco é nosso.</p>
       </div>
     </div>
   </div>
@@ -178,27 +172,6 @@ footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
         <p class="alone">Quer só o Segredo Japonês? <a class="cta-rj" href="#">Compre por R$ 19,87</a>, sem cupom.</p>
       </div>
     </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap" style="max-width:820px">
-    <h2>Perguntas frequentes</h2>
-    <details><summary>Como eu levo as duas pelo preço de uma?</summary><p>No pagamento, marque o Plano Anti-Sanfona lá embaixo, digite o cupom JAPA1 e clique em aplicar. O desconto entra na hora e é só finalizar a compra.</p></details>
-    <details><summary>Como funciona a garantia?</summary><p>Se em 7 dias você não perder pelo menos 3 kg, devolvemos todo o valor pago. E seguimos te acompanhando até você chegar lá.</p></details>
-    <details><summary>A mentoria é individual?</summary><p>Sim. A gente entende como é o seu dia a dia e molda o plano a partir dele, ajustando conforme você evolui.</p></details>
-    <details><summary>Como recebo o acesso?</summary><p>Logo depois da confirmação do pagamento, você recebe o acesso no seu e-mail.</p></details>
-    <details><summary>Por que as duas juntas custam menos que uma?</summary><p>É uma condição por tempo limitado, para você começar já com o método e com o plano para manter o resultado.</p></details>
-    <details><summary>Preciso comprar ingredientes caros ou difíceis?</summary><p>Não. As receitas usam ingredientes fáceis de achar no mercado.</p></details>
-    <details><summary>Quais são as formas de pagamento?</summary><p>Pix e cartão, pela plataforma segura de pagamento.</p></details>
-  </div>
-</section>
-
-<section class="final">
-  <div class="wrap">
-    <h2>Comece hoje por R$ 18,37</h2>
-    <p>Segredo Japonês + Plano Anti-Sanfona, menos do que uma mentoria sozinha. Com 7 dias de garantia.</p>
-    <a class="btn cta-combo" href="#">Quero as duas agora</a>
   </div>
 </section>
 
