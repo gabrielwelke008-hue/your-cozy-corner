@@ -165,6 +165,20 @@ body{color:#f3f1ea}
 footer{color:#95a78d}
 section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
+/* comparativo com a caneta */
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:14px}
+.vs>div{border-radius:20px;padding:22px 22px 12px}
+.vs h3{margin:0 0 6px;font-size:20px}
+.vs ul{list-style:none;margin:0;padding:0}
+.vs li{position:relative;padding:10px 0 10px 32px;border-top:1px solid #0000001a;font-weight:600}
+.vs li::before{position:absolute;left:0;top:10px;width:22px;height:22px;border-radius:50%;font:900 12px/22px Inter,sans-serif;text-align:center;color:#fff}
+.vs-us{background:var(--card);color:var(--ink);box-shadow:0 0 0 3px var(--gold)}
+.vs-us h3{color:var(--ok)}
+.vs-us li::before{content:"✓";background:var(--ok)}
+.vs-them{background:#ffffff0a;border:1px solid #ffffff24;color:#c9d0c4}
+.vs-them h3{color:#fff}
+.vs-them li{border-top-color:#ffffff1f}
+.vs-them li::before{content:"✕";background:#ffffff26}
 </style>
 </head>
 <body>
@@ -189,13 +203,22 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 
 <section class="sun">
   <div class="wrap">
-    <h2>Sabemos que você já tentou de tudo e nada dá certo</h2>
-    <div class="pain">
-      <div>Programas chatos que não funcionam</div>
-      <div>Perde uns quilos e depois volta tudo</div>
-      <div>Não saber o que comer e ainda passar fome</div>
+    <h2>Por que escolher o Segredo Japonês em vez do Mounjaro</h2>
+    <div class="vs">
+      <div class="vs-us"><h3>Segredo Japonês</h3><ul>
+        <li>R$ 18,37, uma vez só</li>
+        <li>Sem agulha e sem receita</li>
+        <li>Comida de verdade, no seu ritmo</li>
+        <li>Você aprende a manter o peso</li>
+      </ul></div>
+      <div class="vs-them"><h3>Mounjaro</h3><ul>
+        <li>R$ 1.400 a R$ 1.900 por mês</li>
+        <li>Injeção toda semana, só com receita</li>
+        <li>Enjoo, vômito e diarreia são comuns</li>
+        <li>Parou de usar, o peso tende a voltar</li>
+      </ul></div>
     </div>
-    <p style="margin-top:22px;font-weight:700;font-size:19px;color:var(--red)">Aqui você vai ver que nada disso é necessário.</p>
+    <p style="margin-top:22px;font-weight:700;font-size:19px;color:var(--red)">Já usa a caneta? O método te ensina a comer do jeito certo.</p>
   </div>
 </section>
 
@@ -289,7 +312,7 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
   </div>
 </section>
 
-<footer class="wrap">Fontes: OCDE (Health at a Glance) e Ministério da Saúde (Vigitel). Os resultados variam de pessoa para pessoa. Este conteúdo não substitui o acompanhamento de um médico ou nutricionista.</footer>
+<footer class="wrap">Fontes: OCDE (Health at a Glance) e Ministério da Saúde (Vigitel). Mounjaro: preço da caixa mensal de 2,5 mg (CMED/Eli Lilly, 2025–2026), efeitos comuns segundo a bula e retorno do peso ao parar segundo o estudo SURMOUNT-4 (JAMA, 2024). Mounjaro é marca da Eli Lilly, sem relação com este produto. Não pare nem mude nenhum tratamento sem falar com seu médico. Os resultados variam de pessoa para pessoa. Este conteúdo não substitui o acompanhamento de um médico ou nutricionista.</footer>
 
 <div class="sticky"><b>As duas mentorias por R$ 18,37</b><a class="btn cta-combo" href="#">Quero as duas</a></div>
 
