@@ -23,7 +23,7 @@ section{padding:64px 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:14px 28px;border-radius:999px;background:var(--red);color:#fff;font:700 18px/1.2 Inter,sans-serif;text-decoration:none;box-shadow:0 8px 24px #c8102e44;transition:transform .15s}
 .btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn.ghost{background:transparent;color:var(--red);box-shadow:none;border:2px solid var(--red)}
-.hero{background:var(--red);color:#fff;padding:48px 0 0;overflow:hidden}
+.hero{position:relative;isolation:isolate;color:#fff;padding:48px 0 0;overflow:hidden;background:linear-gradient(90deg,#5a0410cc 0%,#7a081833 55%,#0000 100%),url(fundo-ondas.jpg) center/cover #a50b22}.hero .wrap{position:relative}.sakura{position:absolute;inset:0;pointer-events:none;z-index:-1}.sakura i{position:absolute;width:14px;height:14px;background:#ffd1dc;border-radius:14px 0;opacity:.75;animation:fall linear infinite}@keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(760px) rotate(540deg)}}@media(prefers-reduced-motion:reduce){.sakura{display:none}}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
 .hero p{font-size:19px;color:#ffe9ec;max-width:34em}
 .hero .btn{background:#fff;color:var(--red);box-shadow:0 8px 24px #0003}
@@ -73,19 +73,20 @@ details{border-bottom:1px solid var(--line);padding:18px 0}
 summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px;align-items:center}
 summary::after{content:"+";color:var(--red);font-size:26px}details[open] summary::after{content:"–"}
 details p{margin:10px 0 0;color:var(--mute)}
-.final{background:var(--red);color:#fff;text-align:center}
+.final{background:linear-gradient(#0003,#0003),url(fundo-textura.jpg) center/cover var(--red);color:#fff;text-align:center}
 .final p{color:#ffe9ec}
 .final .btn{background:#fff;color:var(--red)}
 footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:14px;z-index:9}
 .sticky b{font-size:15px}.sticky .btn{min-height:48px;padding:10px 22px;font-size:16px}
-@media(max-width:760px){.hero .wrap,.box{grid-template-columns:minmax(0,1fr)}.art{max-width:420px;margin:0 auto}section{padding:48px 0}.sticky b{display:none}.sticky .btn{flex:1}}
+@media(max-width:760px){.hero .wrap,.box{grid-template-columns:minmax(0,1fr)}.art{max-width:280px;margin:0 auto}section{padding:48px 0}.sticky b{display:none}.sticky .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
 <body>
 
 <header class="hero">
+  <div class="sakura" aria-hidden="true"><i style="left:8%;animation-duration:14s;animation-delay:-2s;transform:scale(1)"></i><i style="left:22%;animation-duration:18s;animation-delay:-9s;transform:scale(0.7)"></i><i style="left:37%;animation-duration:16s;animation-delay:-5s;transform:scale(0.9)"></i><i style="left:55%;animation-duration:20s;animation-delay:-12s;transform:scale(0.6)"></i><i style="left:68%;animation-duration:15s;animation-delay:-3s;transform:scale(1)"></i><i style="left:82%;animation-duration:19s;animation-delay:-7s;transform:scale(0.8)"></i><i style="left:93%;animation-duration:17s;animation-delay:-11s;transform:scale(0.7)"></i><i style="left:46%;animation-duration:22s;animation-delay:-15s;transform:scale(0.5)"></i></div>
   <div class="wrap">
     <div>
       <span class="tag">Método individualizado · condição por tempo limitado</span>
