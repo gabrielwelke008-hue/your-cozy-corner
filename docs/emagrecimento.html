@@ -24,7 +24,7 @@ section{padding:64px 0}
 .btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn.ghost{background:transparent;color:var(--red);box-shadow:none;border:2px solid var(--red)}
 .hero{position:relative;isolation:isolate;color:#fff;padding:48px 0 0;overflow:hidden;background:linear-gradient(90deg,#5a0410cc 0%,#7a081833 55%,#0000 100%),url(fundo-ondas.jpg) center/cover #a50b22}.hero .wrap{position:relative}.sakura{position:absolute;inset:0;pointer-events:none;z-index:-1}.sakura i{position:absolute;width:14px;height:14px;background:#ffd1dc;border-radius:14px 0;opacity:.75;animation:fall linear infinite}@keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(760px) rotate(540deg)}}@media(prefers-reduced-motion:reduce){.sakura{display:none}}
-.hero{padding-bottom:56px}
+.hero{padding-bottom:170px;-webkit-mask-image:linear-gradient(#000 calc(100% - 190px),#0000);mask-image:linear-gradient(#000 calc(100% - 190px),#0000);margin-bottom:-90px}
 .hero p{font-size:19px;color:#ffe9ec;max-width:34em}
 .hero .btn{background:#fff;color:var(--red);box-shadow:0 8px 24px #0003}
 .tag{display:inline-block;background:#fff2;border:1px solid #fff5;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;margin-bottom:18px}
@@ -146,6 +146,14 @@ h2{position:relative}h2::after{content:"";display:block;width:56px;height:3px;ba
 .prods .prod li{border-top:1px solid #ffffff1f;color:#e8eee4;padding:10px 0 10px 32px}
 .prods .prod li b{color:#fff}
 .prods .prod li::before{content:"✓";left:2px;top:9px;width:20px;height:20px;color:#fff;font:900 12px/20px Inter,sans-serif;text-align:center}
+
+/* passagem do vermelho pro verde: luz suave */
+.seam{position:relative;height:0;z-index:1;pointer-events:none}
+.seam::before{content:"";position:absolute;left:50%;top:-150px;width:min(1200px,170%);height:260px;transform:translateX(-50%);background:radial-gradient(ellipse 50% 50% at 50% 50%,#ff6b4a55 0%,#e8a85a26 38%,#a2ab9612 58%,#0000 72%);filter:blur(6px);animation:glow 6s ease-in-out infinite}
+.seam::after{content:"";position:absolute;left:0;right:0;top:-150px;height:280px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.5'%3E%3Cpath d='M0 40a40 40 0 0 1 80 0M10 40a30 30 0 0 1 60 0M20 40a20 20 0 0 1 40 0M30 40a10 10 0 0 1 20 0'/%3E%3Cpath d='M-40 20a40 40 0 0 1 80 0M-30 20a30 30 0 0 1 60 0M-20 20a20 20 0 0 1 40 0M-10 20a10 10 0 0 1 20 0M40 20a40 40 0 0 1 80 0M50 20a30 30 0 0 1 60 0M60 20a20 20 0 0 1 40 0M70 20a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 40px;-webkit-mask-image:linear-gradient(#0000 0%,#000 55%,#0000 100%);mask-image:linear-gradient(#0000 0%,#000 55%,#0000 100%)}
+@keyframes glow{0%,100%{opacity:.75}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.seam::before{animation:none}}
+.sun::before{display:none}
 /* escamas japonesas em todo o fundo verde */
 body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.5'%3E%3Cpath d='M0 40a40 40 0 0 1 80 0M10 40a30 30 0 0 1 60 0M20 40a20 20 0 0 1 40 0M30 40a10 10 0 0 1 20 0'/%3E%3Cpath d='M-40 20a40 40 0 0 1 80 0M-30 20a30 30 0 0 1 60 0M-20 20a20 20 0 0 1 40 0M-10 20a10 10 0 0 1 20 0M40 20a40 40 0 0 1 80 0M50 20a30 30 0 0 1 60 0M60 20a20 20 0 0 1 40 0M70 20a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 40px,var(--bg)}
 .offer.seigaiha{background:transparent}
@@ -176,7 +184,7 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
     </div>
   </div>
 </header>
-<svg class="divider" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46V8c60 0 60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 s60 24 120 24 s60-24 120-24 V46z" fill="#022221"/></svg>
+<div class="seam" aria-hidden="true"></div>
 
 <section class="sun">
   <div class="wrap">
