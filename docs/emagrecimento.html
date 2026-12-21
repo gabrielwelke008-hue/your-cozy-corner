@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receita Japonesa + Anti-Sanfona</title>
+<meta name="claude:search" content="Página de vendas de duas mentorias de emagrecimento, Receita Japonesa e Anti-Sanfona, com oferta do combo mais barato que o produto principal. Visual branco e vermelho inspirado no Japão, com ilustração de tigela e sol, comparação de preços e perguntas frequentes. Landing page, página de oferta.">
+<meta name="description" content="Leve a Receita Japonesa e o Anti-Sanfona juntos por R$ 18,37, menos do que a Receita Japonesa sozinha.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121012);--ink:light-dark(#1a1416,#f4eeee);--mute:light-dark(#5e5458,#b9adb1);--red:#c8102e;--soft:light-dark(#fbeaec,#2a1a1e);--line:light-dark(#eadfe1,#33282b);--ok:#1f8a4c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Zen Kaku Gothic New",Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,6vw,54px);font-weight:900}
+h2{font-size:clamp(28px,4.4vw,42px);font-weight:900}
+h3{font-size:22px}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:14px 28px;border-radius:999px;background:var(--red);color:#fff;font:700 18px/1.2 Inter,sans-serif;text-decoration:none;box-shadow:0 8px 24px #c8102e44;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--red);box-shadow:none;border:2px solid var(--red)}
+.hero{background:var(--red);color:#fff;padding:48px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero p{font-size:19px;color:#ffe9ec;max-width:34em}
+.hero .btn{background:#fff;color:var(--red);box-shadow:0 8px 24px #0003}
+.tag{display:inline-block;background:#fff2;border:1px solid #fff5;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;margin-bottom:18px}
+.hero small{display:block;margin-top:12px;color:#ffd5db;font-size:14px}
+.art{align-self:end}.art svg{display:block;width:100%;height:auto}
+.pain{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px}
+.pain div{background:var(--soft);border-radius:18px;padding:22px;font-weight:600}
+.prods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px;margin-top:28px}
+.prod{border:2px solid var(--line);border-radius:24px;padding:28px}
+.prod.main{border-color:var(--red)}
+.prod .lbl{color:var(--red);font-weight:700;font-size:15px;margin-bottom:6px}
+.prod ul{padding:0;margin:16px 0 0;list-style:none}
+.prod li{padding:8px 0 8px 30px;position:relative;border-top:1px solid var(--line)}
+.prod li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+.offer{background:var(--soft)}
+.box{background:var(--bg);border-radius:28px;padding:clamp(24px,5vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;box-shadow:0 20px 60px #c8102e1f}
+.bars div{margin-bottom:18px}
+.bars .top{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:6px}
+.bars .bar{height:18px;border-radius:9px;background:var(--line)}
+.bars .bar i{display:block;height:100%;border-radius:9px;background:var(--mute)}
+.bars .win .bar i{background:var(--red)}
+.bars .win .top{color:var(--red)}
+.price{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:clamp(56px,10vw,84px);color:var(--red);line-height:1}
+.price span{font-size:.4em;vertical-align:.9em;margin-right:4px}
+.old{color:var(--mute);text-decoration:line-through;font-size:18px}
+.save{display:inline-block;background:var(--ok);color:#fff;font-weight:700;border-radius:8px;padding:4px 10px;font-size:14px;margin:8px 0 18px}
+.alone{margin-top:14px;font-size:15px;color:var(--mute)}.alone a{color:var(--mute)}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px;align-items:center}
+summary::after{content:"+";color:var(--red);font-size:26px}details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;color:var(--mute)}
+.final{background:var(--red);color:#fff;text-align:center}
+.final p{color:#ffe9ec}
+.final .btn{background:#fff;color:var(--red)}
+footer{padding:28px 0;font-size:13px;color:var(--mute);text-align:center}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;align-items:center;gap:14px;z-index:9}
+.sticky b{font-size:15px}.sticky .btn{min-height:48px;padding:10px 22px;font-size:16px}
+@media(max-width:760px){.hero .wrap,.box{grid-template-columns:minmax(0,1fr)}.art{max-width:420px;margin:0 auto}section{padding:48px 0}.sticky b{display:none}.sticky .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">2 mentorias pelo preço de menos de 1</span>
+      <h1>Emagreça com a Receita Japonesa e não volte a engordar</h1>
+      <p>A Receita Japonesa mostra o que comer e como preparar. O Anti-Sanfona te ajuda a manter o resultado. Juntas, saem mais baratas do que a Receita Japonesa sozinha.</p>
+      <a class="btn cta-combo" href="#oferta">Quero as duas por R$ 18,37</a>
+      <small>Acesso imediato · Pagamento seguro</small>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 400 340">
+        <circle cx="250" cy="120" r="100" fill="#fff" opacity=".18"/>
+        <circle cx="250" cy="120" r="70" fill="#fff" opacity=".9"/>
+        <circle cx="250" cy="120" r="44" fill="#c8102e"/>
+        <rect x="150" y="70" width="230" height="10" rx="5" fill="#2a1a1e" transform="rotate(-18 265 75)"/>
+        <rect x="160" y="92" width="230" height="10" rx="5" fill="#2a1a1e" transform="rotate(-12 275 97)"/>
+        <ellipse cx="190" cy="232" rx="170" ry="28" fill="#fff"/>
+        <path d="M20 232 Q190 420 360 232 Z" fill="#fff"/>
+        <path d="M44 262 Q190 360 336 262" fill="none" stroke="#c8102e" stroke-width="10"/>
+        <ellipse cx="190" cy="232" rx="156" ry="20" fill="#f6e9d8"/>
+        <ellipse cx="120" cy="226" rx="34" ry="12" fill="#e8a33d"/>
+        <ellipse cx="120" cy="223" rx="18" ry="6" fill="#fff4cf"/>
+        <path d="M170 228 q20-22 40 0 q20-22 40 0" fill="none" stroke="#4f8a3a" stroke-width="9" stroke-linecap="round"/>
+        <rect x="262" y="214" width="40" height="18" rx="4" fill="#f08a6e"/>
+        <rect x="262" y="222" width="40" height="4" fill="#fff" opacity=".7"/>
+        <rect x="140" y="330" width="100" height="10" rx="5" fill="#000" opacity=".15"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Você já tentou de tudo e o peso sempre volta?</h2>
+    <p style="color:var(--mute);max-width:40em">Dieta que dá fome, cardápio que não cabe na rotina, e quando para, engorda tudo de novo. O problema não é força de vontade. Falta um método simples de seguir e um plano para manter.</p>
+    <div class="pain">
+      <div>Começa a dieta na segunda e desiste na quarta</div>
+      <div>Perde alguns quilos e ganha tudo de volta</div>
+      <div>Não sabe o que comer sem passar fome</div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>O que você leva</h2>
+    <div class="prods">
+      <article class="prod main">
+        <div class="lbl">Mentoria principal</div>
+        <h3>Receita Japonesa</h3>
+        <p style="color:var(--mute)">O passo a passo para comer de um jeito inspirado na alimentação japonesa: leve, saciante e fácil de fazer em casa.</p>
+        <ul><li>Receitas simples, com ingredientes de mercado</li><li>Como montar as refeições do dia</li><li>Para quem quer emagrecer sem passar fome</li></ul>
+      </article>
+      <article class="prod">
+        <div class="lbl">Mentoria complementar</div>
+        <h3>Anti-Sanfona</h3>
+        <p style="color:var(--mute)">Para você manter o resultado e sair do ciclo de emagrecer e engordar.</p>
+        <ul><li>Como manter o peso depois de emagrecer</li><li>Hábitos que seguram o resultado</li><li>O que fazer quando escorregar</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="offer" id="oferta">
+  <div class="wrap">
+    <div class="box">
+      <div>
+        <h2>Levar as duas sai mais barato que levar uma</h2>
+        <div class="bars">
+          <div><div class="top"><span>Só a Receita Japonesa</span><span>R$ 19,87</span></div><div class="bar"><i style="width:100%"></i></div></div>
+          <div><div class="top"><span>Só o Anti-Sanfona</span><span>R$ 14,89</span></div><div class="bar"><i style="width:75%"></i></div></div>
+          <div class="win"><div class="top"><span>As duas juntas</span><span>R$ 18,37</span></div><div class="bar"><i style="width:92%"></i></div></div>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div class="old">Separadas: R$ 34,76</div>
+        <div class="price"><span>R$</span>18,37</div>
+        <div class="save">Você economiza R$ 16,39</div><br>
+        <a class="btn cta-combo" href="#">Quero as duas mentorias</a>
+        <p class="alone">Prefere só uma? <a class="cta-rj" href="#">Receita Japonesa por R$ 19,87</a> · <a class="cta-as" href="#">Anti-Sanfona por R$ 14,89</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap" style="max-width:820px">
+    <h2>Perguntas frequentes</h2>
+    <details><summary>Como recebo o acesso?</summary><p>Logo depois da confirmação do pagamento, você recebe o acesso no seu e-mail.</p></details>
+    <details><summary>Por que as duas juntas custam menos que uma?</summary><p>É uma condição especial desta página, para você começar já com o método e com o plano de manutenção.</p></details>
+    <details><summary>Preciso comprar ingredientes caros ou difíceis?</summary><p>Não. As receitas usam ingredientes fáceis de achar no mercado.</p></details>
+    <details><summary>Quais são as formas de pagamento?</summary><p>Pix e cartão, pela plataforma segura de pagamento.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Comece hoje por R$ 18,37</h2>
+    <p>Receita Japonesa + Anti-Sanfona, menos do que uma mentoria sozinha.</p>
+    <a class="btn cta-combo" href="#">Quero as duas agora</a>
+  </div>
+</section>
+
+<footer class="wrap">Os resultados variam de pessoa para pessoa. Este conteúdo não substitui o acompanhamento de um médico ou nutricionista.</footer>
+
+<div class="sticky"><b>As duas mentorias por R$ 18,37</b><a class="btn cta-combo" href="#">Quero as duas</a></div>
+
+<script>
+{
+  // Cole aqui os links de checkout
+  const LINKS = {
+    combo: "#",   // Receita Japonesa + Anti-Sanfona (R$ 18,37)
+    rj: "#",      // Só Receita Japonesa (R$ 19,87)
+    as: "#"       // Só Anti-Sanfona (R$ 14,89)
+  };
+  const set = (cls, url) => document.querySelectorAll(cls).forEach(a => {
+    if (url !== "#") { a.href = url; a.target = "_blank"; a.rel = "noopener"; }
+    else if (!a.getAttribute("href").startsWith("#oferta")) a.href = "#oferta";
+  });
+  set(".cta-combo", LINKS.combo); set(".cta-rj", LINKS.rj); set(".cta-as", LINKS.as);
+}
+</script>
+</body>
+</html>
