@@ -190,6 +190,25 @@ section > .wrap > p[style*="color:var(--red)"]{color:#d6d0c8 !important}
 .bowls li{position:relative;flex:none;box-sizing:border-box;width:clamp(78px,21vw,118px);height:clamp(78px,21vw,118px);border-radius:50%;display:grid;place-items:center;padding:0 12px;background:radial-gradient(circle,#161616 0 60%,#2a2a2a 62%,#0e0e0e 100%);box-shadow:0 12px 24px #0008,0 0 0 1px #ffffff12;font:600 clamp(10.5px,2.7vw,13px)/1.2 Inter,sans-serif;color:#cfc9c1}
 .bowls li::before{content:"✕";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:#3a3a3a;color:#fff;font:900 10px/20px Inter,sans-serif}
 .mesa-note{margin:28px 0 0;font-weight:700;font-size:18px;color:#d6d0c8}
+/* celular com o método aberto + tigelinha */
+.phone{position:absolute;left:50%;top:0;transform:translateX(-58%) rotate(-4deg);height:100%;aspect-ratio:9/18.5;border-radius:34px;background:#0b0b0b;padding:9px;box-shadow:0 30px 60px #000c,0 0 0 1.5px #3a3a3a,inset 0 0 0 2px #1d1d1d}
+.scr{position:relative;height:100%;border-radius:26px;overflow:hidden;background:radial-gradient(120% 60% at 50% 0,#7a0818 0,#2a0a0e 45%,#141414 70%);padding:30px 14px 14px;display:flex;flex-direction:column;color:#fff;text-align:left}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:34%;height:16px;border-radius:10px;background:#0b0b0b}
+.app-top{display:flex;align-items:center;gap:8px}
+.app-k{font:400 clamp(30px,4vw,38px)/1 "Yuji Syuku",serif;color:#fff}
+.app-n{font:400 clamp(9px,1.2vw,11px)/1.25 "Dela Gothic One",sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.app-day{margin:14px 0 8px;font:700 clamp(9px,1.1vw,10.5px)/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#b8b0a4}
+.app-steps{list-style:none;margin:0;padding:0;counter-reset:a;display:grid;gap:8px}
+.feat .app-steps li{counter-increment:a;position:relative;padding:9px 8px 9px 40px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff14;color:#fff}
+.feat .app-steps li::before{background:transparent;content:counter(a);position:absolute;left:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;border:1.5px solid var(--red);font:700 12px/21px "Shippori Mincho B1",serif;text-align:center;color:#fff}
+.feat .app-steps li.done::before{content:"✓";background:var(--red);font:900 11px/21px Inter,sans-serif}
+.app-steps b{display:block;font:700 clamp(11px,1.4vw,13px)/1.2 Inter,sans-serif}
+.app-steps span{display:block;font:500 clamp(9.5px,1.15vw,11px)/1.3 Inter,sans-serif;color:#b8b0a4}
+.app-btn{margin-top:auto;display:block;text-align:center;padding:10px;border-radius:999px;background:var(--red);font:700 clamp(11px,1.4vw,13px)/1 Inter,sans-serif}
+.bowl{position:absolute;right:0;bottom:2%;width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#c8102e 0 30%,#8f0a1e 31% 52%,#1a1a1a 54%,#2c2c2c 62%,#0e0e0e 100%);box-shadow:0 18px 30px #000a,0 0 0 1px #ffffff12}
+.bowl-hashi{position:absolute;left:-30%;top:18%;width:150%;height:14px;transform:rotate(-24deg)}
+.bowl-hashi::before,.bowl-hashi::after{content:"";position:absolute;left:0;right:0;height:5px;border-radius:5px 3px 3px 5px;background:linear-gradient(90deg,#c8102e 0 12%,#1a1a1a 12% 14%,#3a2a20 14%,#5b4130 100%);box-shadow:0 5px 8px #0007}
+.bowl-hashi::before{top:0}.bowl-hashi::after{top:10px;left:5%}
 /* estética japonesa: kanji a pincel, passos em círculos finos, mais respiro */
 .kanji{position:absolute;right:-2%;top:-10px;z-index:-1;font:400 clamp(220px,42vw,460px)/1 "Yuji Syuku",serif;color:#fff;opacity:.13;pointer-events:none;user-select:none}
 @media(max-width:600px){.kanji{right:-14%;top:30px;opacity:.14}}
@@ -258,8 +277,20 @@ section{padding:80px 0}
     <div class="prods">
       <article class="feat">
         <div class="mock" aria-hidden="true">
-          <div class="recipe"><b>Receita nº 1</b><i></i><i></i><i style="width:70%"></i><em>Modo de preparo</em><i></i><i style="width:80%"></i><i></i><i style="width:55%"></i></div>
-          <div class="book"><div class="cover"><img src="capa-segredo-japones.jpg" alt="Capa do O Segredo Japonês"></div></div>
+          <div class="phone">
+            <div class="scr">
+              <i class="notch"></i>
+              <div class="app-top"><span class="app-k">秘</span><span class="app-n">Segredo<br>Japonês</span></div>
+              <p class="app-day">Hoje · Dia 1</p>
+              <ol class="app-steps">
+                <li><b>Sua receita</b><span>pronta pra hoje</span></li>
+                <li><b>Monte o prato</b><span>passo a passo</span></li>
+                <li class="done"><b>Marque e pronto</b><span>dia concluído</span></li>
+              </ol>
+              <span class="app-btn">Começar</span>
+            </div>
+          </div>
+          <div class="bowl"><i class="bowl-hashi"></i></div>
         </div>
         <div class="feat-txt">
         <div class="lbl">Mentoria principal</div>
