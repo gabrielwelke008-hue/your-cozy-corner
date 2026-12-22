@@ -244,6 +244,19 @@ section > .wrap > p[style*="color:var(--red)"]{color:#d6d0c8 !important}
 .promo-off strong{font:900 clamp(64px,17vw,120px)/.85 Inter,sans-serif;letter-spacing:-.04em}
 .promo-off em{font:500 clamp(18px,4.4vw,32px)/.95 Inter,sans-serif;font-style:normal;text-align:left}
 .promo-seal{position:absolute;right:clamp(-34px,-6vw,-22px);top:clamp(-34px,-6vw,-26px);width:clamp(62px,15vw,86px);height:clamp(62px,15vw,86px);border-radius:50%;display:grid;place-items:center;background:#c8102e;border:2px solid #fff;font:700 clamp(11px,2.6vw,14px)/1.15 Inter,sans-serif}
+/* animações leves */
+.js .rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@keyframes pulse{0%,100%{box-shadow:0 8px 24px #c8102e55,0 0 0 0 #c8102e66}50%{box-shadow:0 8px 24px #c8102e55,0 0 0 12px #c8102e00}}
+.cta-combo{animation:pulse 2.4s ease-in-out infinite}
+.hero .cta-combo{animation-name:pulseW}
+@keyframes pulseW{0%,100%{box-shadow:0 8px 24px #0003,0 0 0 0 #ffffff66}50%{box-shadow:0 8px 24px #0003,0 0 0 12px #fff0}}
+@keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}
+#oferta::before{animation:breathe 4s ease-in-out infinite}
+.promo-off{overflow:visible}
+.promo-off::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 35%,#ffffff40 50%,#0000 65%) -200% 0/250% 100% no-repeat;animation:shine 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,40%{background-position:-200% 0}100%{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}.cta-combo,#oferta::before,.promo-off::after{animation:none}}
 /* estética japonesa: kanji a pincel, passos em círculos finos, mais respiro */
 .kanji{position:absolute;right:-2%;top:-10px;z-index:-1;font:400 clamp(220px,42vw,460px)/1 "Yuji Syuku",serif;color:#fff;opacity:.13;pointer-events:none;user-select:none}
 @media(max-width:600px){.kanji{right:-14%;top:30px;opacity:.14}}
@@ -438,5 +451,15 @@ section{padding:80px 0}
 }
 </script>
 
+<script>
+// surgem suave ao descer
+{
+  document.documentElement.classList.add('js');
+  const els=document.querySelectorAll('section h2, .mesa .stage, .bowls, .feat, .prods .prod, .res, .promo, .box.ofr > div');
+  els.forEach(e=>e.classList.add('rv'));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+  els.forEach(e=>io.observe(e));
+}
+</script>
 </body>
 </html>
