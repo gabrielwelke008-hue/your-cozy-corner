@@ -8,6 +8,7 @@
 <meta name="description" content="O método japonês para emagrecer: pouco esforço, resultado rápido e garantia de 7 dias. Leve o Segredo Japonês e o Plano Anti-Sanfona juntos por R$ 18,37, menos do que o Segredo Japonês sozinho.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courgette&family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E7%A7%98&display=swap">
 <style>
 :root{color-scheme:light;--bg:#022221;--card:#f3f5ef;--ink:#1f1612;--mute:#5a6157;--red:#c8102e;--gold:#a2ab96;--soft:#011b1a;--line:#dfe6da;--ok:#1f8a4c}
 :root[data-theme]{color-scheme:light}
@@ -180,6 +181,15 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 .vs-them li{border-top-color:#ffffff1f}
 .vs-them li::before{content:"✕";background:#ffffff26}
 @media(max-width:600px){.vs{gap:8px}.vs>div{padding:14px 10px 6px;border-radius:16px}.vs h3{font-size:16px}.vs li{font-size:13.5px;line-height:1.3;padding:8px 0 8px 24px}.vs li::before{width:18px;height:18px;font-size:10px;line-height:18px;top:8px}}
+/* estética japonesa: kanji a pincel, passos em círculos finos, mais respiro */
+.kanji{position:absolute;right:-2%;top:-10px;z-index:-1;font:400 clamp(220px,42vw,460px)/1 "Yuji Syuku",serif;color:#fff;opacity:.13;pointer-events:none;user-select:none}
+@media(max-width:600px){.kanji{right:-14%;top:30px;opacity:.14}}
+section{padding:80px 0}
+@media(max-width:760px){section{padding:60px 0}}
+.steps{background:transparent;color:var(--ink);border:1px solid #1f161226;padding:24px 20px 10px}
+.steps li{padding:2px 0 22px 52px;line-height:1.45}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:18px;top:40px;bottom:4px;width:1px;background:#1f161233}
+.steps li::before{width:36px;height:36px;top:-4px;background:transparent;border:1.5px solid var(--red);color:var(--red);font:700 17px/1 "Shippori Mincho B1",serif}
 </style>
 </head>
 <body>
@@ -187,6 +197,7 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 <header class="hero">
   <div class="sakura" aria-hidden="true"><i style="left:8%;animation-duration:14s;animation-delay:-2s;transform:scale(1)"></i><i style="left:22%;animation-duration:18s;animation-delay:-9s;transform:scale(0.7)"></i><i style="left:37%;animation-duration:16s;animation-delay:-5s;transform:scale(0.9)"></i><i style="left:55%;animation-duration:20s;animation-delay:-12s;transform:scale(0.6)"></i><i style="left:68%;animation-duration:15s;animation-delay:-3s;transform:scale(1)"></i><i style="left:82%;animation-duration:19s;animation-delay:-7s;transform:scale(0.8)"></i><i style="left:93%;animation-duration:17s;animation-delay:-11s;transform:scale(0.7)"></i><i style="left:46%;animation-duration:22s;animation-delay:-15s;transform:scale(0.5)"></i></div>
   <div class="wrap">
+    <span class="kanji" aria-hidden="true">秘</span>
     <div>
       <span class="tag">O método japonês</span>
       <h1 class="heavy">O Japão é o país rico <mark>mais magro</mark> do mundo.</h1>
