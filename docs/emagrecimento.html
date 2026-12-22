@@ -262,6 +262,9 @@ section > .wrap > p[style*="color:var(--red)"]{color:#d6d0c8 !important}
 .sup-f{display:inline-block;margin-bottom:12px;color:#cfc9c1;font-weight:600}
 .wa-fix{position:fixed;right:14px;bottom:86px;z-index:8;height:50px;padding:0 18px 0 12px;border-radius:999px;display:flex;align-items:center;gap:8px;text-decoration:none;font:700 15px/1 Inter,sans-serif;background:#25d366;color:#fff;box-shadow:0 8px 20px #0007;opacity:.88;transition:opacity .2s,transform .2s}
 .wa-fix:hover{opacity:1;transform:scale(1.06)}
+.wa-fix{opacity:.95;animation:pulseG 2.4s ease-in-out infinite}
+@keyframes pulseG{0%,100%{box-shadow:0 8px 20px #0007,0 0 0 0 #25d36699}50%{box-shadow:0 8px 20px #0007,0 0 0 12px #25d36600}}
+@media(prefers-reduced-motion:reduce){.wa-fix{animation:none}}
 @media(max-width:600px){.wa-fix{height:46px;right:12px;bottom:82px;font-size:14px}}
 /* estética japonesa: kanji a pincel, passos em círculos finos, mais respiro */
 .kanji{position:absolute;right:-2%;top:-10px;z-index:-1;font:400 clamp(220px,42vw,460px)/1 "Yuji Syuku",serif;color:#fff;opacity:.13;pointer-events:none;user-select:none}
