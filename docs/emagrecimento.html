@@ -209,6 +209,25 @@ section > .wrap > p[style*="color:var(--red)"]{color:#d6d0c8 !important}
 .bowl-hashi{position:absolute;left:-30%;top:18%;width:150%;height:14px;transform:rotate(-24deg)}
 .bowl-hashi::before,.bowl-hashi::after{content:"";position:absolute;left:0;right:0;height:5px;border-radius:5px 3px 3px 5px;background:linear-gradient(90deg,#c8102e 0 12%,#1a1a1a 12% 14%,#3a2a20 14%,#5b4130 100%);box-shadow:0 5px 8px #0007}
 .bowl-hashi::before{top:0}.bowl-hashi::after{top:10px;left:5%}
+/* oferta no estilo da referência: cartão escuro, vermelho e branco */
+.box.ofr{background:linear-gradient(#1d1d1d,#151515);color:#fff;border:1px solid #ffffff1a;border-top:4px solid var(--red);box-shadow:0 30px 70px #000a}
+.ofr-t{font:400 clamp(24px,4.6vw,36px)/1.15 "Dela Gothic One",sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#fff;margin:0}
+.ofr .jp-eyebrow{text-align:left}
+.ofr-list{list-style:none;margin:22px 0 0;padding:0}
+.ofr-list li{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid #ffffff1a;font-weight:600;color:#cfc9c1}
+.ofr-list s,.ofr-list b{white-space:nowrap}.ofr-list s{color:#8f8a84}
+.ofr-list .win{color:#fff;font-size:18px}.ofr-list .win b{color:#ff4d63}
+.ofr-off{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--red);color:#fff;font:400 15px/1 "Dela Gothic One",sans-serif;letter-spacing:.08em;margin-bottom:10px}
+.ofr .price{color:#fff}
+.ofr .save{background:#ffffff14;color:#fff;border:1px solid #ffffff26}
+.ofr-g{margin:12px 0 0;font-size:14.5px;color:#cfc9c1}.ofr-g b{color:#fff}
+.ofr .steps{color:#ece8e2;border-color:#ffffff24}
+.ofr .steps b{color:#fff}
+.ofr .steps li:not(:last-child)::after{background:#ffffff2e}
+.ofr .steps li::before{color:#fff}
+.ofr .coupon code{color:#fff;border-color:var(--red)}
+.ofr .coupon button{background:#fff;color:var(--ink)}
+.ofr .alone,.ofr .alone a{color:#b8b0a4}
 /* estética japonesa: kanji a pincel, passos em círculos finos, mais respiro */
 .kanji{position:absolute;right:-2%;top:-10px;z-index:-1;font:400 clamp(220px,42vw,460px)/1 "Yuji Syuku",serif;color:#fff;opacity:.13;pointer-events:none;user-select:none}
 @media(max-width:600px){.kanji{right:-14%;top:30px;opacity:.14}}
@@ -346,21 +365,22 @@ section{padding:80px 0}
 
 <section class="offer seigaiha" id="oferta">
   <div class="wrap">
-    <div class="box">
+    <div class="box ofr">
       <div>
-        <h2>Levar as duas sai mais barato que levar uma</h2>
-        <div class="bars">
-          <div><div class="top"><span>Só o Segredo Japonês</span><span>R$ 19,87</span></div><div class="bar"><i style="width:100%"></i></div></div>
-          <div><div class="top"><span>Só o Plano Anti-Sanfona</span><span>R$ 14,89</span></div><div class="bar"><i style="width:75%"></i></div></div>
-          <div class="win"><div class="top"><span>As duas juntas</span><span>R$ 18,37</span></div><div class="bar"><i style="width:92%"></i></div></div>
-        </div>
+        <p class="jp-eyebrow">Oferta de hoje</p>
+        <h2 class="ofr-t">As duas por menos que uma</h2>
+        <ul class="ofr-list">
+          <li><span>Segredo Japonês sozinho</span><s>R$ 19,87</s></li>
+          <li><span>Plano Anti-Sanfona sozinho</span><s>R$ 14,89</s></li>
+          <li class="win"><span>As duas juntas</span><b>R$ 18,37</b></li>
+        </ul>
       </div>
       <div style="text-align:center">
-        <div class="old">Separadas: R$ 34,76</div>
+        <span class="ofr-off">47% OFF</span>
         <div class="price"><span>R$</span>18,37</div>
         <div class="save">Você economiza R$ 16,39</div><br>
         <a class="btn cta-combo" href="#">Quero as duas mentorias</a>
-        <p class="alone" style="margin-top:10px">Garantia de 7 dias · Acesso imediato</p>
+        <p class="ofr-g"><b>Garantia de 7 dias.</b> Não gostou, seu dinheiro volta.</p>
         <ol class="steps" aria-label="Como levar as duas">
           <li>Clique no botão e vá para o pagamento</li>
           <li>Lá embaixo, marque o <b>Plano Anti-Sanfona</b></li>
