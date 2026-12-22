@@ -209,19 +209,32 @@ section > .wrap > p[style*="color:var(--red)"]{color:#d6d0c8 !important}
 .bowl-hashi{position:absolute;left:-30%;top:18%;width:150%;height:14px;transform:rotate(-24deg)}
 .bowl-hashi::before,.bowl-hashi::after{content:"";position:absolute;left:0;right:0;height:5px;border-radius:5px 3px 3px 5px;background:linear-gradient(90deg,#c8102e 0 12%,#1a1a1a 12% 14%,#3a2a20 14%,#5b4130 100%);box-shadow:0 5px 8px #0007}
 .bowl-hashi::before{top:0}.bowl-hashi::after{top:10px;left:5%}
-/* Kenji, o mascote que fala */
-.kenji{position:fixed;right:10px;bottom:92px;z-index:8;display:flex;align-items:center;gap:8px;transform:translateX(130%);transition:transform .5s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
-.kenji.on{transform:none}
-.k-face{pointer-events:auto;position:relative;width:76px;height:76px;padding:0;border:0;border-radius:50%;background:#2a0a0e;box-shadow:0 10px 24px #000a,0 0 0 2px var(--red);cursor:pointer;overflow:visible}
-.k-face svg{width:100%;height:100%;display:block;border-radius:50%}
-.k-snd{position:absolute;left:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:#fff;font-size:12px;line-height:24px;box-shadow:0 2px 6px #0006}
-.k-bubble{pointer-events:auto;margin:0;max-width:200px;padding:10px 14px;border-radius:16px 16px 4px 16px;background:#fff;color:var(--ink);font:700 14px/1.3 Inter,sans-serif;box-shadow:0 10px 24px #0008;opacity:0;transform:translateX(10px) scale(.95);transition:.3s}
-.kenji.say .k-bubble{opacity:1;transform:none}
-.kenji.talk .k-mouth{animation:mouth .18s infinite alternate}
-.k-mouth{transform-origin:50px 61px}
-@keyframes mouth{to{transform:scaleY(1.8)}}
-@media(max-width:600px){.kenji{bottom:84px;right:6px}.k-face{width:64px;height:64px}.k-bubble{max-width:170px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){.kenji{transition:none}.kenji.talk .k-mouth{animation:none}}
+/* Kenji, o mascote que aparece do nada e conversa */
+.kenji{position:fixed;right:10px;bottom:92px;z-index:8;display:flex;align-items:flex-end;gap:8px;pointer-events:none;visibility:hidden}
+.kenji.on{visibility:visible}
+.k-face{pointer-events:auto;position:relative;flex:none;width:96px;height:96px;transform:scale(0) rotate(-20deg);transform-origin:80% 80%}
+.kenji.on .k-face{animation:pum .55s cubic-bezier(.2,1.6,.4,1) forwards}
+.kenji.out .k-face{animation:sai .35s ease-in forwards}
+@keyframes pum{0%{transform:scale(0) rotate(-20deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sai{to{transform:translateX(140%) rotate(25deg)}}
+.k-face svg,.k-face img{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 18px #000b)}
+.k-face::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,#ffffff00 40%,#fff6 41% 44%,#0000 45%);transform:scale(.4);opacity:0}
+.kenji.on .k-face::before{animation:burst .5s ease-out}
+@keyframes burst{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.k-hand{position:absolute;left:-10px;top:30px;font-size:26px;transform-origin:70% 90%;animation:tchau .5s ease-in-out 4 alternate}
+@keyframes tchau{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+.kenji.talk .k-mouth{animation:mouth .16s infinite alternate}
+.k-mouth{transform-box:fill-box;transform-origin:50% 0}
+@keyframes mouth{to{transform:scaleY(1.7)}}
+.k-bubble{pointer-events:auto;position:relative;margin:0 0 54px;max-width:210px;padding:12px 14px;border-radius:16px 16px 4px 16px;background:#fff;color:var(--ink);font:700 14px/1.3 Inter,sans-serif;box-shadow:0 10px 24px #0008;opacity:0;transform:translateX(10px) scale(.9);transition:.25s .2s}
+.kenji.on .k-bubble{opacity:1;transform:none}
+.kenji.out .k-bubble{opacity:0;transition-delay:0s}
+.k-btns{display:flex;gap:8px;margin-top:10px}
+.k-btns button{flex:1;min-height:40px;border-radius:999px;border:0;font:700 14px Inter,sans-serif;cursor:pointer}
+.k-sim{background:var(--red);color:#fff}.k-nao{background:#ebe6df;color:var(--ink)}
+.k-x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#3a3a3a;color:#fff;font:700 12px/24px Inter,sans-serif;cursor:pointer}
+@media(max-width:600px){.kenji{bottom:84px;right:4px}.k-face{width:84px;height:84px}.k-bubble{max-width:185px;font-size:13.5px;margin-bottom:46px}}
+@media(prefers-reduced-motion:reduce){.kenji.on .k-face{animation:none;transform:none}.k-hand,.kenji.talk .k-mouth{animation:none}}
 /* estética japonesa: kanji a pincel, passos em círculos finos, mais respiro */
 .kanji{position:absolute;right:-2%;top:-10px;z-index:-1;font:400 clamp(220px,42vw,460px)/1 "Yuji Syuku",serif;color:#fff;opacity:.13;pointer-events:none;user-select:none}
 @media(max-width:600px){.kanji{right:-14%;top:30px;opacity:.14}}
@@ -390,21 +403,26 @@ section{padding:80px 0}
 
 <div class="sticky"><b>As duas mentorias por R$ 18,37</b><a class="btn cta-combo" href="#">Quero as duas</a></div>
 
-<div class="kenji" id="kenji">
-  <p class="k-bubble" id="kBubble" aria-live="polite"></p>
-  <button type="button" class="k-face" id="kFace" aria-label="Ouvir o Kenji">
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M18 96c4-16 16-24 32-24s28 8 32 24z" fill="#fff"/><path d="M42 74l8 14 8-14" fill="none" stroke="#c8102e" stroke-width="3"/>
-      <circle cx="50" cy="48" r="30" fill="#f3cfa6"/>
-      <path d="M20 44c0-20 13-30 30-30s30 10 30 30c-6-8-15-11-30-11s-24 3-30 11z" fill="#1b1b1b"/>
-      <rect x="19" y="30" width="62" height="10" rx="5" fill="#fff"/><circle cx="50" cy="35" r="4" fill="#c8102e"/>
-      <path d="M78 34l10-6-2 10z" fill="#fff"/>
-      <path d="M36 50q4-5 8 0M56 50q4-5 8 0" fill="none" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="33" cy="58" r="4" fill="#f29c9c" opacity=".7"/><circle cx="67" cy="58" r="4" fill="#f29c9c" opacity=".7"/>
-      <path class="k-mouth" d="M43 61q7 8 14 0z" fill="#8f0a1e"/>
+<div class="kenji" id="kenji" aria-live="polite">
+  <div class="k-bubble" id="kBubble"></div>
+  <div class="k-face" id="kFace">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M22 118c3-20 18-30 38-30s35 10 38 30z" fill="#fff"/><path d="M50 90l10 16 10-16" fill="none" stroke="#c8102e" stroke-width="4"/>
+      <ellipse cx="60" cy="58" rx="38" ry="40" fill="#f2c79b"/>
+      <ellipse cx="22" cy="62" rx="7" ry="10" fill="#e9b588"/><ellipse cx="98" cy="62" rx="7" ry="10" fill="#e9b588"/>
+      <path d="M22 50c0-26 16-38 38-38s38 12 38 38c-8-9-20-13-38-13s-30 4-38 13z" fill="#161616"/>
+      <rect x="20" y="33" width="80" height="12" rx="6" fill="#fff"/><circle cx="60" cy="39" r="5" fill="#c8102e"/>
+      <path d="M97 37l14-8-3 14z" fill="#fff"/><path d="M98 41l12 6-12 3z" fill="#fff"/>
+      <path d="M34 52l16 4M86 52l-16 4" stroke="#161616" stroke-width="6" stroke-linecap="round"/>
+      <path d="M38 62q6-6 12 0" fill="none" stroke="#161616" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="76" cy="62" r="6" fill="#fff"/><circle cx="77" cy="63" r="3.4" fill="#161616"/>
+      <circle cx="36" cy="74" r="6" fill="#f08f8f" opacity=".6"/><circle cx="84" cy="74" r="6" fill="#f08f8f" opacity=".6"/>
+      <path d="M48 74q12-6 24 0q-4 3-12 2q-8 1-12-2z" fill="#161616"/>
+      <g class="k-mouth"><path d="M45 80q15 18 30 0z" fill="#7a0818"/><path d="M48 80h24v4q-12 2-24 0z" fill="#fff"/><ellipse cx="60" cy="88" rx="7" ry="3.5" fill="#f07a8a"/></g>
+      <path d="M93 46q4 6 0 9q-4-3 0-9z" fill="#8fd3ff"/>
     </svg>
-    <span class="k-snd" id="kSnd">🔇</span>
-  </button>
+    <span class="k-hand" aria-hidden="true">👋</span>
+  </div>
 </div>
 <script>
 {
@@ -428,24 +446,45 @@ section{padding:80px 0}
 }
 </script>
 <script>
-// Kenji: aparece na lateral e fala uma frase por bloco
+// Kenji: aparece do nada, pede pra conversar e, se a pessoa aceitar, fala em cada bloco
 {
-  const k=document.getElementById('kenji'),b=document.getElementById('kBubble'),face=document.getElementById('kFace'),snd=document.getElementById('kSnd');
+  const k=document.getElementById('kenji'),bub=document.getElementById('kBubble');
+  // [seletor, texto do balão, como a voz japonesa lê (katakana = sotaque japonês)]
+  const OI=['Posso conversar com você?','ポッソ コンヴェルサール コン ヴォセー？'];
+  const ARIGATO=['Arigatô! Eu sou o Kenji. Desce aí que eu te mostro o segredo.','アリガトー！ エウ ソウ オ ケンジ。 デッシ アイー、 ケ エウ チ モストロ オ セグレード。'];
   const FALAS=[
-    ['.hero','Olá! Eu sou o Kenji. Toca em mim que eu falo com você!'],
-    ['.mesa','Agulha? Aqui só se for hashi!'],
-    ['#leva','Tudo no celular. Nem precisa levantar do sofá.'],
-    ['#resultados','Olha essas alunas! Arrasta pro lado.'],
-    ['#oferta','Dezoito e trinta e sete pelas duas. Mais barato que um temaki!']
+    ['.mesa','Agulha toda semana? Japonês come de hashi, não de seringa!','アグーリャ トーダ セマーナ？ ジャポネース コーミ ジ ハシ、 ナォン ジ セリンガ！'],
+    ['#leva','Tudo no celular. Nem precisa levantar do sofá.','トゥード ノ セルラール。 ネン プレシーザ レヴァンタール ド ソファー。'],
+    ['#resultados','Essas aí também achavam que nada funcionava. Arrasta pro lado!','エッサス アイー タンベン アシャーヴァン ケ ナーダ フンシオナーヴァ。 アハスタ プロ ラード！'],
+    ['#oferta','R$ 18,37 pelas duas. Mais barato que um temaki! Bora começar hoje?','デゾイト ヘアイス イ トリンタ イ セッチ センターヴォス ペラス ドゥアス。 マイス バラート ケ ウン テマキ！ ボーラ コメサール オージ？']
   ];
-  const synth=window.speechSynthesis;let voz=false,atual='',timer;
-  const pickVoice=()=>{const v=synth?synth.getVoices():[];return v.find(x=>/pt-BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang));};
-  const falar=t=>{if(!voz||!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t.replace('R$ ',''));u.lang='pt-BR';const v=pickVoice();if(v)u.voice=v;u.rate=1.05;u.pitch=1.25;u.onstart=()=>k.classList.add('talk');u.onend=u.onerror=()=>k.classList.remove('talk');synth.speak(u);};
-  const mostrar=t=>{atual=t;b.textContent=t;k.classList.add('on','say');clearTimeout(timer);timer=setTimeout(()=>k.classList.remove('say'),6000);falar(t);};
-  face.addEventListener('click',()=>{voz=!voz;snd.textContent=voz?'🔊':'🔇';face.setAttribute('aria-label',voz?'Silenciar o Kenji':'Ouvir o Kenji');if(voz){const t=atual.startsWith('Olá')?'Olá! Eu sou o Kenji. Desce aí que eu te mostro o segredo.':atual;b.textContent=t;k.classList.add('say');clearTimeout(timer);timer=setTimeout(()=>k.classList.remove('say'),6000);falar(t);}else if(synth){synth.cancel();}});
+  const synth=window.speechSynthesis;let aceitou=false,fechado=false,fila=[],ocupado=false,hideT;
+  const vozes=()=>synth?synth.getVoices():[];
+  const falar=(txt,kata,fim)=>{
+    if(!aceitou||!synth){setTimeout(fim,4500);return;}
+    synth.cancel();
+    const ja=vozes().find(v=>/^ja/i.test(v.lang));
+    const u=new SpeechSynthesisUtterance(ja?kata:txt);
+    if(ja){u.voice=ja;u.lang=ja.lang;u.rate=1.05;}else{u.lang='pt-BR';const pt=vozes().find(v=>/^pt/i.test(v.lang));if(pt)u.voice=pt;u.rate=1.05;u.pitch=1.3;}
+    u.onstart=()=>k.classList.add('talk');
+    u.onend=u.onerror=()=>{k.classList.remove('talk');setTimeout(fim,1200);};
+    synth.speak(u);
+  };
+  const aparecer=html=>{clearTimeout(hideT);k.classList.remove('out','on');void k.offsetWidth;bub.innerHTML=html;k.classList.add('on');};
+  const sumir=()=>{k.classList.add('out');setTimeout(()=>{k.classList.remove('on','out','talk');ocupado=false;proximo();},400);};
+  const proximo=()=>{if(ocupado||fechado||!fila.length)return;ocupado=true;const [txt,kata]=fila.shift();aparecer(txt+'<button class="k-x" aria-label="Fechar o Kenji">✕</button>');falar(txt,kata,sumir);};
+  const fechar=()=>{fechado=true;fila=[];if(synth)synth.cancel();sumir();};
+  bub.addEventListener('click',e=>{
+    if(e.target.closest('.k-x'))return fechar();
+    if(e.target.closest('.k-sim')){aceitou=true;ocupado=false;fila.unshift(ARIGATO);proximo();}
+    if(e.target.closest('.k-nao')){fechado=true;bub.innerHTML='Tá bom, sayonara! 👋';hideT=setTimeout(sumir,1500);}
+  });
+  // Pum! aparece do nada depois de alguns segundos
+  setTimeout(()=>{if(fechado)return;ocupado=true;aparecer(OI[0]+'<div class="k-btns"><button class="k-sim">Sim</button><button class="k-nao">Não</button></div>');hideT=setTimeout(()=>{if(!aceitou){fechado=true;sumir();}},20000);},2500);
   const vistos=new Set();
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!vistos.has(e.target)){vistos.add(e.target);mostrar(e.target._fala);}}),{threshold:.35});
-  FALAS.forEach(([sel,t])=>{const el=document.querySelector(sel);if(el){el._fala=t;io.observe(el);}});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||vistos.has(e.target)||!aceitou||fechado)return;vistos.add(e.target);fila.push(e.target._f);proximo();}),{threshold:.35});
+  FALAS.forEach(([sel,txt,kata])=>{const el=document.querySelector(sel);if(el){el._f=[txt,kata];io.observe(el);}});
+  if(synth)synth.getVoices();
 }
 </script>
 </body>
