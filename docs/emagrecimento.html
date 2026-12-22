@@ -166,21 +166,30 @@ body{color:#f3f1ea}
 footer{color:#95a78d}
 section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
-/* comparativo com a caneta */
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
-.vs>div{border-radius:20px;padding:22px 22px 12px}
-.vs h3{margin:0 0 6px;font-size:20px}
-.vs ul{list-style:none;margin:0;padding:0}
-.vs li{position:relative;padding:10px 0 10px 32px;border-top:1px solid #0000001a;font-weight:600}
-.vs li::before{position:absolute;left:0;top:10px;width:22px;height:22px;border-radius:50%;font:900 12px/22px Inter,sans-serif;text-align:center;color:#fff}
-.vs-us{background:var(--card);color:var(--ink);box-shadow:0 0 0 3px var(--gold)}
-.vs-us h3{color:var(--ok)}
-.vs-us li::before{content:"✓";background:var(--ok)}
-.vs-them{background:#ffffff0a;border:1px solid #ffffff24;color:#c9d0c4}
-.vs-them h3{color:#fff}
-.vs-them li{border-top-color:#ffffff1f}
-.vs-them li::before{content:"✕";background:#ffffff26}
-@media(max-width:600px){.vs{gap:8px}.vs>div{padding:14px 10px 6px;border-radius:16px}.vs h3{font-size:16px}.vs li{font-size:13.5px;line-height:1.3;padding:8px 0 8px 24px}.vs li::before{width:18px;height:18px;font-size:10px;line-height:18px;top:8px}}
+/* mesa japonesa: prato no centro com os benefícios */
+.mesa{text-align:center;padding-top:40px}
+.jp-eyebrow{font:700 12px/1 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
+.jp-title{font:400 clamp(24px,5vw,40px)/1.15 "Dela Gothic One",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 auto;max-width:16em}
+.jp-title::after{margin:16px auto 0}
+.stage{position:relative;margin:34px 0 0;padding:28px 0 34px;background:linear-gradient(#0000 0,#0000 18%,#7a0818 18%,#a50b22 52%,#0000 52%)}
+.stage::before{content:"";position:absolute;left:0;right:0;top:18%;height:34%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1.5'%3E%3Cpath d='M0 40a40 40 0 0 1 80 0M10 40a30 30 0 0 1 60 0M20 40a20 20 0 0 1 40 0M30 40a10 10 0 0 1 20 0'/%3E%3Cpath d='M-40 20a40 40 0 0 1 80 0M-30 20a30 30 0 0 1 60 0M-20 20a20 20 0 0 1 40 0M-10 20a10 10 0 0 1 20 0M40 20a40 40 0 0 1 80 0M50 20a30 30 0 0 1 60 0M60 20a20 20 0 0 1 40 0M70 20a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 40px}
+.plate{position:relative;width:min(92vw,460px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1c1c1c 0 58%,#262626 59%,#111 66%,#2b2b2b 67%,#141414 100%);box-shadow:0 30px 60px #000a,0 0 0 1px #ffffff14,inset 0 2px 0 #ffffff1a;display:grid;place-items:center}
+.plate-in{width:72%;text-align:left;color:#fff}
+.plate-lbl{display:block;text-align:center;font:400 clamp(15px,3.6vw,19px)/1 "Dela Gothic One",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;margin-bottom:12px}
+.plate-lbl::after{content:"";display:block;width:34px;height:2px;background:var(--red);margin:10px auto 0}
+.plate ul{list-style:none;margin:0;padding:0}
+.plate li{position:relative;padding:7px 0 7px 26px;font:600 clamp(13px,3.4vw,15.5px)/1.3 Inter,sans-serif;color:#e8eee4;border-top:1px solid #ffffff14}
+.plate li:first-child{border-top:0}
+.plate li b{color:#fff}
+.plate li::before{content:"✓";position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font:900 10px/18px Inter,sans-serif;text-align:center}
+.hashi{position:absolute;right:-12%;bottom:0;width:46%;height:16px;transform:rotate(22deg);transform-origin:right center;pointer-events:none}
+.hashi::before,.hashi::after{content:"";position:absolute;left:0;right:0;height:6px;border-radius:6px 3px 3px 6px;background:linear-gradient(90deg,#c8102e 0 14%,#1a1a1a 14% 16%,#3a2a20 16%,#5b4130 100%);box-shadow:0 6px 10px #0007}
+.hashi::before{top:0}.hashi::after{top:12px;left:4%}
+.bowls-lbl{margin:22px 0 12px;font:700 12px/1 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#c9d0c4}
+.bowls{list-style:none;margin:0 auto;padding:0;display:flex;justify-content:center;gap:clamp(8px,2.5vw,22px);max-width:560px}
+.bowls li{position:relative;flex:none;box-sizing:border-box;width:clamp(78px,21vw,118px);height:clamp(78px,21vw,118px);border-radius:50%;display:grid;place-items:center;padding:0 12px;background:radial-gradient(circle,#161616 0 60%,#2a2a2a 62%,#0e0e0e 100%);box-shadow:0 12px 24px #0008,0 0 0 1px #ffffff12;font:600 clamp(10.5px,2.7vw,13px)/1.2 Inter,sans-serif;color:#c9d0c4}
+.bowls li::before{content:"✕";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:#3a3a3a;color:#fff;font:900 10px/20px Inter,sans-serif}
+.mesa-note{margin:28px 0 0;font-weight:700;font-size:18px;color:#c9d4c0}
 /* estética japonesa: kanji a pincel, passos em círculos finos, mais respiro */
 .kanji{position:absolute;right:-2%;top:-10px;z-index:-1;font:400 clamp(220px,42vw,460px)/1 "Yuji Syuku",serif;color:#fff;opacity:.13;pointer-events:none;user-select:none}
 @media(max-width:600px){.kanji{right:-14%;top:30px;opacity:.14}}
@@ -213,24 +222,34 @@ section{padding:80px 0}
 </header>
 <div class="seam" aria-hidden="true"></div>
 
-<section class="sun">
+<section class="mesa">
   <div class="wrap">
-    <h2>Por que escolher o Segredo Japonês em vez do Mounjaro</h2>
-    <div class="vs">
-      <div class="vs-us"><h3>Segredo Japonês</h3><ul>
-        <li>R$ 18,37, uma vez só</li>
-        <li>Sem agulha e sem receita</li>
-        <li>Comida de verdade, no seu ritmo</li>
-        <li>Você aprende a manter o peso</li>
-      </ul></div>
-      <div class="vs-them"><h3>Mounjaro</h3><ul>
-        <li>R$ 1.400 a R$ 1.900 por mês</li>
-        <li>Injeção toda semana, só com receita</li>
-        <li>Enjoo, vômito e diarreia são comuns</li>
-        <li>Parou de usar, o peso tende a voltar</li>
-      </ul></div>
+    <p class="jp-eyebrow">Segredo Japonês × Mounjaro</p>
+    <h2 class="jp-title">Mais fácil. Mais rápido de começar.</h2>
+  </div>
+  <div class="stage">
+    <div class="plate">
+      <i class="hashi" aria-hidden="true"></i>
+      <div class="plate-in">
+        <span class="plate-lbl">Segredo Japonês</span>
+        <ul>
+          <li><b>Mais fácil:</b> sem agulha e sem receita</li>
+          <li><b>Mais rápido:</b> começa hoje, no celular</li>
+          <li>R$ 18,37, uma vez só</li>
+          <li>Você aprende a manter o peso</li>
+        </ul>
+      </div>
     </div>
-    <p style="margin-top:22px;font-weight:700;font-size:19px;color:var(--red)">Já usa a caneta? O método te ensina a comer do jeito certo.</p>
+  </div>
+  <div class="wrap">
+    <p class="bowls-lbl">Mounjaro</p>
+    <ul class="bowls">
+      <li>R$ 1.400 ou mais por mês</li>
+      <li>Injeção toda semana</li>
+      <li>Consulta e receita</li>
+      <li>Parou, o peso volta</li>
+    </ul>
+    <p class="mesa-note">Já usa a caneta? O método te ensina a comer do jeito certo.</p>
   </div>
 </section>
 
