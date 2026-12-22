@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courgette&family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Inter:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E7%A7%98&display=swap">
 <style>
-:root{color-scheme:light;--bg:#022221;--card:#f3f5ef;--ink:#1f1612;--mute:#5a6157;--red:#c8102e;--gold:#a2ab96;--soft:#011b1a;--line:#dfe6da;--ok:#1f8a4c}
+:root{color-scheme:light;--bg:#141414;--card:#f4f1ec;--ink:#1f1612;--mute:#5f5a55;--red:#c8102e;--gold:#b8b0a4;--soft:#0e0e0e;--line:#e6e0d8;--ok:#c8102e}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip}
@@ -52,12 +52,12 @@ h1.heavy mark{background:#fff;color:var(--red);padding:0 .14em;border-radius:6px
 .pics{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pics figure{margin:0;position:relative}
 .pics img,.pics .ph{display:block;width:100%;aspect-ratio:9/14;object-fit:cover;object-position:50% 25%;border-radius:16px;background:#0b2b29;box-shadow:0 14px 34px #0007}
-.pics .ph{display:grid;place-items:center;text-align:center;background:#dfe5d9;color:#7b8775;font:700 12px/1.3 Inter,sans-serif;letter-spacing:.12em}
+.pics .ph{display:grid;place-items:center;text-align:center;background:#e3ddd5;color:#7f7a74;font:700 12px/1.3 Inter,sans-serif;letter-spacing:.12em}
 .pics figcaption{position:absolute;top:8px;left:8px;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#fff;background:#0009;padding:5px 9px;border-radius:999px}
 .kg{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);background:var(--red);color:#fff;font:400 22px/1 "Dela Gothic One",sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 6px 18px #0006;white-space:nowrap}
 .rcard h3{margin:30px 2px 0;font-size:24px;color:#fff;text-align:center}
 .rcard p{margin:6px auto 0;max-width:30em;font-size:15px;line-height:1.45;color:#dfe6da;text-align:center}
-.hint{color:#95a78d;font-size:14px;margin:-6px 0 0}
+.hint{color:#8f8a84;font-size:14px;margin:-6px 0 0}
 @media(max-width:560px){.guar{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
 h1.big span{display:block;white-space:nowrap}h1.big{font-size:clamp(28px,8vw,58px)}h1.big{margin-bottom:28px}
 .hero small{display:block;margin-top:12px;color:#ffd5db;font-size:14px}
@@ -108,13 +108,13 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .sun.l::before{left:-160px;right:auto;top:auto;bottom:-160px}
 .enso{position:absolute;z-index:-1;width:300px;height:300px;right:4%;bottom:-40px;opacity:.12}
 .prod,.box,details{background:var(--card)}
-.prod{box-shadow:0 10px 30px #2f4a2a14}
+.prod{box-shadow:0 10px 30px #0000001a}
 .pain div{background:var(--card);border-left:4px solid var(--red)}
 .guar{background:var(--card)}
 details{padding-inline:18px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
 h2{position:relative}h2::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:14px;border-radius:2px}
 .final h2::after,.box h2::after,.guar h2::after{display:none}
-.sticky{background:#f3f5eff2;backdrop-filter:blur(8px)}
+.sticky{background:#f4f1ecf2;backdrop-filter:blur(8px)}
 @media(max-width:760px){.box{grid-template-columns:minmax(0,1fr)}section{padding:48px 0}.sticky b{display:none}.sticky .btn{flex:1}}
 
 
@@ -124,7 +124,7 @@ h2{position:relative}h2::after{content:"";display:block;width:56px;height:3px;ba
 .feat .lbl{color:#ff8a8a;font-weight:700;font-size:15px;margin-bottom:6px}
 .feat h3{font-size:clamp(26px,4vw,34px);color:#fff}
 .feat ul{padding:0;margin:14px 0 0;list-style:none}
-.feat li{padding:10px 0 10px 32px;position:relative;border-top:1px solid #ffffff1f;color:#e8eee4}
+.feat li{padding:10px 0 10px 32px;position:relative;border-top:1px solid #ffffff1f;color:#ece8e2}
 .feat li b{color:#fff}
 .feat li::before{content:"✓";position:absolute;left:2px;top:9px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:900 12px/20px Inter,sans-serif;text-align:center}
 .mock{position:relative;height:clamp(330px,44vw,440px);max-width:420px;width:100%;justify-self:center}
@@ -145,13 +145,13 @@ h2{position:relative}h2::after{content:"";display:block;width:56px;height:3px;ba
 .prods .prod .lbl{color:#ff8a8a}
 .prods .prod h3{color:#fff;font-size:clamp(24px,3.4vw,30px)}
 .prods .prod ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));column-gap:28px}
-.prods .prod li{border-top:1px solid #ffffff1f;color:#e8eee4;padding:10px 0 10px 32px}
+.prods .prod li{border-top:1px solid #ffffff1f;color:#ece8e2;padding:10px 0 10px 32px}
 .prods .prod li b{color:#fff}
 .prods .prod li::before{content:"✓";left:2px;top:9px;width:20px;height:20px;color:#fff;font:900 12px/20px Inter,sans-serif;text-align:center}
 
 /* passagem do vermelho pro verde: luz suave */
 .seam{position:relative;height:0;z-index:1;pointer-events:none}
-.seam::before{content:"";position:absolute;left:0;right:0;top:-150px;height:260px;background:radial-gradient(ellipse 50% 50% at 50% 50%,#ff6b4a55 0%,#e8a85a26 38%,#a2ab9612 58%,#0000 72%);filter:blur(6px);animation:glow 6s ease-in-out infinite}
+.seam::before{content:"";position:absolute;left:0;right:0;top:-150px;height:260px;background:radial-gradient(ellipse 50% 50% at 50% 50%,#ff6b4a55 0%,#e8a85a26 38%,#b8b0a412 58%,#0000 72%);filter:blur(6px);animation:glow 6s ease-in-out infinite}
 .seam::after{content:"";position:absolute;left:0;right:0;top:-150px;height:280px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.5'%3E%3Cpath d='M0 40a40 40 0 0 1 80 0M10 40a30 30 0 0 1 60 0M20 40a20 20 0 0 1 40 0M30 40a10 10 0 0 1 20 0'/%3E%3Cpath d='M-40 20a40 40 0 0 1 80 0M-30 20a30 30 0 0 1 60 0M-20 20a20 20 0 0 1 40 0M-10 20a10 10 0 0 1 20 0M40 20a40 40 0 0 1 80 0M50 20a30 30 0 0 1 60 0M60 20a20 20 0 0 1 40 0M70 20a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 40px;-webkit-mask-image:linear-gradient(#0000 0%,#000 55%,#0000 100%);mask-image:linear-gradient(#0000 0%,#000 55%,#0000 100%)}
 @keyframes glow{0%,100%{opacity:.75}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.seam::before{animation:none}}
@@ -162,9 +162,9 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 /* fundo verde escuro: texto claro fora dos cartões */
 body{color:#f3f1ea}
 .box,.guar,.pain div,.sticky,details{color:var(--ink)}
-.steps{background:#e6ebe0}
-footer{color:#95a78d}
-section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
+.steps{background:#ebe6df}
+footer{color:#8f8a84}
+section > .wrap > p[style*="color:var(--red)"]{color:#d6d0c8 !important}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
 /* mesa japonesa: prato no centro com os benefícios */
 .mesa{text-align:center;padding-top:40px}
@@ -178,18 +178,18 @@ section > .wrap > p[style*="color:var(--red)"]{color:#c9d4c0 !important}
 .plate-lbl{display:block;text-align:center;font:400 clamp(15px,3.6vw,19px)/1 "Dela Gothic One",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;margin-bottom:12px}
 .plate-lbl::after{content:"";display:block;width:34px;height:2px;background:var(--red);margin:10px auto 0}
 .plate ul{list-style:none;margin:0;padding:0}
-.plate li{position:relative;padding:7px 0 7px 26px;font:600 clamp(13px,3.4vw,15.5px)/1.3 Inter,sans-serif;color:#e8eee4;border-top:1px solid #ffffff14}
+.plate li{position:relative;padding:7px 0 7px 26px;font:600 clamp(13px,3.4vw,15.5px)/1.3 Inter,sans-serif;color:#ece8e2;border-top:1px solid #ffffff14}
 .plate li:first-child{border-top:0}
 .plate li b{color:#fff}
 .plate li::before{content:"✓";position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font:900 10px/18px Inter,sans-serif;text-align:center}
 .hashi{position:absolute;right:-12%;bottom:0;width:46%;height:16px;transform:rotate(22deg);transform-origin:right center;pointer-events:none}
 .hashi::before,.hashi::after{content:"";position:absolute;left:0;right:0;height:6px;border-radius:6px 3px 3px 6px;background:linear-gradient(90deg,#c8102e 0 14%,#1a1a1a 14% 16%,#3a2a20 16%,#5b4130 100%);box-shadow:0 6px 10px #0007}
 .hashi::before{top:0}.hashi::after{top:12px;left:4%}
-.bowls-lbl{margin:22px 0 12px;font:700 12px/1 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#c9d0c4}
+.bowls-lbl{margin:22px 0 12px;font:700 12px/1 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#cfc9c1}
 .bowls{list-style:none;margin:0 auto;padding:0;display:flex;justify-content:center;gap:clamp(8px,2.5vw,22px);max-width:560px}
-.bowls li{position:relative;flex:none;box-sizing:border-box;width:clamp(78px,21vw,118px);height:clamp(78px,21vw,118px);border-radius:50%;display:grid;place-items:center;padding:0 12px;background:radial-gradient(circle,#161616 0 60%,#2a2a2a 62%,#0e0e0e 100%);box-shadow:0 12px 24px #0008,0 0 0 1px #ffffff12;font:600 clamp(10.5px,2.7vw,13px)/1.2 Inter,sans-serif;color:#c9d0c4}
+.bowls li{position:relative;flex:none;box-sizing:border-box;width:clamp(78px,21vw,118px);height:clamp(78px,21vw,118px);border-radius:50%;display:grid;place-items:center;padding:0 12px;background:radial-gradient(circle,#161616 0 60%,#2a2a2a 62%,#0e0e0e 100%);box-shadow:0 12px 24px #0008,0 0 0 1px #ffffff12;font:600 clamp(10.5px,2.7vw,13px)/1.2 Inter,sans-serif;color:#cfc9c1}
 .bowls li::before{content:"✕";position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:#3a3a3a;color:#fff;font:900 10px/20px Inter,sans-serif}
-.mesa-note{margin:28px 0 0;font-weight:700;font-size:18px;color:#c9d4c0}
+.mesa-note{margin:28px 0 0;font-weight:700;font-size:18px;color:#d6d0c8}
 /* estética japonesa: kanji a pincel, passos em círculos finos, mais respiro */
 .kanji{position:absolute;right:-2%;top:-10px;z-index:-1;font:400 clamp(220px,42vw,460px)/1 "Yuji Syuku",serif;color:#fff;opacity:.13;pointer-events:none;user-select:none}
 @media(max-width:600px){.kanji{right:-14%;top:30px;opacity:.14}}
