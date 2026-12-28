@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0a0e">
+<meta name="robots" content="noindex">
+<title>Segredo Japonês + Plano Anti-Sanfona · Área do aluno</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Inter:wght@400;500;600;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&text=%E7%A7%98%E5%AE%88&display=swap">
+<style>
+:root{--bg:#141414;--red:#c8102e;--red2:#ff4d63;--gray:#b8b0a4;--txt:#ece8e2;--card:#ffffff0d;--line:#ffffff1a}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;min-height:100vh;color:var(--txt);font:16px/1.5 Inter,system-ui,sans-serif;background:radial-gradient(120% 55% at 50% 0,#7a0818 0,#2a0a0e 42%,var(--bg) 70%) fixed,var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.5'%3E%3Cpath d='M0 40a40 40 0 0 1 80 0M10 40a30 30 0 0 1 60 0M20 40a20 20 0 0 1 40 0M30 40a10 10 0 0 1 20 0'/%3E%3Cpath d='M-40 20a40 40 0 0 1 80 0M-30 20a30 30 0 0 1 60 0M-20 20a20 20 0 0 1 40 0M-10 20a10 10 0 0 1 20 0M40 20a40 40 0 0 1 80 0M50 20a30 30 0 0 1 60 0M60 20a20 20 0 0 1 40 0M70 20a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 40px}
+.app{max-width:520px;margin:0 auto;padding:22px 18px 110px}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.k{font:400 40px/1 "Yuji Syuku",serif;color:#fff}
+.brand{font:400 12px/1.25 "Dela Gothic One",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#fff}
+.back{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+.eyebrow{font:700 11px/1 Inter,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--gray);margin:0 0 10px}
+h1{font:400 clamp(28px,8vw,38px)/1.08 "Dela Gothic One",sans-serif;text-transform:uppercase;color:#fff;margin:0 0 12px}
+h1 em{font-style:normal;color:var(--red2)}
+h2{font:800 22px/1.2 "Shippori Mincho B1",Georgia,serif;color:#fff;margin:26px 0 12px}
+h3{font:700 17px/1.25 Inter,sans-serif;color:#fff;margin:0}
+p{margin:0 0 12px}
+.muted{color:var(--gray);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px;background:var(--red);color:#fff;font-weight:700;font-size:16px;text-align:center;box-shadow:0 10px 26px #c8102e55}
+.btn:active{transform:scale(.98)}
+.bar{height:4px;border-radius:4px;background:var(--line);margin:0 0 26px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.opts{display:grid;gap:10px;margin-top:18px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:15px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-weight:600;transition:.15s}
+.opt:hover{border-color:#ffffff40}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--red);display:grid;place-items:center;font:700 13px "Shippori Mincho B1",serif;color:#fff}
+.choose{display:grid;gap:14px;margin-top:20px}
+.prod{position:relative;text-align:left;width:100%;padding:22px 20px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(160deg,#ffffff12,#ffffff05)}
+.prod.rec{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 16px 40px #c8102e33}
+.prod .tag{position:absolute;top:-11px;right:16px;background:var(--red);color:#fff;font:700 11px/1 Inter,sans-serif;letter-spacing:.06em;padding:6px 10px;border-radius:999px}
+.prod .pk{font:400 34px/1 "Yuji Syuku",serif;color:#fff;float:right;opacity:.85}
+.prod h3{font:400 19px/1.2 "Dela Gothic One",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.prod p{margin:8px 0 0;color:var(--gray);font-size:14.5px}
+.prod .go{display:inline-block;margin-top:14px;font-weight:700;color:var(--red2)}
+.pill{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
+.pill.on{background:var(--red);border-color:var(--red);color:#fff}
+.chips{display:flex;flex-wrap:wrap;margin:6px 0 4px}
+.card{border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
+.card>summary{list-style:none;display:flex;gap:12px;align-items:center;padding:16px;cursor:pointer}
+.card>summary::-webkit-details-marker{display:none}
+.ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:#c8102e22;border:1px solid #c8102e55}
+.card .meta{font-size:12.5px;color:var(--gray);margin-top:3px}
+.card .star{display:inline-block;margin-left:6px;font:700 10.5px/1 Inter,sans-serif;color:#fff;background:var(--red);padding:3px 7px;border-radius:999px;vertical-align:2px}
+.card .chev{margin-left:auto;color:var(--gray);transition:transform .2s}
+.card[open] .chev{transform:rotate(90deg)}
+.body{padding:0 16px 16px}
+.why{border-left:3px solid var(--red);padding:8px 12px;background:#c8102e14;border-radius:0 10px 10px 0;font-size:14.5px;margin-bottom:14px}
+.body h4{margin:14px 0 6px;font:700 11px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gray)}
+.body ul,.body ol{margin:0;padding-left:20px}
+.body li{margin:4px 0}
+.done{margin-top:14px;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:700}
+.done.on{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.card.feita summary h3::after{content:" ✓";color:#4ade80}
+.day{border-radius:18px;background:var(--card);border:1px solid var(--line);padding:14px 16px;margin-bottom:10px}
+.day h3{font:400 15px/1 "Dela Gothic One",sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.day .row{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.day .row span{flex:none;width:86px;color:var(--gray);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.day .row a{color:#fff;text-decoration:none;border-bottom:1px dashed #ffffff55}
+.tip{display:flex;gap:14px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.tip b.n{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--red);display:grid;place-items:center;font:700 15px "Shippori Mincho B1",serif;color:#fff}
+.tip h3{margin-bottom:4px}
+.tip p{margin:0;font-size:14.5px;color:#d6d0c8}
+.tabs[hidden]{display:none!important}
+.tabs{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:999px;background:#0e0e0ef2;border:1px solid var(--line);backdrop-filter:blur(8px);z-index:5}
+.tabs button{white-space:nowrap;border:0;background:transparent;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;color:var(--gray)}
+.tabs button.on{background:var(--red);color:#fff}
+.note{margin-top:26px;font-size:12.5px;color:#8f8a84;line-height:1.5}
+.fade{animation:fd .35s ease}
+@keyframes fd{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}}
+</style>
+</head>
+<body>
+<main class="app" id="app"></main>
+<nav class="tabs" id="tabs" hidden></nav>
+
+<script>
+/* ======================== CONTEÚDO ======================== */
+const QUIZ = [
+  {k:'meta', q:'Quanto você quer perder?', o:[['ate5','Até 5 kg'],['5a15','De 5 a 15 kg'],['mais15','Mais de 15 kg']]},
+  {k:'trava', q:'O que mais te atrapalha hoje?', o:[['fome','Fome fora de hora'],['doce','Vontade de doce'],['noite','Comer muito à noite'],['tempo','Falta de tempo']]},
+  {k:'tempo', q:'Quanto tempo você tem pra cozinhar?', o:[['10','Até 10 minutos'],['30','Até 30 minutos'],['livre','Tenho tempo']]},
+  {k:'rest', q:'Alguma restrição na alimentação?', o:[['nenhuma','Nenhuma'],['veg','Não como carne nem peixe'],['lactose','Sem lactose'],['gluten','Sem glúten']]},
+  {k:'ja', q:'Você já tentou emagrecer antes?', o:[['volta','Já, mas o peso voltou'],['parei','Já, mas desisti no meio'],['primeira','É minha primeira vez']]}
+];
+
+/* tags: f=fome, d=doce, n=noite, t=rápida(≤10min) | carne: peixe/frango | lac: leva leite | glu: leva shoyu (trocar por tamari) */
+const RECEITAS = [
+  {id:'cha-verde', cat:'Chás', ico:'🍵', nome:'Chá verde gelado com limão e gengibre', min:5, tags:'f t', glu:0,
+   why:'O chá verde tem catequinas e cafeína, que dão um leve empurrão no gasto de calorias. Gelado e sem açúcar, ele entra no lugar do refrigerante e do suco, e é aí que você corta muita caloria sem perceber.',
+   ing:['2 sachês de chá verde (ou 2 colheres de chá da erva)','500 ml de água quente (não fervendo, uns 80 °C)','Suco de ½ limão','3 rodelas finas de gengibre','Gelo e folhas de hortelã (opcional)'],
+   prep:['Deixe o chá e o gengibre em infusão por 3 minutos.','Tire os sachês, espere amornar e junte o limão.','Leve à geladeira e sirva com gelo. Sem açúcar.'],
+   dica:'Tome 1 copo no meio da manhã e 1 no meio da tarde. Evite à noite por causa da cafeína.'},
+  {id:'oolong', cat:'Chás', ico:'🫖', nome:'Chá oolong antes do almoço', min:5, tags:'f t', glu:0,
+   why:'Muito tomado no Japão nas refeições. Quente e sem açúcar, ele enche o estômago antes de comer e também tem cafeína e catequinas, que dão um leve aumento no gasto de calorias.',
+   ing:['1 colher de chá de oolong (ou 1 sachê)','300 ml de água a 90 °C'],
+   prep:['Deixe em infusão por 3 a 4 minutos.','Coe e tome morno, uns 15 minutos antes do almoço.'],
+   dica:'Dá pra reaproveitar as folhas para uma segunda xícara à tarde.'},
+  {id:'mugicha', cat:'Chás', ico:'🌾', nome:'Mugicha (chá de cevada torrada) da noite', min:5, tags:'n d t', glu:1,
+   why:'É o "refrigerante" das casas japonesas: zero caloria, sem cafeína e com gosto tostadinho que mata a vontade de beliscar à noite sem atrapalhar o sono.',
+   ing:['2 colheres de sopa de cevada torrada (loja de produtos orientais ou na internet)','1 litro de água'],
+   prep:['Ferva a água, junte a cevada e desligue o fogo.','Deixe 10 minutos, coe e guarde na geladeira.','Tome gelado ou morno à noite.'],
+   dica:'Leva glúten (cevada). Quem não come glúten troca por chá de canela com casca de maçã.'},
+  {id:'matcha', cat:'Chás', ico:'🥛', nome:'Matcha latte sem açúcar', min:5, tags:'d t', lac:1, glu:0,
+   why:'O matcha é a folha do chá verde inteira em pó, então você toma mais catequinas. Com leite, ele vira um lanche cremoso que segura a vontade de doce da tarde.',
+   ing:['1 colher de chá de matcha','50 ml de água quente (80 °C)','200 ml de leite desnatado ou bebida vegetal sem açúcar','Adoçante a gosto (opcional)'],
+   prep:['Misture o matcha com a água e bata com um garfo ou mini mixer até espumar.','Aqueça o leite, junte e adoce se quiser.'],
+   dica:'Sem lactose? Use bebida de amêndoa ou de aveia sem açúcar.'},
+
+  {id:'tamagoyaki', cat:'Café da manhã', ico:'🍳', nome:'Tamagoyaki leve (omelete japonesa enrolada)', min:10, tags:'f t', glu:1,
+   why:'Ovo é proteína, e proteína no café da manhã segura a fome por mais horas. Você chega no almoço sem aquele "buraco" no estômago.',
+   ing:['3 ovos','1 colher de chá de shoyu light','1 pitada de adoçante (opcional, é o tradicional)','Cebolinha picada','Fio de azeite'],
+   prep:['Bata os ovos com o shoyu, o adoçante e a cebolinha.','Em frigideira untada, despeje uma camada fina e, quando firmar, enrole para um lado.','Despeje mais uma camada por baixo do rolinho e enrole de novo. Repita até acabar.','Corte em fatias.'],
+   dica:'Sem glúten: troque o shoyu por tamari ou só sal.'},
+  {id:'aveia', cat:'Café da manhã', ico:'🥣', nome:'Mingau de aveia com chia e canela', min:8, tags:'f d t', lac:1, glu:0,
+   why:'A aveia e a chia têm fibras que formam um gel no estômago e fazem a comida "andar" devagar. Resultado: você fica satisfeito por mais tempo, e a canela dá o gostinho doce sem açúcar.',
+   ing:['3 colheres de sopa de aveia em flocos','1 colher de sopa de chia','200 ml de leite desnatado (ou bebida vegetal)','Canela a gosto','½ banana amassada'],
+   prep:['Leve tudo ao fogo baixo, mexendo, por 4 a 5 minutos, até engrossar.','Sirva com canela por cima.'],
+   dica:'Sem glúten: use aveia certificada sem glúten.'},
+  {id:'okayu', cat:'Café da manhã', ico:'🍚', nome:'Okayu salgado (caldinho de arroz com ovo)', min:15, tags:'f n', glu:1,
+   why:'O okayu tem muito volume e pouca caloria: o arroz cozinha em bastante água. É quentinho, conforta e enche, ótimo para quem acorda com fome ou quer algo leve à noite.',
+   ing:['3 colheres de sopa de arroz cru','600 ml de água ou caldo de legumes caseiro','1 ovo','Gengibre ralado, cebolinha e ½ colher de chá de shoyu light'],
+   prep:['Cozinhe o arroz na água em fogo baixo por 12 a 15 minutos, mexendo de vez em quando, até virar um creme ralo.','Quebre o ovo dentro, mexa e cozinhe mais 1 minuto.','Finalize com gengibre, cebolinha e o shoyu.'],
+   dica:'Vegetariano: já é. Sem glúten: troque o shoyu por tamari.'},
+
+  {id:'misso', cat:'Almoço e jantar', ico:'🥢', nome:'Sopa de missô com tofu e alga antes da refeição', min:10, tags:'f n t', glu:0,
+   why:'Começar a refeição com uma sopa leve faz você comer menos no prato principal, e isso foi medido em estudos. É exatamente o que os japoneses fazem quase todo dia.',
+   ing:['400 ml de água','1 colher de sopa de missô (pasta de soja)','100 g de tofu em cubos','1 colher de sopa de alga wakame seca','Cebolinha'],
+   prep:['Aqueça a água com a wakame por 3 minutos.','Desligue o fogo, dissolva o missô numa concha de caldo e devolva à panela.','Junte o tofu e a cebolinha. Não deixe ferver depois do missô.'],
+   dica:'Tome a tigela inteira 10 minutos antes do prato principal. Quem tem pressão alta deve usar metade do missô.'},
+  {id:'shirataki', cat:'Almoço e jantar', ico:'🍜', nome:'Bowl de shirataki com frango e legumes', min:15, tags:'f n', carne:1, glu:1,
+   why:'O shirataki é um "macarrão" feito de konjac, uma fibra (glucomanana) que incha no estômago e quase não tem caloria. Você come um prato cheio de "macarrão" com uma fração das calorias.',
+   ing:['1 pacote de shirataki (200 g)','120 g de peito de frango em tiras','1 xícara de legumes (brócolis, cenoura, abobrinha)','1 colher de sopa de shoyu light','Gengibre e alho ralados, gergelim'],
+   prep:['Lave bem o shirataki em água corrente e seque numa frigideira sem óleo por 2 minutos.','Doure o frango com alho e gengibre, junte os legumes e refogue 4 minutos.','Junte o shirataki e o shoyu, misture e finalize com gergelim.'],
+   dica:'Vegetariano: troque o frango por tofu firme. Sem glúten: tamari no lugar do shoyu.'},
+  {id:'peixe', cat:'Almoço e jantar', ico:'🐟', nome:'Peixe no papel com gengibre e limão', min:25, tags:'n', carne:1, glu:1,
+   why:'Peixe branco é proteína magra: muita saciedade com poucas calorias. Assado no papel, ele cozinha no próprio vapor, sem gordura.',
+   ing:['1 filé de tilápia ou merluza (150 g)','Rodelas de limão e de gengibre','Cebolinha, 1 colher de chá de shoyu light','Legumes fatiados finos (abobrinha, cenoura)'],
+   prep:['Coloque os legumes sobre papel-manteiga e o peixe por cima.','Tempere com o shoyu, o limão e o gengibre.','Feche bem o papel e leve ao forno a 200 °C por 15 a 18 minutos (ou na airfryer por 12).'],
+   dica:'Sirva com 3 colheres de sopa de arroz e o sunomono do lado.'},
+  {id:'yakitori', cat:'Almoço e jantar', ico:'🍢', nome:'Yakitori de frango na airfryer', min:20, tags:'f', carne:1, glu:1,
+   why:'Espetinho de frango é proteína pura e mata a vontade de "comida de rua" sem fritura. O molho é reduzido e leve, sem o açúcar dos molhos prontos.',
+   ing:['200 g de sobrecoxa sem pele (ou peito) em cubos','Palitos de churrasco','2 colheres de sopa de shoyu light','1 colher de chá de adoçante culinário','Gengibre ralado'],
+   prep:['Misture o shoyu, o adoçante e o gengibre e deixe o frango 15 minutos nesse molho.','Monte os espetinhos.','Airfryer a 200 °C por 12 a 14 minutos, virando na metade e pincelando o resto do molho.'],
+   dica:'Sem glúten: use tamari.'},
+  {id:'sunomono', cat:'Almoço e jantar', ico:'🥒', nome:'Sunomono (salada de pepino agridoce)', min:10, tags:'f d n t', glu:0,
+   why:'Quase não tem caloria e tem muito volume. Encher metade do prato com ela deixa menos espaço para o resto.',
+   ing:['1 pepino japonês fatiado bem fino','3 colheres de sopa de vinagre de arroz','1 colher de chá de adoçante','1 pitada de sal, gergelim'],
+   prep:['Misture o pepino com o sal e deixe 5 minutos. Esprema para sair a água.','Junte o vinagre e o adoçante, misture e finalize com gergelim.'],
+   dica:'Dura 2 dias na geladeira. Faça o dobro.'},
+
+  {id:'edamame', cat:'Lanches', ico:'🫛', nome:'Edamame com sal e limão', min:7, tags:'f n t', glu:0,
+   why:'Edamame é soja verde: tem proteína e fibra juntas, a dupla que mais segura a fome. E descascar um por um faz você comer devagar.',
+   ing:['1 xícara de edamame congelado (na vagem)','Sal grosso e limão'],
+   prep:['Cozinhe em água fervendo por 4 a 5 minutos (ou no micro-ondas com um pouco de água, 4 minutos).','Escorra, tempere com sal e limão.'],
+   dica:'Bom lanche da tarde ou de noite, vendo TV.'},
+  {id:'onigiri', cat:'Lanches', ico:'🍙', nome:'Mini onigiri de atum com alga', min:10, tags:'f t', carne:1, glu:0,
+   why:'O tamanho já vem controlado e tem proteína do atum. É um lanche que você leva na bolsa e que impede de comer qualquer coisa na rua.',
+   ing:['4 colheres de sopa de arroz japonês cozido','2 colheres de sopa de atum em água','1 colher de chá de requeijão light ou maionese light','Tiras de alga nori'],
+   prep:['Misture o atum com o requeijão.','Molhe as mãos com água e sal, abra o arroz na palma, coloque o recheio e feche em triângulo.','Enrole a tirinha de nori.'],
+   dica:'Faça 2 de manhã e leve para o lanche.'},
+
+  {id:'kanten', cat:'Doce sem culpa', ico:'🍮', nome:'Kanten de chá verde e frutas', min:15, tags:'d n', glu:0,
+   why:'O ágar-ágar (kanten) é uma alga em pó que vira gelatina e é quase só fibra. É o doce japonês que mata a vontade de doce com pouquíssima caloria.',
+   ing:['500 ml de chá verde (ou chá de frutas sem açúcar)','1 colher de chá de ágar-ágar em pó','Adoçante a gosto','Morangos ou kiwi picados'],
+   prep:['Misture o ágar no chá frio e leve ao fogo, mexendo, até ferver. Ferva 2 minutos.','Adoce, distribua em potinhos com as frutas.','Endurece em 30 minutos, até fora da geladeira.'],
+   dica:'Deixe 4 potinhos prontos para a semana.'},
+  {id:'sorvete', cat:'Doce sem culpa', ico:'🍌', nome:'Sorvete de banana com cacau e matcha', min:5, tags:'d n t', glu:0,
+   why:'A banana congelada fica cremosa como sorvete, sem açúcar e sem creme de leite. Uma porção mata a vontade de doce da noite.',
+   ing:['2 bananas maduras congeladas em rodelas','1 colher de sopa de cacau em pó 100% (ou ½ colher de chá de matcha)'],
+   prep:['Bata no processador ou liquidificador, raspando as laterais, até ficar cremoso.','Sirva na hora.'],
+   dica:'Congele as bananas já cortadas, para ter sempre pronto.'}
+];
+
+const PLANO = [ // 7 dias: café, lanche, almoço, tarde, jantar, noite
+  ['aveia','cha-verde','misso|shirataki','edamame','peixe|sunomono','mugicha'],
+  ['tamagoyaki','cha-verde','misso|yakitori|sunomono','matcha','okayu','kanten'],
+  ['aveia','oolong','misso|peixe','onigiri','shirataki','mugicha'],
+  ['tamagoyaki','cha-verde','sunomono|yakitori','edamame','misso|okayu','sorvete'],
+  ['okayu','oolong','misso|shirataki','matcha','peixe|sunomono','mugicha'],
+  ['aveia','cha-verde','misso|yakitori','onigiri','shirataki','kanten'],
+  ['tamagoyaki','oolong','misso|peixe|sunomono','edamame','okayu','sorvete']
+];
+const REFS = ['Café','Manhã','Almoço','Tarde','Jantar','Noite'];
+
+const DICAS = [
+  ['Hara hachi bu: pare nos 80%','É a regra de Okinawa. Pare de comer quando estiver quase satisfeito, não cheio. O corpo leva uns 20 minutos para avisar que encheu, então espere antes de repetir.'],
+  ['Prato menor, tigela japonesa','Sirva em prato de sobremesa ou tigelinhas. A mesma comida parece mais, e você para mais cedo.'],
+  ['Proteína em toda refeição','Ovo, frango, peixe, tofu ou edamame. É o que mais segura a fome e protege os músculos enquanto o peso cai.'],
+  ['Sopa ou salada primeiro','Continue o hábito do método: missô ou sunomono antes do prato principal. É o seu "freio" natural.'],
+  ['Pese 1 vez por semana','Sempre no mesmo dia, ao acordar, depois do banheiro. Pesar todo dia engana, porque o peso varia com água e sal.'],
+  ['A regra dos 2 kg','Subiu 2 kg do seu peso-meta? Volte por 7 dias para o plano do Segredo Japonês. Pequenos deslizes se corrigem rápido. Grandes, não.'],
+  ['Doce planejado, não proibido','Escolha 1 ou 2 momentos na semana para o doce que você gosta, numa porção. Proibir tudo é o que faz a pessoa chutar o balde.'],
+  ['Fim de semana sem "liberou geral"','Uma refeição livre, não o fim de semana inteiro. Dois dias de exagero apagam cinco de esforço.'],
+  ['Caminhe todo dia','Os japoneses andam muito no dia a dia. 30 minutos de caminhada ou uns 7 mil passos já ajudam a manter o peso.'],
+  ['Durma de 7 a 8 horas','Dormir pouco aumenta a fome no dia seguinte, principalmente de doce. Sono é parte da dieta.'],
+  ['Chá no lugar de bebida doce','Mantenha o chá verde, o oolong e o mugicha na geladeira. Refrigerante e suco são as calorias que mais voltam escondidas.'],
+  ['Coma devagar e sem tela','Largue os hashis (ou o garfo) entre uma garfada e outra. Comer olhando o celular faz comer mais sem perceber.']
+];
+
+/* ======================== APP ======================== */
+const $ = s => document.querySelector(s);
+const app = $('#app'), tabs = $('#tabs');
+const store = {get:(k,d)=>{try{return JSON.parse(localStorage.getItem('sj_'+k))??d}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem('sj_'+k,JSON.stringify(v))}catch(e){}}};
+let resp = store.get('quiz', null), feitas = new Set(store.get('feitas', [])), step = 0, tmp = {};
+const hdr = (back) => `<div class="top"><span class="k">秘</span><span class="brand">Segredo<br>Japonês</span>${back?`<button class="back" onclick="${back}">← Voltar</button>`:''}</div>`;
+const render = html => { app.innerHTML = html; app.classList.remove('fade'); void app.offsetWidth; app.classList.add('fade'); scrollTo(0,0); };
+
+function inicio(){
+  tabs.hidden = true;
+  render(`${hdr()}
+    <p class="eyebrow">Boas-vindas à área do aluno</p>
+    <h1>Seu plano em <em>1 minuto</em></h1>
+    <p class="muted">Responda 5 perguntas rápidas. A gente monta o seu caminho e mostra as receitas certas para você primeiro.</p>
+    <div style="height:18px"></div>
+    <button class="btn" onclick="quiz(0)">Começar</button>
+    ${resp?`<div style="height:12px"></div><button class="opt" style="justify-content:center" onclick="escolha()">Já respondi. Ir para os produtos →</button>`:''}`);
+}
+function quiz(i){
+  step = i; if(i===0) tmp = {};
+  const Q = QUIZ[i];
+  render(`${hdr(i?`quiz(${i-1})`:'inicio()')}
+    <div class="bar"><i style="width:${(i/QUIZ.length)*100}%"></i></div>
+    <p class="eyebrow">Pergunta ${i+1} de ${QUIZ.length}</p>
+    <h1 style="font-size:clamp(24px,6.6vw,30px)">${Q.q}</h1>
+    <div class="opts">${Q.o.map((o,n)=>`<button class="opt" onclick="responde('${Q.k}','${o[0]}')"><b>${n+1}</b>${o[1]}</button>`).join('')}</div>`);
+}
+function responde(k,v){ tmp[k]=v; if(step<QUIZ.length-1) quiz(step+1); else { resp = tmp; store.set('quiz', resp); escolha(true); } }
+
+function foco(){
+  if(!resp) return '';
+  return {fome:'segurar a fome',doce:'matar a vontade de doce',noite:'controlar a fome da noite',tempo:'receitas rápidas'}[resp.trava];
+}
+function escolha(recemFeito){
+  tabs.hidden = true;
+  const recAnti = resp && resp.ja==='volta';
+  render(`${hdr('inicio()')}
+    <p class="eyebrow">${recemFeito?'Pronto! Seu plano está montado':'Seus produtos'}</p>
+    <h1>Por onde você quer <em>começar?</em></h1>
+    ${resp?`<p class="muted">Seu foco: <b style="color:#fff">${foco()}</b>${resp.rest!=='nenhuma'?` · Receitas ajustadas: <b style="color:#fff">${{veg:'sem carne e peixe',lactose:'sem lactose',gluten:'sem glúten'}[resp.rest]}</b>`:''}.</p>`:''}
+    <div class="choose">
+      <button class="prod ${recAnti?'':'rec'}" onclick="segredo()">${recAnti?'':'<span class="tag">Comece por aqui</span>'}<span class="pk">秘</span>
+        <h3>Segredo Japonês</h3><p>${RECEITAS.length} receitas japonesas que seguram a fome e cortam calorias, e o plano de 7 dias pronto.</p><span class="go">Abrir →</span></button>
+      <button class="prod ${recAnti?'rec':''}" onclick="anti()">${recAnti?'<span class="tag">Indicado pra você</span>':''}<span class="pk">守</span>
+        <h3>Plano Anti-Sanfona</h3><p>${DICAS.length} regras para manter o peso e não voltar a engordar.</p><span class="go">Abrir →</span></button>
+    </div>
+    ${recAnti?'<p class="note">Como o seu peso já voltou antes, leia primeiro o Anti-Sanfona e depois siga as receitas.</p>':''}`);
+}
+
+/* ---------- Segredo Japonês ---------- */
+let aba = 'receitas', filtro = 'Indicadas';
+function ok(r){
+  if(!resp) return true;
+  if(resp.rest==='veg' && r.carne) return false;
+  if(resp.tempo==='10' && filtro==='Indicadas' && r.min>15) return false;
+  return true;
+}
+function score(r){
+  if(!resp) return 0;
+  const m = {fome:'f',doce:'d',noite:'n',tempo:'t'}[resp.trava];
+  return (r.tags.split(' ').includes(m)?2:0) + (resp.tempo==='10' && r.tags.includes('t')?1:0);
+}
+function ajuste(r){
+  if(!resp) return '';
+  if(resp.rest==='lactose' && r.lac) return 'Para você: troque o leite por bebida vegetal sem açúcar.';
+  if(resp.rest==='gluten' && r.glu) return 'Para você: ' + (r.id==='mugicha'?'troque por chá de canela com maçã.':'use tamari (shoyu sem glúten) no lugar do shoyu.');
+  return '';
+}
+function cardReceita(r, rec){
+  const aj = ajuste(r);
+  return `<details class="card ${feitas.has(r.id)?'feita':''}" id="r-${r.id}">
+    <summary><span class="ico">${r.ico}</span><div><h3>${r.nome}${rec?'<span class="star">Pra você</span>':''}</h3><div class="meta">${r.cat} · ${r.min} min</div></div><span class="chev">›</span></summary>
+    <div class="body">
+      <div class="why"><b>Por que ajuda:</b> ${r.why}</div>
+      ${aj?`<div class="why" style="border-color:#4ade80;background:#4ade8014">${aj}</div>`:''}
+      <h4>Ingredientes</h4><ul>${r.ing.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>Modo de preparo</h4><ol>${r.prep.map(x=>`<li>${x}</li>`).join('')}</ol>
+      <h4>Dica</h4><p style="margin:0">${r.dica}</p>
+      <button class="done ${feitas.has(r.id)?'on':''}" onclick="marca('${r.id}')">${feitas.has(r.id)?'✓ Já fiz essa':'Marcar como feita'}</button>
+    </div></details>`;
+}
+function marca(id){ feitas.has(id)?feitas.delete(id):feitas.add(id); store.set('feitas',[...feitas]); const open = document.getElementById('r-'+id); segredo(true); const el = document.getElementById('r-'+id); if(el){el.open=true; el.scrollIntoView({block:'center'});} }
+function segredo(keep){
+  tabs.hidden = false;
+  tabs.innerHTML = `<button class="${aba==='receitas'?'on':''}" onclick="aba='receitas';segredo()">Receitas</button><button class="${aba==='plano'?'on':''}" onclick="aba='plano';segredo()">Plano 7 dias</button>`;
+  if(aba==='plano') return plano();
+  const cats = ['Indicadas', ...new Set(RECEITAS.map(r=>r.cat))];
+  let lista = RECEITAS.filter(r => !(resp && resp.rest==='veg' && r.carne));
+  if(filtro==='Indicadas') lista = [...lista].sort((a,b)=>score(b)-score(a)).filter(ok);
+  else lista = lista.filter(r=>r.cat===filtro);
+  const html = `${hdr('escolha()')}
+    <p class="eyebrow">Segredo Japonês · ${feitas.size}/${RECEITAS.length} feitas</p>
+    <h1>Receitas que <em>emagrecem</em></h1>
+    <p class="muted">Toque numa receita para abrir. ${resp?`As marcadas com <b style="color:#fff">Pra você</b> são as melhores para ${foco()}.`:''}</p>
+    <div class="chips">${cats.map(c=>`<button class="pill ${c===filtro?'on':''}" onclick="filtro='${c}';segredo()">${c}</button>`).join('')}</div>
+    <div style="height:8px"></div>
+    ${lista.map(r=>cardReceita(r, score(r)>=2)).join('')}
+    <p class="note">As receitas ajudam a comer menos e melhor. O resultado vem de seguir o plano todos os dias. Gestantes, pessoas com diabetes, pressão alta, doença nos rins ou que tomam remédio contínuo devem falar com o médico antes de mudar a alimentação.</p>`;
+  if(keep){ app.innerHTML = html; } else render(html);
+}
+function plano(){
+  const nome = id => (RECEITAS.find(r=>r.id===id)||{}).nome || id;
+  const troca = id => { const r = RECEITAS.find(x=>x.id===id); if(resp && resp.rest==='veg' && r && r.carne) return id==='peixe'||id==='yakitori'?'okayu':'edamame'; return id; };
+  render(`${hdr('escolha()')}
+    <p class="eyebrow">Segredo Japonês</p>
+    <h1>Seu plano de <em>7 dias</em></h1>
+    <p class="muted">Siga o dia de hoje. Toque no nome para abrir a receita. Pode repetir o dia que você mais gostou.</p>
+    <div style="height:10px"></div>
+    ${PLANO.map((d,i)=>`<div class="day"><h3>Dia ${i+1}</h3>${d.map((slot,j)=>`<div class="row"><span>${REFS[j]}</span><div>${slot.split('|').map(id=>{id=troca(id);return `<a href="#" onclick="abrir('${id}');return false">${nome(id)}</a>`}).join(' + ')}</div></div>`).join('')}</div>`).join('')}
+    <p class="note">Porções: no almoço e no jantar, metade do prato de salada ou legumes, um quarto de proteína e um quarto de arroz (umas 3 colheres de sopa). Beba água ao longo do dia.</p>`);
+}
+function abrir(id){ aba='receitas'; filtro='Indicadas'; const r = RECEITAS.find(x=>x.id===id); if(r) filtro=r.cat; segredo(); const el=document.getElementById('r-'+id); if(el){el.open=true; setTimeout(()=>el.scrollIntoView({block:'start',behavior:'smooth'}),60);} }
+
+/* ---------- Plano Anti-Sanfona ---------- */
+function anti(){
+  tabs.hidden = true;
+  render(`${hdr('escolha()')}
+    <p class="eyebrow">Plano Anti-Sanfona</p>
+    <h1>Emagreceu? <em>Agora fica.</em></h1>
+    <p class="muted">${DICAS.length} regras simples para o peso não voltar. Leia uma por dia ou todas de uma vez.</p>
+    <div style="height:14px"></div>
+    ${DICAS.map((d,i)=>`<div class="tip"><b class="n">${i+1}</b><div><h3>${d[0]}</h3><p>${d[1]}</p></div></div>`).join('')}
+    <div style="height:10px"></div>
+    <button class="btn" onclick="aba='receitas';filtro='Indicadas';segredo()">Ver as receitas do Segredo Japonês</button>`);
+}
+
+resp ? escolha() : inicio();
+</script>
+</body>
+</html>
