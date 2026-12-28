@@ -61,11 +61,28 @@ h1.heavy mark{background:#fff;color:var(--red);padding:0 .14em;border-radius:6px
 @media(max-width:560px){.guar{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
 h1.big span{display:block;white-space:nowrap}h1.big{font-size:clamp(28px,8vw,58px)}h1.big{margin-bottom:28px}
 .vwrap{text-align:center}
+.ticker{position:relative;z-index:6;overflow:hidden;background:#0e0e0e;border-bottom:1px solid #ffffff22;color:#fff;font:700 12.5px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tk-track{display:flex;width:max-content;animation:tk 22s linear infinite}
+.tk-track span{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;white-space:nowrap}
+.tk-track span::before{content:"✓";color:var(--red);font-weight:900}
+@keyframes tk{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tk-track{animation-duration:60s}}
+.hero{padding-top:22px!important}
+.vinfo{max-width:420px;margin:0 auto 18px;text-align:left}
+.vi-t::after{display:none!important}
+.vi-t{font:400 clamp(19px,5vw,24px)/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;text-align:center;color:#fff;margin:0 0 12px}
+.vi-t em{font-style:normal;color:#ffd5db}
+.vi-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.vi-l li{display:flex;gap:10px;align-items:center;background:#ffffff1a;border:1px solid #ffffff40;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.3;color:#fff}
+.vi-l li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font-weight:900;font-size:13px}
 .vh-t{font-size:clamp(26px,7.2vw,46px)!important;margin:0 auto 16px!important;max-width:none!important}
-.vbox{position:relative;width:min(100%,380px);aspect-ratio:9/16;margin:0 auto 20px;border-radius:20px;overflow:hidden;background:#000;border:2px solid #ffffff55;box-shadow:0 18px 50px #0008}
+.vbox{position:relative;margin-bottom:16px!important;width:min(100%,340px,calc((100svh - 300px)*9/16));aspect-ratio:9/16;margin:0 auto 20px;border-radius:20px;overflow:hidden;background:#000;border:2px solid #ffffff55;box-shadow:0 18px 50px #0008}
 .vbox video{width:100%;height:100%;object-fit:cover;display:block}
 .vsound{position:absolute;top:14px;left:50%;transform:translateX(-50%);white-space:nowrap;border:0;border-radius:999px;padding:11px 18px;background:var(--red);color:#fff;font:700 15px Inter,sans-serif;cursor:pointer;animation:pulse 2s ease-in-out infinite}
-.vsound[hidden]{display:none}
+.vsound[hidden],.vmenu[hidden]{display:none}
+.vmenu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000a}
+.vmenu button{min-width:220px;border:0;border-radius:999px;padding:14px 20px;font:700 16px Inter,sans-serif;cursor:pointer;background:#fff;color:var(--red)}
+.vmenu button+button{background:var(--red);color:#fff}
 .vbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:#ffffff33}
 .vbar b{display:block;height:100%;width:0;background:var(--red);transition:width .25s linear}
 .hero small{display:block;margin-top:12px;color:#ffd5db;font-size:14px}
@@ -291,14 +308,23 @@ section{padding:80px 0}
 </head>
 <body>
 
+<div class="ticker" aria-label="Método japonês · Garantia de 7 dias · Acesso imediato · Suporte no WhatsApp · Sem agulha e sem receita · Pagamento seguro"><div class="tk-track" aria-hidden="true"><span>Método japonês</span><span>Garantia de 7 dias</span><span>Acesso imediato</span><span>Suporte no WhatsApp</span><span>Sem agulha e sem receita</span><span>Pagamento seguro</span><span>Método japonês</span><span>Garantia de 7 dias</span><span>Acesso imediato</span><span>Suporte no WhatsApp</span><span>Sem agulha e sem receita</span><span>Pagamento seguro</span></div></div>
 <header class="hero">
   <div class="sakura" aria-hidden="true"><i style="left:8%;animation-duration:14s;animation-delay:-2s;transform:scale(1)"></i><i style="left:22%;animation-duration:18s;animation-delay:-9s;transform:scale(0.7)"></i><i style="left:37%;animation-duration:16s;animation-delay:-5s;transform:scale(0.9)"></i><i style="left:55%;animation-duration:20s;animation-delay:-12s;transform:scale(0.6)"></i><i style="left:68%;animation-duration:15s;animation-delay:-3s;transform:scale(1)"></i><i style="left:82%;animation-duration:19s;animation-delay:-7s;transform:scale(0.8)"></i><i style="left:93%;animation-duration:17s;animation-delay:-11s;transform:scale(0.7)"></i><i style="left:46%;animation-duration:22s;animation-delay:-15s;transform:scale(0.5)"></i></div>
   <div class="wrap vwrap">
-    <h1 class="heavy vh-t">O problema não é você.<br><mark>É a sua dieta.</mark></h1>
     <div class="vbox">
-      <video id="vsl" src="video-segredo.mp4" poster="video-segredo-capa.jpg" autoplay muted loop playsinline preload="auto"></video>
-      <button type="button" class="vsound" id="vsound">🔊 Toque para ouvir</button>
+      <video id="vsl" src="video-segredo.mp4" poster="video-segredo-capa.jpg" autoplay playsinline preload="auto"></video>
+      <button type="button" class="vsound" id="vsound" hidden>🔊 Toque para ouvir</button>
+      <div class="vmenu" id="vmenu" hidden><button type="button" id="vre">↺ Assistir do início</button><button type="button" id="vgo">▶ Continuar</button></div>
       <i class="vbar" aria-hidden="true"><b id="vbar"></b></i>
+    </div>
+    <div class="vinfo">
+      <h2 class="vi-t">Segredo Japonês <em>+</em> Plano Anti-Sanfona</h2>
+      <ul class="vi-l">
+        <li><span>Receitas japonesas que <b>seguram a fome</b></span></li>
+        <li><span>Um plano <b>montado pra você</b> em 5 perguntas</span></li>
+        <li><span>O passo a passo pra <b>não voltar a engordar</b></span></li>
+      </ul>
     </div>
     <a class="btn cta-combo" href="#oferta">Quero as duas com 47% OFF</a>
     <small>Acesso imediato · Pagamento seguro · Garantia de 7 dias</small>
@@ -309,7 +335,7 @@ section{padding:80px 0}
 <!-- RESULTADOS REAIS: troque cada .ph por <img src="..." alt="..."> com a foto do cliente -->
 <section id="resultados" style="padding-top:30px">
   <div class="wrap">
-    <h2>Resultados reais</h2>
+    <h2>Resultados reais das alunas</h2>
     <p class="hint">Arraste para o lado →</p>
   </div>
   <div class="res">
@@ -422,14 +448,22 @@ section{padding:80px 0}
 </script>
 
 <script>
-// vídeo: começa sozinho sem som; ao tocar, recomeça com som
+// vídeo: tenta começar com som; se o navegador bloquear, começa mudo e liga o som no primeiro toque na página
 {
-  const v=document.getElementById('vsl'),btn=document.getElementById('vsound'),bar=document.getElementById('vbar');
+  const v=document.getElementById('vsl'),btn=document.getElementById('vsound'),bar=document.getElementById('vbar'),menu=document.getElementById('vmenu');
   if(v){
-    const tryPlay=()=>{const p=v.play();if(p)p.catch(()=>{});};tryPlay();
-    btn.addEventListener('click',()=>{v.muted=false;v.loop=false;v.currentTime=0;tryPlay();btn.hidden=true;});
-    v.addEventListener('click',()=>{if(v.muted){btn.click();}else if(v.paused){tryPlay();}else{v.pause();}});
-    v.addEventListener('ended',()=>{v.muted=true;v.loop=true;tryPlay();btn.hidden=false;btn.textContent='🔊 Assistir de novo';});
+    const play=()=>v.play();
+    const comSom=()=>{v.muted=false;btn.hidden=true;};
+    v.muted=false;
+    play().then(()=>{btn.hidden=true;}).catch(()=>{v.muted=true;play().catch(()=>{});btn.hidden=false;
+      const liga=()=>{if(!v.muted)return;comSom();v.currentTime=0;play().catch(()=>{});};
+      ['pointerdown','touchend','keydown'].forEach(ev=>document.addEventListener(ev,liga,{once:true,capture:true}));
+    });
+    btn.addEventListener('click',e=>{e.stopPropagation();comSom();v.currentTime=0;play().catch(()=>{});});
+    v.addEventListener('click',()=>{if(v.muted)return;v.pause();menu.hidden=false;});
+    document.getElementById('vre').addEventListener('click',()=>{menu.hidden=true;comSom();v.currentTime=0;play().catch(()=>{});});
+    document.getElementById('vgo').addEventListener('click',()=>{menu.hidden=true;comSom();play().catch(()=>{});});
+    v.addEventListener('ended',()=>{menu.hidden=false;});
     v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(Math.sqrt(v.currentTime/v.duration)*100)+'%';});
   }
 }
