@@ -171,6 +171,10 @@ section > .wrap > p[style*="color:var(--red)"]{color:#d6d0c8 !important}
 .jp-eyebrow{font:700 12px/1 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
 .jp-title{font:400 clamp(24px,5vw,40px)/1.15 "Dela Gothic One",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 auto;max-width:16em}
 .jp-title::after{margin:16px auto 0}
+.vs-t{font-size:clamp(30px,7.4vw,52px)}.vs-t em{font-style:normal;color:var(--red)}
+.vs-pills{display:flex;flex-direction:column;gap:10px;max-width:460px;margin:22px auto 6px}
+.vs-pills span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:1px solid #fff;border-radius:999px;background:#fff1;color:#fff;font:700 18px Inter,sans-serif}
+.vs-pills span::before{content:"✓";font-weight:900;color:var(--red)}
 .stage{position:relative;margin:34px 0 0;padding:28px 0 34px;background:linear-gradient(#0000 0,#0000 18%,#7a0818 18%,#a50b22 52%,#0000 52%)}
 .stage::before{content:"";position:absolute;left:0;right:0;top:18%;height:34%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.09' stroke-width='1.5'%3E%3Cpath d='M0 40a40 40 0 0 1 80 0M10 40a30 30 0 0 1 60 0M20 40a20 20 0 0 1 40 0M30 40a10 10 0 0 1 20 0'/%3E%3Cpath d='M-40 20a40 40 0 0 1 80 0M-30 20a30 30 0 0 1 60 0M-20 20a20 20 0 0 1 40 0M-10 20a10 10 0 0 1 20 0M40 20a40 40 0 0 1 80 0M50 20a30 30 0 0 1 60 0M60 20a20 20 0 0 1 40 0M70 20a10 10 0 0 1 20 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 40px}
 .plate{position:relative;width:min(92vw,460px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1c1c1c 0 58%,#262626 59%,#111 66%,#2b2b2b 67%,#141414 100%);box-shadow:0 30px 60px #000a,0 0 0 1px #ffffff14,inset 0 2px 0 #ffffff1a;display:grid;place-items:center}
@@ -299,8 +303,8 @@ section{padding:80px 0}
 
 <section class="mesa">
   <div class="wrap">
-    <p class="jp-eyebrow">Segredo Japonês × Mounjaro</p>
-    <h2 class="jp-title">Mais fácil. Mais rápido de começar.</h2>
+    <h2 class="jp-title vs-t">Segredo Japonês<br><em>×</em> Mounjaro</h2>
+    <div class="vs-pills"><span>Mais fácil</span><span>Mais rápido</span></div>
   </div>
   <div class="stage">
     <div class="plate">
