@@ -16,7 +16,9 @@ export function linhaLivre(ax, az, bx, bz, h = 1.4) {
   return true;
 }
 // o = { x, z, a }. meio = metade do campo de visão, em radianos.
+export const escuro = { v: 0 }; // à noite todo mundo enxerga menos longe
 export function enxerga(o, x, z, alcance, meio) {
+  alcance *= 1 - escuro.v * .3;
   const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz); if (d > alcance) return false; if (d > 1.2 && Math.abs(angulo(Math.atan2(dx, dz) - o.a)) > meio) return false; return linhaLivre(o.x, o.z, x, z);
 }
 

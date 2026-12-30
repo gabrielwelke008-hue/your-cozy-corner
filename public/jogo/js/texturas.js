@@ -144,8 +144,8 @@ export const ramo = () => tela(256, 256, (g, n) => {
 export const petalas = () => tela(256, 256, (g, n) => { g.clearRect(0, 0, n, n); const r = sorteio(6); for (let i = 0; i < 420; i++) { const a = r() * 6.3, d = Math.pow(r(), .7) * 122; g.fillStyle = r() < .5 ? '#fff' : '#d8d8d8'; g.beginPath(); g.ellipse(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, 3.4, 2.2, r() * 3, 0, 7); g.fill(); } });
 
 // Céu de fim de tarde com nuvens (panorama 360).
-export function ceu(dir) {
-  const W = 1024, H = 512, N = 64, base = new Float32Array(N * N).map(() => R());
+export function ceu(dir, modo = 'tarde') {
+  const W = 1024, H = 512, dia = modo === 'dia', noite = modo === 'noite', N = 64, base = new Float32Array(N * N).map(() => R());
   const ru = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y); let u = x - xi, v = y - yi; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const p = (a, b) => base[((b % N + N) % N) * N + (a % N + N) % N]; return (p(xi, yi) * (1 - u) + p(xi + 1, yi) * u) * (1 - v) + (p(xi, yi + 1) * (1 - u) + p(xi + 1, yi + 1) * u) * v; };
   const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), lim = x => Math.max(0, Math.min(1, x));
   const t = tela(W, H, (g) => {
@@ -153,6 +153,14 @@ export function ceu(dir) {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const la = Math.PI * (.5 - y / H), lo = 2 * Math.PI * (x / W - .5), sy = Math.sin(la), cy = Math.cos(la), dx = Math.cos(lo) * cy, dz = Math.sin(lo) * cy;
       const s = dx * dir.x + sy * dir.y + dz * dir.z, k = lim(sy);
+      if (dia || noite) {
+        let c = dia ? mix([206, 222, 232], [72, 128, 196], Math.pow(k, .55)) : mix([70, 46, 84], [9, 12, 30], Math.pow(k, .42)); if (noite) c = mix(c, [150, 92, 88], Math.pow(1 - k, 14) * .5);
+        const lua = lim((s - .9994) * 9000); if (sy > .02) { const px = dx / (sy + .18) * 2.1, pz = dz / (sy + .18) * 2.1; let n = 0, f = 1, m = .5; for (let o = 0; o < 5; o++) { n += ru(px * f + 9, pz * f * 1.5 + 4) * m; f *= 2.1; m *= .5; } const q = lim((n - (dia ? .52 : .5)) * 4.2) * lim(sy * 7);
+          c = mix(c, dia ? mix([196, 206, 218], [255, 252, 246], lim(.5 + (n - .55) * 2)) : [54, 42, 70], q * (dia ? .85 : .75)); }
+        if (dia) c = mix(c, [255, 255, 246], Math.min(1, Math.pow(lim(s), 90) * .5 + lim((s - .9985) * 1200))); else c = mix(mix(c, [120, 130, 175], Math.pow(lim(s), 160) * .45), [240, 240, 232], lua);
+        for (const [q, al, cor] of [[3, .1, dia ? [142, 160, 176] : [30, 25, 48]], [7, .055, dia ? [98, 118, 122] : [18, 15, 32]]]) { const al2 = (ru(Math.cos(lo) * q + 20, Math.sin(lo) * q + 20) * .7 + ru(Math.cos(lo) * q * 4 + 9, Math.sin(lo) * q * 4) * .3) * al * 1.7; if (sy < al2) c = cor; }
+        if (sy < 0) c = dia ? [118, 116, 108] : [20, 17, 26]; const i = (y * W + x) * 4; a[i] = c[0]; a[i + 1] = c[1]; a[i + 2] = c[2]; a[i + 3] = 255; continue;
+      }
       let c = k < .22 ? mix([255, 176, 116], [226, 146, 142], k / .22) : mix([226, 146, 142], [92, 100, 158], lim((k - .22) / .55));
       c = mix(c, [255, 214, 150], Math.pow(lim(s), 7) * .75);
       if (sy > .02) { const px = dx / (sy + .18) * 2.1, pz = dz / (sy + .18) * 2.1; let n = 0, f = 1, m = .5; for (let o = 0; o < 5; o++) { n += ru(px * f + 9, pz * f * 1.5 + 4) * m; f *= 2.1; m *= .5; } const q = lim((n - .5) * 4.2) * lim(sy * 7); c = mix(c, mix([158, 104, 138], [255, 188, 138], lim(.35 + s * .7 + (n - .6))), q * .85); }

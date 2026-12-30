@@ -17,7 +17,11 @@
 ## Mapa
 - [x] Lojas dentro do próprio prédio: abre a porta com a mão e entra andando, sem tela preta
 - [x] Mira de bolinha branca, botão Mirar, coldre; no PC o mouse mira e atira
-- [ ] Dono vai mandar vídeos de referência: tiro, direção e assalto, cada parte bem detalhada
+- [x] Vídeo 1 (cidade à noite): dia, tarde e noite (24 min por dia), lua, estrelas, janelas, postes e poças acesas; o botão da hora adianta
+- [x] Vídeo 2 (carro à noite): visão de dentro com volante, mãos e painel vivo; lanternas redondas, pintura envernizada, farol no asfalto, escapamento
+- [x] Vídeo 3 (jogo de tiro): primeira pessoa ao sacar, armas detalhadas, ponto vermelho, contador grande, clarão, cápsulas, faíscas, fumaça, bala que zune. Botão Câmera volta para as costas
+- [ ] Túnel com luzes no teto; explosões; reflexo de verdade nos espelhos
+- [ ] Dono vai mandar vídeo de referência do assalto
 - [x] Mapa grande ao tocar no radar: lojas com nome, filtros, destino
 - [x] Árvores de copa: oitis, ipês amarelos e rosas, arbustos, bosque entre a cidade e a rodovia
 - [x] 6 postos, cada um com conveniência (comida)

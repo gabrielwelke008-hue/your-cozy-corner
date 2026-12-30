@@ -1,0 +1,39 @@
+// Visão de dentro do carro: painel, volante que gira com as mãos, capô e colunas. Só existe quando o jogador está dentro.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { clima } from './efeitos.js';
+
+const pinta = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+const bx = (w, h, d, x, y, z, c, rx = 0, ry = 0, rz = 0) => pinta(new THREE.BoxGeometry(w, h, d).rotateX(rx).rotateY(ry).rotateZ(rz).translate(x, y, z), c);
+const viga = (a, b, w, d, c) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), m = new THREE.Matrix4().lookAt(B, A, new THREE.Vector3(0, 1, 0)).setPosition(A.clone().add(B).multiplyScalar(.5)); return pinta(new THREE.BoxGeometry(w, d, A.distanceTo(B)).applyMatrix4(m), c); };
+export const OLHO = { x: .37, y: 1.12, z: -.22 };
+
+export function criarCabine(cena, mostrador) {
+  const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, envMapIntensity: .7 }), P = 0x17181b, C = 0x25272c, S = 0x0d0e10, X = OLHO.x; g.rotation.order = 'YXZ'; g.visible = false; cena.add(g);
+  const curva = new THREE.Shape(); curva.moveTo(-.36, 0); curva.lineTo(.2, 0); curva.quadraticCurveTo(.24, .2, .06, .25); curva.quadraticCurveTo(-.2, .29, -.36, .24); // perfil do painel
+  const painel = pinta(new THREE.ExtrudeGeometry(curva, { depth: 1.5, bevelEnabled: false, curveSegments: 6 }).rotateY(-Math.PI / 2).translate(.75, 0, 0), P); painel.scale(1, 1, -1); { const p = painel.attributes.position; for (let i = 0; i < p.count; i += 3) for (let j = 0; j < 3; j++) { const a = p.array[i * 3 + j]; p.array[i * 3 + j] = p.array[(i + 1) * 3 + j]; p.array[(i + 1) * 3 + j] = a; } } painel.translate(0, .63, .62); painel.computeVertexNormals();
+  const fixo = [painel, bx(.36, .03, .2, X, 1.0, .4, C, .06), bx(.36, .13, .1, X, .94, .47, S), bx(.02, .13, .16, X + .18, .94, .42, C), bx(.02, .13, .16, X - .18, .94, .42, C), bx(.32, .21, .05, 0, .82, .3, S, .12), bx(.24, .3, .5, 0, .5, .25, C), bx(.05, .16, .05, 0, .72, .12, S, -.2), pinta(new THREE.SphereGeometry(.034, 10, 8).translate(0, .81, .1), 0x3a3c42),
+    viga([.7, .88, .78], [.6, 1.33, .02], .06, .075, P), viga([-.7, .88, .78], [-.6, 1.33, .02], .06, .075, P), bx(1.26, .05, 1.5, 0, 1.385, -.72, C), bx(1.24, .05, .07, 0, 1.34, .02, P),
+    bx(.07, .3, 2.1, .77, .72, -.35, P), bx(.07, .3, 2.1, -.77, .72, -.35, P), bx(.1, .05, .5, .72, .8, -.1, C), bx(.1, .05, .5, -.72, .8, -.1, C), viga([.67, .86, -.55], [.6, 1.34, -.5], .06, .1, P), viga([-.67, .86, -.55], [-.6, 1.34, -.5], .06, .1, P),
+    bx(.5, .7, .14, X, .72, -.66, 0x2b1d18, .14), bx(.5, .7, .14, -X, .72, -.66, 0x2b1d18, .14), bx(.28, .16, .1, X, 1.16, -.74, 0x2b1d18), bx(.28, .16, .1, -X, 1.16, -.74, 0x2b1d18), bx(.5, .14, .5, -X, .42, -.36, 0x2b1d18), bx(.03, .05, .04, 0, 1.3, .06, S)];
+  for (const q of [-.52, .52]) fixo.push(bx(.13, .07, .03, q * 1.08, .8, .435, S, -.2));
+  const casco = new THREE.Mesh(mergeGeometries(fixo), mat); g.add(casco);
+  // espelhos e telas
+  const vidro = new THREE.MeshStandardMaterial({ color: 0x8d98a8, metalness: 1, roughness: .08 }); for (const [w, h, x, y, z, ry] of [[.24, .062, 0, 1.255, .02, 0], [.17, .1, .93, .96, .5, -.35], [.17, .1, -.93, .96, .5, .35]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .012), vidro), c = new THREE.Mesh(bx(w + .02, h + .02, .03, 0, 0, .02, S), mat); m.position.set(x, y, z); m.rotation.set(.22, ry + (x ? 0 : -.5), 0, 'YXZ'); m.add(c); g.add(m); }
+  const tex = new THREE.CanvasTexture(mostrador); tex.colorSpace = THREE.SRGBColorSpace; const tela = new THREE.Mesh(new THREE.PlaneGeometry(.15, .15), new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: 0xffffff })); tela.position.set(X, .893, .352); tela.rotation.set(0, Math.PI, 0); tela.rotateX(-.3); g.add(tela);
+  const c2 = document.createElement('canvas'); c2.width = 256; c2.height = 160; const g2 = c2.getContext('2d'), t2 = new THREE.CanvasTexture(c2); t2.colorSpace = THREE.SRGBColorSpace; const radio = new THREE.Mesh(new THREE.PlaneGeometry(.26, .16), new THREE.MeshBasicMaterial({ map: t2 })); radio.position.set(0, .82, .27); radio.rotation.set(0, Math.PI, 0); radio.rotateX(-.12); g.add(radio);
+  // volante com as mãos do personagem
+  const vol = new THREE.Group(); vol.position.set(X, .86, .22); vol.rotation.set(-.42, 0, 0); g.add(vol); const roda = new THREE.Group(); vol.add(roda); const aro = [pinta(new THREE.TorusGeometry(.172, .0155, 10, 36), S), pinta(new THREE.CylinderGeometry(.052, .058, .035, 20).rotateX(Math.PI / 2), C), bx(.27, .026, .014, 0, -.004, 0, 0x3b3e45), bx(.03, .13, .014, 0, -.09, 0, 0x3b3e45), pinta(new THREE.TorusGeometry(.03, .004, 6, 20).translate(0, 0, -.02), 0xb8bcc4)]; roda.add(new THREE.Mesh(mergeGeometries(aro), mat));
+  const pele = new THREE.MeshStandardMaterial({ color: 0xa8734c, roughness: .65 }), manga = new THREE.MeshStandardMaterial({ color: 0xe9e4d8, roughness: .9 }), maos = [];
+  for (const q of [1, -1]) { const m = new THREE.Group(), dedos = []; for (let i = 0; i < 4; i++) dedos.push(pinta(new THREE.CapsuleGeometry(.0105, .042, 3, 7).rotateX(1.2).translate(0, -.034 + i * .0225, .006), 0xffffff)); const palma = pinta(new THREE.CapsuleGeometry(.027, .05, 4, 9).translate(q * .016, 0, -.022), 0xffffff), dedao = pinta(new THREE.CapsuleGeometry(.0115, .04, 3, 7).rotateZ(q * -.9).translate(q * -.012, .046, -.03), 0xffffff); m.add(new THREE.Mesh(mergeGeometries([palma, dedao, ...dedos]), pele)); m.position.set(q * .172, .035, -.004); roda.add(m);
+    const b = new THREE.Mesh(new THREE.CapsuleGeometry(.036, .3, 4, 10).rotateX(Math.PI / 2), pele), bm = new THREE.Mesh(new THREE.CapsuleGeometry(.056, .2, 4, 10).rotateX(Math.PI / 2), manga); g.add(b, bm); maos.push({ q, m, b, bm }); }
+  // capô na cor do carro
+  const tinta = new THREE.MeshStandardMaterial({ roughness: .18, metalness: .3, envMapIntensity: 1.5 }), cg = new THREE.PlaneGeometry(1.62, 1.35, 12, 8).rotateX(-Math.PI / 2); { const p = cg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + .675; p.setXYZ(i, x * (1 - z * .07), .87 - z * z * .075 - x * x * .06 + (Math.abs(Math.abs(x) - .48) < .12 ? .014 : 0), .8 + z); } cg.computeVertexNormals(); } g.add(new THREE.Mesh(cg, tinta));
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), O = new THREE.Vector3(); let q2 = '';
+  return { grupo: g, manga, atualizar(v, hora) {
+    g.position.set(v.x, v.y + (v.sob || 0), v.z); g.rotation.set(v.incl, v.a, v.rola); tinta.color.copy(v.cor); tex.needsUpdate = true; roda.rotation.z = THREE.MathUtils.clamp((v.dir || 0) * 3, -1.35, 1.35); g.updateMatrixWorld(true);
+    for (const { q, m, b, bm } of maos) { m.getWorldPosition(A); g.worldToLocal(A); B.set(X + q * .3, .72, -.3); O.copy(B).sub(A).normalize(); A.addScaledVector(O, .05); b.position.copy(A).addScaledVector(O, .16); b.lookAt(g.localToWorld(B.clone())); bm.position.copy(A).addScaledVector(O, .36); bm.quaternion.copy(b.quaternion); }
+    const n = `${hora}|${Math.round(v.tanque / v.t.tanque * 10)}`; if (n !== q2) { q2 = n; g2.fillStyle = '#0a1016'; g2.fillRect(0, 0, 256, 160); g2.fillStyle = '#7fd6ff'; g2.font = '600 64px Barlow, sans-serif'; g2.textAlign = 'center'; g2.fillText(hora, 128, 74); g2.font = '600 24px Barlow, sans-serif'; g2.fillStyle = '#fff8ea'; g2.fillText('RÁDIO BAIRRO', 128, 112); g2.fillStyle = '#26313a'; g2.fillRect(38, 128, 180, 10); g2.fillStyle = '#ffb347'; g2.fillRect(38, 128, 180 * v.tanque / v.t.tanque, 10); t2.needsUpdate = true; }
+    const l = .5 + clima.noite.value * .35; radio.material.color.setScalar(l + .3); tela.material.color.setScalar(l + .5);
+  } };
+}

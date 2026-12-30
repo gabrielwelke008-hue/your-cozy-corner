@@ -30,11 +30,11 @@ export const CONFIG = {
   calcas: [['Calça jeans', 'jeans', 0x33486b, 0], ['Calça preta', 'preta', 0x1c1c20, 50], ['Calça cáqui', 'cáqui', 0x8a7449, 50]],
   vida: { dinheiro: 500, fomeMinutos: 14, lanche: 15, litro: 3 },
   roubo: { trancados: 0.6, arrombar: 3, ligacao: 2, puxar: 1.3 }, // segundos
-  qualidade: { nivel: 2, dprMax: 1.5, sombra: 2048, grama: 11000, amostras: 4, visao: 290, folhas: 17, carroFino: 60 },
+  qualidade: { nivel: 2, dprMax: 1.5, sombra: 2048, grama: 11000, amostras: 4, luzes: 4, visao: 290, folhas: 17, carroFino: 60 },
 };
 
 // Celular: mesma cidade, menos trabalho para a placa de vídeo.
 if (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches) {
-  Object.assign(CONFIG.qualidade, { nivel: 1, dprMax: 1.35, sombra: 1024, grama: 3500, amostras: 2, visao: 200, folhas: 11, carroFino: 28 });
+  Object.assign(CONFIG.qualidade, { nivel: 1, dprMax: 1.35, sombra: 1024, grama: 3500, amostras: 2, luzes: 1, visao: 200, folhas: 11, carroFino: 28 });
   CONFIG.pedestres = 10; CONFIG.policiais = 8; CONFIG.transito = 7; CONFIG.transitoVia = 10; CONFIG.luz.neblinaLonge = 240;
 }

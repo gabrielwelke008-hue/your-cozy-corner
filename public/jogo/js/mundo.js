@@ -18,7 +18,7 @@ export const chaoEm = (x, z) => { const f = v => Math.abs(v - Math.round(v / M.p
 
 export function criarMundo(cena, dirSol) {
   const R = T.sorteio(M.semente), entre = (a, b) => a + R() * (b - a), um = l => l[Math.floor(R() * l.length)];
-  const lotes = {}, mats = {};
+  const lotes = {}, mats = {}, postes = [], brilhos = [];
   const mat = (nome, p) => { mats[nome] = new THREE.MeshStandardMaterial({ roughness: .92, ...p }); };
   mat('asfalto', { map: T.asfalto(), normalMap: T.relevoAsfalto(), normalScale: new THREE.Vector2(.22, .22), envMapIntensity: 1.1 }); FX.molhar(mats.asfalto); mat('calcada', { map: T.calcada(), normalMap: T.relevoCalcada(), roughness: .8 });
   mats.sombra = new THREE.MeshBasicMaterial({ map: T.degrade(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }); mat('grama', { map: T.grama() }); FX.gramado(mats.grama);
@@ -33,7 +33,7 @@ export function criarMundo(cena, dirSol) {
   ESTILOS.forEach(([c, e], i) => { const f = T.fachada(c, e); mat('fach' + i, { map: f.map, roughnessMap: f.rough, roughness: 1, metalness: 0, envMapIntensity: 1.5, normalMap: f.nor, emissiveMap: f.luz, emissive: 0xffffff, emissiveIntensity: 1.7 }); acender(mats['fach' + i]); mat('par' + i, {}); COR['par' + i] = new THREE.Color(c).multiplyScalar(1.2); });
 
   // cada janela sorteia se está acesa
-  function acender(m) { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nvec2 jn = mod(floor(vEmissiveMapUv * 2.), 97.); float jh = fract(sin(dot(jn, vec2(12.9898, 78.233))) * 4375.85); totalEmissiveRadiance *= step(.66, jh) * (.55 + jh * .6);'); }; }
+  function acender(m) { m.onBeforeCompile = s => { s.uniforms.noite = FX.clima.noite; s.uniforms.aceso = FX.clima.aceso; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float noite, aceso;'); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nvec2 jn = mod(floor(vEmissiveMapUv * 2.), 97.); float jh = fract(sin(dot(jn, vec2(12.9898, 78.233))) * 4375.85); totalEmissiveRadiance *= step(mix(.66, .5, noite), jh) * (.35 + fract(jh * 7.) * .85) * aceso * mix(vec3(1.), vec3(.75, .95, 1.5), step(.86, fract(jh * 13.)));'); }; }
   let setor = 'geral'; const lote = n => lotes[n + '@' + setor] ??= { c: [], p: [], n: [], u: [], i: [] };
   // quadrilátero a,b,c,d (anti-horário visto de frente)
   // Peças lisas viram um material só, com a cor em cada vértice: bem menos pedidos à placa de vídeo
@@ -120,6 +120,7 @@ export function criarMundo(cena, dirSol) {
       const cx = X + 10.5, cz = Z - 10.5; chao('quadraEsporte', cx, cz, 15, 15, ALT + .03);
       for (const [a, b, w, d] of [[0, 7.2, 14.6, .1], [0, -7.2, 14.6, .1], [7.25, 0, .1, 14.5], [-7.25, 0, .1, 14.5], [0, 0, 14.5, .1], [-1.8, -4.8, .1, 4.8], [1.8, -4.8, .1, 4.8], [0, -2.4, 3.7, .1], [-1.8, 4.8, .1, 4.8], [1.8, 4.8, .1, 4.8], [0, 2.4, 3.7, .1]]) chao('branco', cx + a, cz + b, w, d, ALT + .04);
       for (const s of [-1, 1]) { caixa('metal', cx, ALT, cz + s * 7.6, .14, 3.6, .14); caixa('branco', cx, ALT + 2.8, cz + s * 7.4, 1.8, 1.1, .06); caixa('toldo0', cx, ALT + 3, cz + s * 7.1, .5, .04, .5); solido(cx, cz + s * 7.6, .25, .25, 4); }
+      for (const [x, z] of [[X - 4, Z + 9], [X + 4, Z + 1], [X - 4, Z - 8], [X - 14, Z + 4], [X + 14, Z + 6], [X + 2, Z + 16]]) { caixa('metal', x, ALT, z, .11, 3.5, .11); caixa('metal', x, ALT, z, .26, .25, .26); caixa('luz', x, ALT + 3.5, z, .3, .34, .3); caixa('metal', x, ALT + 3.84, z, .4, .06, .4); solido(x, z, .25, .25, 4); postes.push({ x, y: ALT + 3.7, z, chao: ALT, r: 6 }); }
       banco(X - 6, Z + 3); banco(X - 12, Z + 3); banco(X + 7, Z + 3); banco(X - 6, Z - 5);
       caixote(X - 5, Z + 9, .85); caixote(X - 5.95, Z + 9.1, .85); caixote(X - 5.4, Z + 9, .85, ALT + .85); caixote(X - 3.6, Z + 9.3, .6);
       for (const [a, b] of [[-14, -14], [-8, -11], [-14, 13], [13, 14], [5, 12], [-15, -4]]) palmas.push([X + a, Z + b, setor]);
@@ -136,7 +137,7 @@ export function criarMundo(cena, dirSol) {
       for (const [x, z, rx] of [[X + k, Z + s * g, 0], [X + s * g, Z + k, 1]]) {
         if (temPosto && s > 0 && !rx) continue;
         if (Math.abs(k) === 15) { if (R() < (Math.max(Math.abs(i), Math.abs(j)) < 2 ? 1 : .6)) palmas.push([x, z, setor]); }
-        else if (k === 5) { caixa('metal', x, ALT, z, .13, 6.2, .13); const dx = rx ? s * 1.1 : 0, dz = rx ? 0 : s * 1.1; caixa('metal', x + dx, ALT + 6.1, z + dz, rx ? 2.2 : .1, .1, rx ? .1 : 2.2); caixa('luz', x + 2 * dx, ALT + 6, z + 2 * dz, .45, .1, .45); solido(x, z, .25, .25, 7); }
+        else if (k === 5) { caixa('metal', x, ALT, z, .13, 6.2, .13); const dx = rx ? s * 1.1 : 0, dz = rx ? 0 : s * 1.1; caixa('metal', x + dx, ALT + 6.1, z + dz, rx ? 2.2 : .1, .1, rx ? .1 : 2.2); caixa('luz', x + 2 * dx, ALT + 6, z + 2 * dz, .45, .1, .45); postes.push({ x: x + 2 * dx, y: ALT + 6, z: z + 2 * dz, chao: ALT, r: 7 }); solido(x, z, .25, .25, 7); }
         else if (!fora && R() < .5) { caixa('toldo1', x, ALT, z, .5, .9, .5); caixa('metal', x, ALT + .9, z, .56, .08, .56); solido(x, z, .5, .5, ALT + .98); }
       }
       if (!(temPosto && s > 0) && !(i === 0 && j === 0 && s < 0) && R() < .32) { const c = MEIA + 1.35, k2 = k + entre(-1, 1); if (R() < .5) vagas.push([X + k2, Z + s * c, s > 0 ? Math.PI / 2 : -Math.PI / 2]); else vagas.push([X + s * c, Z + k2, s > 0 ? 0 : Math.PI]); }
@@ -167,7 +168,9 @@ export function criarMundo(cena, dirSol) {
   }
   setores.push(...plantar(cena, verdes, dirSol, solido)); setores.push(...palmeiras(cena, ficam, R, dirSol));
   const relva = FX.grama(cena, [[-10.2, -10.2, 16.4, 16.4], [-10.2, 10.2, 16.4, 16.4], [10.2, 10.2, 16.4, 16.4], [2.4, -10.2, .7, 16.4]]);
-  return { mapa, zonas, lojas, vagas, relva, longe(x, z, nada) { for (const m of setores) { const c = m.boundingSphere || m.geometry.boundingSphere; m.visible = !nada && Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = !nada && Math.hypot(x, z) < 85; via.atualizar(nada ? 0 : x, nada ? 0 : z); } };
+  // letreiros e lâmpadas seguem a hora
+  for (const n of ['lojas', 'lojas2', 'luz', 'placas']) { const m = mats[n], f = m.emissiveIntensity; brilhos.push(() => m.emissiveIntensity = f * (n === 'placas' ? 1 : FX.clima.aceso.value)); }
+  return { postes: [...postes, ...via.postes], brilhar() { for (const f of brilhos) f(); via.lampada.color.setRGB(5, 3.6, 2).multiplyScalar(Math.max(.12, FX.clima.aceso.value * .7)); }, mapa, zonas, lojas, vagas, relva, longe(x, z, nada) { for (const m of setores) { const c = m.boundingSphere || m.geometry.boundingSphere; m.visible = !nada && Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = !nada && Math.hypot(x, z) < 85; via.atualizar(nada ? 0 : x, nada ? 0 : z); } };
 }
 
 function palmeiras(cena, pos, R, dirSol) {

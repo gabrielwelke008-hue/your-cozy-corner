@@ -3,18 +3,18 @@ import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
 import { sorteio } from './texturas.js';
 
-export const relogio = { value: 0 };
+export const relogio = { value: 0 }, clima = { noite: { value: 0 }, aceso: { value: 1 } }; // noite 0 a 1; aceso = força das janelas e lâmpadas
 const v3 = c => { const k = new THREE.Color(c); return `vec3(${k.r.toFixed(4)},${k.g.toFixed(4)},${k.b.toFixed(4)})`; };
 
 // Luz volumétrica barata: a névoa fica dourada e clara na direção do sol.
 export function nevoaDourada(dir) {
-  const S = THREE.ShaderChunk;
+  const S = THREE.ShaderChunk, a = new THREE.Color(C.luz.sol), b = new THREE.Color(C.luz.neblina), razao = `vec3(${(a.r / b.r).toFixed(4)},${(a.g / b.g).toFixed(4)},${(a.b / b.b).toFixed(4)})`;
   S.fog_pars_vertex = `#ifdef USE_FOG\nvarying float vFogDepth;\nvarying vec3 vFogDir;\n#endif`;
   S.fog_vertex = `#ifdef USE_FOG\nvFogDepth = -mvPosition.z;\nvFogDir = mvPosition.xyz * mat3(viewMatrix);\n#endif`;
   S.fog_pars_fragment = `#ifdef USE_FOG\nuniform vec3 fogColor;\nvarying float vFogDepth;\nvarying vec3 vFogDir;\nuniform float fogNear;\nuniform float fogFar;\n#endif`;
   S.fog_fragment = `#ifdef USE_FOG\n{ float fs = max(dot(normalize(vFogDir), vec3(${dir.x.toFixed(4)},${dir.y.toFixed(4)},${dir.z.toFixed(4)})), 0.);
     float d = max(vFogDepth - fogNear, 0.) / (fogFar - fogNear); float f = 1. - exp(-d * (2.2 + 2.6 * pow(fs, 5.)));
-    vec3 cor = fogColor + ${v3(C.luz.sol)} * (pow(fs, 5.) * .55 + pow(fs, 40.) * .7);
+    vec3 cor = fogColor * (1. + ${razao} * (pow(fs, 5.) * .55 + pow(fs, 40.) * .7)); // o clarão acompanha a cor da hora
     gl_FragColor.rgb = mix(gl_FragColor.rgb, cor, min(f, .96)); }\n#endif`;
 }
 
@@ -50,14 +50,14 @@ export function sujar(m) {
 export const espelho = { tex: { value: null }, mat: { value: new THREE.Matrix4() }, liga: { value: 0 } };
 export function molhar(m) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { eT: espelho.tex, eM: espelho.mat, eL: espelho.liga, tempo: relogio });
+    Object.assign(s.uniforms, { eT: espelho.tex, eM: espelho.mat, eL: espelho.liga, tempo: relogio, noite: clima.noite });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;').replace('#include <project_vertex>', '#include <project_vertex>\nvMundo = (modelMatrix * vec4(transformed, 1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vMundo; uniform sampler2D eT; uniform mat4 eM; uniform float eL; uniform float tempo;
+      varying vec3 vMundo; uniform sampler2D eT; uniform mat4 eM; uniform float eL; uniform float tempo; uniform float noite;
       ` + RUIDO)
       .replace('#include <map_fragment>', `#include <map_fragment>
       float nP = rn(vMundo.xz * .16 + 100.) * .62 + rn(vMundo.xz * .55 + 40.) * .26 + rn(vMundo.xz * 2.3) * .12;
-      float umido = smoothstep(.44, .58, nP), poca = smoothstep(.565, .605, nP); diffuseColor.rgb *= mix(1., .55, umido) * mix(1., .55, poca);`)
+      float umido = smoothstep(.44 - noite * .14, .58 - noite * .1, nP), poca = smoothstep(.565, .605, nP); diffuseColor.rgb *= mix(1., .55, umido) * mix(1., .55, poca);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, .5, umido), .06, poca);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, max(poca, umido * .5)));')
       .replace('#include <opaque_fragment>', `if (eL > .5 && umido > .01) {
@@ -76,10 +76,10 @@ export function luzInterna(m, forca = { value: 1 }) {
 // Folha contra o sol: a luz atravessa.
 export function translucida(m, dir) {
   m.onBeforeCompile = s => {
-    s.uniforms.tempo = relogio;
+    s.uniforms.tempo = relogio; s.uniforms.noite = clima.noite; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float noite;');
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float tempo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat fl = length(position.xz) * .035; transformed.x += sin(tempo * 1.3 + instanceMatrix[3].x + position.z) * fl; transformed.y += sin(tempo * 1.7 + instanceMatrix[3].z + position.x) * fl;');
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `vec3 solV = normalize((viewMatrix * vec4(${dir.x.toFixed(4)},${dir.y.toFixed(4)},${dir.z.toFixed(4)},0.)).xyz);
-      outgoingLight += diffuseColor.rgb * vec3(1.5, 1.25, .35) * (pow(max(dot(-normalize(vViewPosition), solV), 0.), 3.) * 1.5 + .12);\n#include <opaque_fragment>`);
+      outgoingLight += diffuseColor.rgb * vec3(1.5, 1.25, .35) * (1. - noite * .96) * (pow(max(dot(-normalize(vViewPosition), solV), 0.), 3.) * 1.5 + .12);\n#include <opaque_fragment>`);
   };
 }
 
@@ -95,9 +95,9 @@ export function grama(cena, areas) {
 
 export function ar(cena) { // poeira dourada + pássaros
   const R = sorteio(8), n = 260, p = new Float32Array(n * 3).map(() => R()), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { tempo: relogio, px: { value: 1 } },
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { tempo: relogio, noite: clima.noite, px: { value: 1 } },
     vertexShader: `uniform float tempo, px; varying float a; void main(){ vec3 B = vec3(26., 7., 26.); vec3 q = position * B + vec3(tempo * .35, sin(tempo * .3 + position.x * 40.) * .5, tempo * .2 + position.y * 9.); q = mod(q - cameraPosition, B) - B * .5 + cameraPosition; vec4 mv = viewMatrix * vec4(q, 1.); a = smoothstep(.6, 2.5, -mv.z) * smoothstep(13., 6., -mv.z) * (.4 + .6 * sin(tempo + position.z * 60.)); gl_Position = projectionMatrix * mv; gl_PointSize = px * (14. + position.x * 16.) / max(-mv.z, .5); }`,
-    fragmentShader: `varying float a; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(1.6, 1.05, .55, 1.) * smoothstep(.5, 0., d) * max(a, 0.) * .5; }` });
+    fragmentShader: `varying float a; uniform float noite; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(1.6, 1.05, .55, 1.) * smoothstep(.5, 0., d) * max(a, 0.) * .5 * (1. - noite * .85); }` });
   const P = new THREE.Points(g, m); P.frustumCulled = false; cena.add(P);
   const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .28, 0, 0, -.22, 1, 0, -.12, 0, 0, .28, -1, 0, -.12, 0, 0, -.22], 3));
   const av = new THREE.InstancedMesh(ag, new THREE.MeshBasicMaterial({ color: 0x2c2430, side: THREE.DoubleSide }), 14), o = new THREE.Object3D(), D = [...Array(14)].map(() => [18 + R() * 45, 24 + R() * 16, R() * 6.3, .1 + R() * .06, R() * 9]); av.frustumCulled = false; cena.add(av);
@@ -113,13 +113,13 @@ export function criarImagem(r, cena, cam, dirSol, ocultar) {
   const claro = mat('uniform vec2 p; void main(){ vec3 c = vec3(0.); for (int i = 0; i < 4; i++) c += min(texture2D(t, u + p * (vec2(i & 1, i >> 1) * 2. - 1.)).rgb, vec3(6.)); c *= .25; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(.85, 1.7, l), 1.); }', { p: { value: new THREE.Vector2() } });
   const borra = mat('uniform vec2 p; void main(){ vec3 c = texture2D(t, u).rgb * .2; c += (texture2D(t, u + p * 1.4).rgb + texture2D(t, u - p * 1.4).rgb) * .22; c += (texture2D(t, u + p * 3.4).rgb + texture2D(t, u - p * 3.4).rgb) * .13; c += (texture2D(t, u + p * 6.).rgb + texture2D(t, u - p * 6.).rgb) * .05; gl_FragColor = vec4(c, 1.); }', { p: { value: new THREE.Vector2() } });
   const raios = mat('uniform vec2 s; void main(){ vec2 d = (s - u) / 20.; vec2 q = u; vec3 c = vec3(0.); float w = 1.; for (int i = 0; i < 18; i++) { q += d; c += texture2D(t, q).rgb * w; w *= .93; } gl_FragColor = vec4(c / 11., 1.); }', { s: { value: new THREE.Vector2() } });
-  const fim = mat(`uniform sampler2D b, g; uniform float fr, corre;
+  const fim = mat(`uniform sampler2D b, g; uniform float fr, corre, noite;
     void main(){ vec3 c = texture2D(t, u).rgb; vec2 dv = u - vec2(.5, .52); float fo = corre * smoothstep(.16, .62, length(dv * vec2(1., .8)));
       if (fo > .004) { for (int i = 1; i < 6; i++) c += texture2D(t, u - dv * fo * float(i) * .032).rgb; c /= 6.; } // borrão de velocidade nas bordas
       c += texture2D(b, u).rgb * ${C.imagem.brilho.toFixed(2)} + texture2D(g, u).rgb * vec3(1., .74, .45) * fr;
       gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>
       vec3 k = gl_FragColor.rgb; float l = dot(k, vec3(.3, .59, .11)); k = mix(vec3(l), k, ${C.imagem.saturacao.toFixed(2)}); k = mix(k, k * k * (3. - 2. * k), .28);
-      k += mix(vec3(-.004, .006, .022), vec3(.03, .012, -.022), smoothstep(.1, .8, l)); vec2 e = u - .5; k *= 1. - dot(e, e) * .55; gl_FragColor.rgb = k; }`, { b: { value: null }, g: { value: null }, fr: { value: 0 }, corre: { value: 0 } });
+      k += mix(vec3(-.004, .006, .022), vec3(.03, .012, -.022), smoothstep(.1, .8, l)); k += noite * mix(vec3(-.012, .004, .03), vec3(.035, .008, -.02), smoothstep(.08, .6, l)); vec2 e = u - .5; k *= 1. - dot(e, e) * .55; gl_FragColor.rgb = k; }`, { b: { value: null }, g: { value: null }, fr: { value: 0 }, corre: { value: 0 }, noite: clima.noite });
   const pinta = (m, tex, dest) => { quad.material = m; m.uniforms.t.value = tex; r.setRenderTarget(dest); r.render(quad, qc); };
   const rc = new THREE.PerspectiveCamera(), d = new THREE.Vector3(), sp = new THREE.Vector3(), viés = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); let w4 = 1, h4 = 1, quadro = 0, conta = 1;
   const o = { correr: v => fim.uniforms.corre.value = v, nivel: C.qualidade.nivel,

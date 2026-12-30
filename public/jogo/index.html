@@ -26,6 +26,7 @@ canvas{display:block}
 #pular{right:24px;bottom:42px;width:88px;height:88px}
 #soco{right:122px;bottom:26px;width:66px;height:66px}
 #som{left:16px;top:130px;width:auto;height:44px;border-radius:22px;padding:0 16px}
+#hora{left:16px;top:182px;width:auto;height:44px;border-radius:22px;padding:0 16px;font-variant-numeric:tabular-nums}
 #graf{left:92px;top:130px;height:44px;border-radius:22px;padding:0 14px;line-height:1.05}#graf small{display:block;font-size:13px;opacity:.85}
 #roubo{position:fixed;left:50%;top:58%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 4px #000c}#roubo i{display:block;width:170px;height:10px;margin-top:6px;border-radius:5px;background:#17120eaa;overflow:hidden}#roubo u{display:block;height:100%;background:#e2502f}
 #status{position:fixed;right:16px;top:14px;width:128px;text-align:right;pointer-events:none;text-shadow:0 1px 4px #000c;font-size:14px}
@@ -36,7 +37,7 @@ canvas{display:block}
 #giro{position:fixed;left:50%;bottom:8px;width:116px;height:116px;margin-left:-150px;pointer-events:none}
 #aviso{position:fixed;left:50%;top:92px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#17120ecc;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}
 .pill{right:24px;bottom:146px;height:50px;border-radius:25px;padding:0 20px;background:#e2502fdd}
-#gas{right:22px;bottom:34px;width:96px;height:96px}#freio{right:130px;bottom:22px;width:74px;height:74px}#mao{right:138px;bottom:108px;width:66px;height:66px}
+#gas{right:22px;bottom:34px;width:96px;height:96px}#freio{right:130px;bottom:22px;width:74px;height:74px}#mao{right:138px;bottom:108px;width:66px;height:66px}#visao{left:100px;top:182px;width:auto;height:44px;border-radius:22px;padding:0 16px}.dirigindo.cabine #giro{display:none!important}
 .car,#giro,#lgas{display:none!important}
 .dirigindo .car{display:block!important}.dirigindo #giro{display:block!important}.dirigindo #lgas{display:flex!important}.dirigindo #pular,.dirigindo #soco{display:none}
 [hidden]{display:none!important}
@@ -44,9 +45,11 @@ canvas{display:block}
 #recarga{right:200px;bottom:34px;width:58px;height:58px;font-size:13px}
 .armado #soco{background:#e2502fcc}
 #mira{position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 3px #000c;pointer-events:none}#mira.pegou{background:#ff4a32;transform:scale(1.9)}
+#mira::before,#mira::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:2px;margin:-1px -11px;background:linear-gradient(90deg,#ff4a32 32%,transparent 32% 68%,#ff4a32 68%);opacity:0}#mira::before{transform:rotate(45deg)}#mira::after{transform:rotate(-45deg)}#mira.pegou::before,#mira.pegou::after{opacity:1}.visor #mira:not(.pegou){opacity:0}
+#muni{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font:400 24px/1 Anton,Impact,sans-serif;text-shadow:0 2px 6px #000b;pointer-events:none;white-space:nowrap}#muni b{font:inherit;font-size:46px}#muni span{opacity:.75}#muni.pouca b{color:#ff5a3c}
+.armado #visao{display:block!important}
 #mirar{right:200px;bottom:100px;width:58px;height:58px;font-size:14px}#mirar.fixo{background:#fff8ea;color:#17120e}
 .dirigindo #arma,.dirigindo #recarga,.dirigindo #mirar,.dirigindo #mira{display:none}
-#balas{font:400 21px/1.2 Anton,Impact,sans-serif;margin-top:5px}
 #painel{position:fixed;inset:0;display:grid;place-items:center;background:#17120e99;padding:10px;touch-action:manipulation}
 #painel>div{width:min(720px,100%);max-height:100%;overflow:auto;background:#2a211b;border-radius:14px;padding:14px 16px 16px}
 #painel header{display:flex;align-items:center;gap:14px;margin-bottom:10px}#painel h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0}#pdin{margin-left:auto;font:400 22px/1 Anton,Impact,sans-serif;color:#f0b13c}
@@ -82,16 +85,19 @@ canvas{display:block}
 <div id="dica"></div>
 <div id="base"><div id="pino"></div></div>
 <button class="bt" id="som">Som</button>
-<div id="status"><b id="din"></b><span id="estrelas" hidden></span><span id="procura" hidden></span><label>Saúde<i><u id="saude"></u></i></label><label>Fome<i><u id="fome"></u></i></label><label id="lgas">Tanque<i><u id="tanque"></u></i></label><div id="balas" hidden></div></div>
+<div id="status"><b id="din"></b><span id="estrelas" hidden></span><span id="procura" hidden></span><label>Saúde<i><u id="saude"></u></i></label><label>Fome<i><u id="fome"></u></i></label><label id="lgas">Tanque<i><u id="tanque"></u></i></label></div>
 <div id="dor"></div><div id="falas"></div>
 <div id="mira" hidden></div>
+<div id="muni" hidden><b></b><span></span></div>
 <canvas id="giro" width="300" height="300" aria-label="Velocidade"></canvas>
+<button class="bt" id="hora" aria-label="Hora do jogo. Toque para adiantar"></button>
 <button class="bt" id="graf"><span>Gráfico</span><small id="fps"></small></button>
 <div id="roubo" hidden><span id="rnome"></span><i><u id="rbarra"></u></i></div>
 <div id="aviso" role="status"></div>
 <button class="bt pill" id="acao" hidden></button>
 <button class="bt car" id="mao">Drift</button>
 <button class="bt car" id="freio">Freio</button>
+<button class="bt car" id="visao">Câmera</button>
 <button class="bt car" id="gas">Acelera</button>
 <button class="bt" id="rende" hidden>Se entregar</button>
 <button class="bt" id="recarga" hidden>Carregar</button>

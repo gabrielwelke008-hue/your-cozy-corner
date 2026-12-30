@@ -8,6 +8,9 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/texturas.js` | asfalto, calçada, fachadas, céu (tudo desenhado por código) |
 | `js/mundo.js` | mapa: quarteirões, prédios, palmeiras, postos, lojas de armas |
 | `js/veiculos.js` | carros, motos, velocidade máxima, drift, trânsito |
+| `js/tempo.js` | hora do dia, céu, lua, postes, farol, duração do dia |
+| `js/cabine.js` | carro por dentro: volante, mãos, painel |
+| `js/primeira.js` | visão de tiro em primeira pessoa: armas detalhadas, mira, coice, recarga |
 | `js/mapa.js` | mapa grande |
 | `js/plantas.js` | medidas das lojas em que se entra |
 | `js/armas.js` | armas, mãos, bandoleira, tiro, munição |
