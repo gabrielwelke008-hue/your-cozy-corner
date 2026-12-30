@@ -11,7 +11,7 @@ PASTA, SAIDA = arg[0], arg[1]; os.makedirs(SAIDA, exist_ok=True)
 # vai = acontece uma vez e carrega o corpo junto; ar = acontece uma vez, saindo do chão
 CLIPES = {
     'parado': ('Breathing_Idle', 'parado'), 'anda': ('Walking', 'ciclo'), 'corre': ('Running', 'ciclo'), 'dispara': ('Sprint', 'ciclo'),
-    'pulo': ('Jump_1', 'ar'), 'caindo': ('Falling_Idle', 'caindo'), 'pousa': ('Falling_To_Landing', 'ar'),
+    'pulo': ('Jump_1', 'ar'), 'caindo': ('Falling_Idle', 'caindo'), 'pousa': ('Falling_To_Landing', 'ar'), 'rola': ('Falling_To_Roll', 'vai'),
     'agacha_pose': ('Crouch_Idle', 'parado'), 'agacha_anda': ('Crouched_Walking', 'ciclo'), 'desliza': ('Running_Slide', 'vai'),
     'escala': ('Sprint_To_Wall_Climb', 'sobe'), 'escada': ('Ascending_Stairs', 'escada'), 'passa': ('Jumping', 'vai'),
     'soco_esq': ('Punching', 'vai'), 'soco_dir': ('Cross_Punch', 'vai'), 'chute': ('Strike_Foward_Jog', 'vai'), 'voadora': ('Drop_Kick', 'vai'), 'chute_alto': ('Mma_Kick', 'vai'), 'chute_giro': ('Roundhouse_Kick', 'vai'), 'chute_frente': ('Standing_Melee_Kick', 'vai'), 'guarda': ('Fighting_Idle', 'parado'), 'apanha': ('Standing_React_Large_From_Right', 'vai'), 'apanha_baixo': ('Kick_To_The_Groin', 'vai'), 'cai': ('Shoulder_Hit_And_Fall', 'vai'), 'derrubado': ('Knocked_Down', 'vai'), 'levanta': ('Getting_Up', 'vai'), 'senta': ('Sitting_Idle', 'parado'), 'bebado': ('Drunk_Walk', 'vai'), 'bebado_torto': ('Walking_1', 'vai'), 'bebado_curva': ('Drunk_Walking_Turn', 'curva'), 'inquieto': ('Offensive_Idle', 'parado'), 'triste': ('Sad_Idle_1', 'parado'), 'chuta_chao': ('Sad_Idle', 'parado'),
