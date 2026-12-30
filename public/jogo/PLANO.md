@@ -90,4 +90,7 @@ Próximo do mapa:
 - Luz, sombra e mancha no chão usam `noChao`/`ORDEM` (`efeitos.js`): são pintadas logo depois do chão, antes do carro. Sombra do carro tem o formato dele (`sombraCarro`).
 - `relevo.js`: ladeiras. A lógica (colisão, tiro, passo) é plana; a placa de vídeo ergue tudo com `relevo(xz)`, e as malhas da cidade já nascem na altura (`fixo`/PLANO). Prédio em ladeira tem piso nivelado (`solido.piso`). Quadra com loja, posto ou delegacia é plana. Mira: `armas.mirado`.
 - `bairros.js`: Centro (tijolo, escada de incêndio, paralelepípedo), Morro do Cruzeiro (barracos de laje), Vila Nova (casas com telhado e muro), Orla (sacadas, calçada portuguesa), Galpões, Praça da Matriz. Nome de rua em placa, no mapa e na tela ao mudar.
+- `menu.js`: roda de armas e itens (botão do colete ou Tab), mundo a 6% enquanto aberta. `vestir.js`: máscara, moletom e colete são cascas do próprio corpo. `granada.js`. `icones.js`: ícones de menu, radar e mapa.
+- Barras: saúde, energia (correr; a fome baixa o máximo) e foco (câmera lenta). `ritmo` em main.js escala o tempo do quadro. Embaixo do mapa: fome, colete, tanque. Dinheiro: conta (segura) e carteira.
+- Máscara tira o rosto da descrição e moletom troca a camisa; a polícia estranha máscara a menos de 16 m.
 - Próximos: loja de roupas com peças, personagem novo.

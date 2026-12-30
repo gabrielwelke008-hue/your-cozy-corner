@@ -5,7 +5,7 @@
 <title>Jogo do bairro</title>
 <meta name="claude:search" content="Protótipo de jogo 3D em terceira pessoa que roda no navegador do celular. A pessoa anda, corre e pula por um bairro ensolarado com prédios, lojas, palmeiras, carros e pedestres, usando joystick na tela ou teclado. Mundo aberto no estilo dos jogos de cidade dos anos 2000.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600&family=Barlow+Condensed:wght@700&display=swap">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#d98a55;color:#fff8ea;font:600 16px/1.4 Barlow,system-ui,sans-serif;color-scheme:dark;
@@ -16,29 +16,35 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d98a55;color:#fff8ea;
 #jogo{position:fixed;inset:0;touch-action:none}
 canvas{display:block}
 #jogo>canvas{width:100%;height:100%}
-#radar{position:fixed;left:16px;top:16px;width:104px;height:104px;border-radius:50%;border:3px solid #17120e;cursor:pointer;touch-action:manipulation}
+#radar{position:fixed;left:12px;bottom:10px;width:172px;height:132px;pointer-events:none}
 #radar:focus-visible{outline:3px solid #fff}
-#base{position:fixed;width:124px;height:124px;margin:-62px;border-radius:50%;background:#17120e55;border:2px solid #fff8ea88;pointer-events:none;left:98px;top:calc(100% - 104px)}
+#base{position:fixed;width:124px;height:124px;margin:-62px;border-radius:50%;background:#17120e55;border:2px solid #fff8ea88;pointer-events:none;left:262px;top:calc(100% - 92px)}
 #pino{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff8eacc}
 .bt{position:fixed;border:2px solid #fff8ea99;border-radius:50%;background:#17120e77;color:#fff8ea;font:inherit;touch-action:none;padding:0}
 .bt.on{background:#e2502f}
 .bt:focus-visible{outline:3px solid #fff}
 #pular{right:24px;bottom:42px;width:88px;height:88px}
 #soco{right:122px;bottom:26px;width:66px;height:66px}
-#som{left:16px;top:130px;width:auto;height:44px;border-radius:22px;padding:0 16px}
-#farol{left:200px;top:182px;width:auto;height:44px;border-radius:22px;padding:0 16px}#hora{left:16px;top:182px;width:auto;height:44px;border-radius:22px;padding:0 16px;font-variant-numeric:tabular-nums}
-#graf{left:92px;top:130px;height:44px;border-radius:22px;padding:0 14px;line-height:1.05}#graf small{display:block;font-size:13px;opacity:.85}
+#som{left:16px;top:136px;width:auto;height:44px;border-radius:22px;padding:0 16px}
+#farol{left:212px;top:84px;width:auto;height:44px;border-radius:22px;padding:0 16px}#hora{left:228px;top:136px;width:auto;height:44px;border-radius:22px;padding:0 16px;font-variant-numeric:tabular-nums}
+#graf{left:92px;top:136px;height:44px;border-radius:22px;padding:0 14px;line-height:1.05}#graf small{display:block;font-size:13px;opacity:.85}
 #roubo{position:fixed;left:50%;top:58%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 4px #000c}#roubo i{display:block;width:170px;height:10px;margin-top:6px;border-radius:5px;background:#17120eaa;overflow:hidden}#roubo u{display:block;height:100%;background:#e2502f}
-#status{position:fixed;right:16px;top:14px;width:128px;text-align:right;pointer-events:none;text-shadow:0 1px 4px #000c;font-size:14px}
-#status b{font:400 27px/1 Anton,Impact,sans-serif;display:block;margin-bottom:6px}
-#status label{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:3px}
-#status i{width:66px;height:8px;border-radius:4px;background:#17120e88;overflow:hidden}
-#status u{display:block;height:100%;background:#f0b13c}#tanque{background:#e2502f!important}#saude{background:#5cc27a!important}
-#giro{position:fixed;left:50%;bottom:8px;width:116px;height:116px;margin-left:-150px;pointer-events:none}
+#status{position:fixed;right:16px;top:12px;width:250px;text-align:right;pointer-events:none;text-shadow:0 1px 3px #000,0 0 2px #000;font-size:14px}
+#status .din{display:flex;align-items:center;justify-content:flex-end;gap:7px;font:700 23px/1.12 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em}#status .din b{font:inherit}#status .din svg{width:16px;height:16px}#status .din.c svg{fill:#a48bff}#status .din.d svg{fill:#7fd68a}
+#barras{position:fixed;left:14px;top:14px;display:grid;gap:4px;pointer-events:none}#barras div{display:flex;align-items:center;gap:6px}#barras svg{width:14px;height:14px;padding:2px;border-radius:50%;background:#0d0d10cc;box-sizing:content-box}
+#barras i{position:relative;display:block;height:8px;background:#0d0d1099;box-shadow:0 0 0 1px #0006}#barras u{display:block;height:100%}#barras .s i{width:132px}#barras .e i{width:108px}#barras .f i{width:92px}#barras .s svg{fill:#f7a8bd}#barras .s u{background:#f7a8bd}#barras .e svg{fill:#7fe3c4}#barras .e u{background:#7fe3c4}#barras .f svg{fill:#a48bff}#barras .f u{background:#a48bff}#barras .pouco u{background:#ff5a4a}#barras em{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(115deg,#0009 0 3px,#fff3 3px 5px)}
+.ic{width:44px;height:44px;top:84px;border-radius:12px}.ic svg{fill:currentColor!important;stroke:none!important}#ajustes{left:14px}#bolsa{left:66px}#palco:not(.ajustando) #som,#palco:not(.ajustando) #graf,#palco:not(.ajustando) #hora{display:none}
+#focar{right:162px;bottom:150px;width:56px;height:56px}#focar svg{fill:#c9b8ff;stroke:none}#focar.on{background:#6a4fd0}.dirigindo #focar{right:30px;bottom:auto;top:122px}#roxo{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,transparent 38%,#4b2fb0aa)}.focando #roxo{opacity:1}
+#roda{position:fixed;inset:0;background:#0b0c12a6;-webkit-backdrop-filter:blur(7px) saturate(.8);backdrop-filter:blur(7px) saturate(.8);touch-action:manipulation;font-family:'Barlow Condensed',Barlow,sans-serif;z-index:2}.naroda .bt,.naroda #radar,.naroda #base,.naroda #mira,.naroda #muni,.naroda #giro,.naroda #dica{display:none!important}.naroda #barras,.naroda #status{z-index:3}
+#rabas{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex}#rabas button{font:700 17px/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.04em;border:0;background:none;color:#fff;height:44px;padding:0 4px;cursor:pointer}#rabas span{display:block;padding:5px 9px;background:#0007}#rabas [aria-pressed=true] span{background:#fff;color:#111}
+#rlugares{position:absolute;inset:0}#rlugares button{position:absolute;left:50%;top:calc(50% + 12px);width:112px;height:56px;margin:-28px -56px;border:0;background:#c9cdd21f;color:#fff;font:700 15px/1 'Barlow Condensed',Barlow,sans-serif;display:grid;place-items:center;cursor:pointer;border-bottom:2px solid transparent}#rlugares button svg{width:32px;height:32px;fill:#eef0f2;grid-area:1/1}#rlugares button img{width:92px;height:40px;object-fit:contain;grid-area:1/1;margin-bottom:8px}#rlugares button svg.cor{stroke:#fff;stroke-width:1.1;overflow:visible}#rlugares .nada{background:#c9cdd212}#rlugares .nada svg{width:14px;opacity:.55}#rlugares .vazio{background:#c9cdd212}#rlugares .vazio svg{opacity:.35}#rlugares button:not(.nada):not(.vazio){background:linear-gradient(#d5d9de2e 40%,#4fd1b85c)}#rlugares .on{outline:2px solid #fff;background:linear-gradient(#ff8fb566,#e6e9ec59 60%)!important}#rlugares small{position:absolute;right:7px;bottom:5px;font-size:15px;text-shadow:0 1px 2px #000}#rlugares button:focus-visible,#rabas button:focus-visible,#rfecha:focus-visible{outline:3px solid #fff}
+#rcentro{position:absolute;left:50%;top:calc(50% + 14px);transform:translate(-50%,-50%);width:200px;text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}#rcentro b{display:block;font:700 22px/1.05 'Barlow Condensed',Barlow,sans-serif;text-transform:uppercase}#rcentro span{font-size:16px;line-height:1.15;display:block;margin-top:2px;opacity:.9}
+#rfecha{position:absolute;right:16px;bottom:14px;height:44px;padding:0 18px;border:0;border-radius:8px;background:#0009;color:#fff;font:700 17px/1 'Barlow Condensed',Barlow,sans-serif;cursor:pointer}
+#giro{position:fixed;left:50%;bottom:8px;width:116px;height:116px;margin-left:-76px;pointer-events:none}
 #aviso{position:fixed;left:50%;top:92px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#17120ecc;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}
 .pill{right:24px;bottom:146px;height:50px;border-radius:25px;padding:0 20px;background:#e2502fdd}
 #assalta{bottom:204px;background:#a81f1fe6}
-#gas{right:22px;bottom:34px;width:96px;height:96px}#freio{right:130px;bottom:22px;width:74px;height:74px}#mao{right:138px;bottom:108px;width:66px;height:66px}#visao{left:100px;top:182px;width:auto;height:44px;border-radius:22px;padding:0 16px}.dirigindo.cabine #giro{display:none!important}
+#gas{right:22px;bottom:34px;width:96px;height:96px}#freio{right:130px;bottom:22px;width:74px;height:74px}#mao{right:138px;bottom:108px;width:66px;height:66px}#visao{left:120px;top:84px;width:auto;height:44px;border-radius:22px;padding:0 16px}.dirigindo.cabine #giro{display:none!important}
 .car,#giro,#lgas{display:none!important}
 .dirigindo .car{display:block!important}.dirigindo #giro{display:block!important}.dirigindo #lgas{display:flex!important}.dirigindo #pular,.dirigindo #soco{display:none}
 [hidden]{display:none!important}
@@ -52,7 +58,7 @@ canvas{display:block}
 #muni{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font:400 24px/1 Anton,Impact,sans-serif;text-shadow:0 2px 6px #000b;pointer-events:none;white-space:nowrap}#muni b{font:inherit;font-size:46px}#muni span{opacity:.75}#muni.pouca b{color:#ff5a3c}
 .armado #visao{display:block!important}
 #mirar{right:160px;top:18px;width:72px;height:72px;font-size:14px}.bt.fixo{background:#ffc53dd9;border-color:#ffe3a0;color:#17120e}#fogo.on{background:#ffc53d99}
-#agacha{width:62px;height:62px}#agacha{right:122px;bottom:26px}#soco{right:192px}#arma{right:122px;bottom:98px}#fogo{left:138px;top:16px;width:84px;height:84px}
+#agacha{width:62px;height:62px}#agacha{right:122px;bottom:26px}#soco{right:192px}#arma{right:122px;bottom:98px}#fogo{left:226px;top:14px;width:84px;height:84px}
 .armado #soco{right:92px;bottom:44px;width:98px;height:98px;font-size:18px}.armado #pular{right:18px;bottom:88px;width:64px;height:64px}.armado #agacha{right:18px;bottom:16px}.armado #mirar{right:18px;bottom:160px;top:auto;width:64px;height:64px}.armado #arma{right:96px;bottom:150px;width:58px;height:58px;font-size:12px}.armado #recarga{left:auto;margin:0;right:202px;bottom:22px;width:56px;height:56px}.armado #cobre{right:202px;bottom:92px}.armado .pill{bottom:232px}.armado #assalta{bottom:290px}
 .bt svg{display:block;width:62%;height:62%;margin:auto;pointer-events:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.bt svg .c{fill:currentColor;stroke:none}
 .dirigindo #agacha,.dirigindo #fogo{display:none!important}
@@ -62,8 +68,8 @@ canvas{display:block}
 #painel header{display:flex;align-items:center;gap:14px;margin-bottom:10px}#painel h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0}#pdin{margin-left:auto;font:400 22px/1 Anton,Impact,sans-serif;color:#f0b13c}
 #painel button{font:inherit;color:#fff8ea;border:0;border-radius:10px;min-height:44px;padding:0 12px;background:#e2502f;cursor:pointer}#painel button:disabled{background:#4a3e36;color:#c9bba8}#painel button:focus-visible{outline:3px solid #fff}#painel header button{background:#4a3e36}
 #itens{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-#itens section{display:flex;flex-direction:column;gap:6px;background:#3a2e26;border-radius:10px;padding:10px}#itens img{width:100%;height:66px;object-fit:contain}#itens h3{margin:0;font-size:17px;line-height:1.2}#itens p{margin:0 0 auto;font-size:14px;line-height:1.3;color:#dccdb8}
-#mapa{position:fixed;inset:0;background:#2f5568}#mapac{width:100%;height:100%;touch-action:none;cursor:grab}
+#itens .ico{height:66px;display:grid;place-items:center}#itens .ico svg{width:46px;height:46px;fill:#fff8ea}#itens section{display:flex;flex-direction:column;gap:6px;background:#3a2e26;border-radius:10px;padding:10px}#itens img{width:100%;height:66px;object-fit:contain}#itens h3{margin:0;font-size:17px;line-height:1.2}#itens p{margin:0 0 auto;font-size:14px;line-height:1.3;color:#dccdb8}
+#mapa{position:fixed;inset:0;background:#0e1a22}#mapac{width:100%;height:100%;touch-action:none;cursor:grab}
 #mapa button{font:inherit;color:#fff8ea;border:0;border-radius:22px;min-height:44px;min-width:44px;padding:0 14px;background:#17120ed9;cursor:pointer}#mapa button:focus-visible{outline:3px solid #fff}
 #mfiltros{position:absolute;left:16px;top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}#mfiltros button{display:flex;align-items:center;gap:8px}#mfiltros i{width:14px;height:14px;border-radius:50%}#mfiltros [aria-pressed=false]{opacity:.55}#mfiltros [aria-pressed=false] i{background:none!important;border:2px solid #fff8ea}
 #mcred{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);margin:0;padding:1px 8px;border-radius:8px;background:#17120ed9;white-space:nowrap;font-size:11px;pointer-events:none}#mdir{position:absolute;right:16px;top:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#mdir button{pointer-events:auto}#mapa #mfecha{background:#e2502f}#mmais{margin-top:auto}#mmais,#mmenos{font-size:24px;line-height:1}
@@ -87,11 +93,14 @@ canvas{display:block}
 <body>
 <div id="palco">
 <div id="jogo"></div>
-<canvas id="radar" width="208" height="208" role="button" tabindex="0" aria-label="Abrir o mapa"></canvas>
+<canvas id="radar" width="344" height="264" role="button" tabindex="0" aria-label="Abrir o mapa"></canvas>
 <div id="dica"></div>
 <div id="base"><div id="pino"></div></div>
 <button class="bt" id="som">Som</button>
-<div id="status"><b id="din"></b><span id="estrelas" hidden></span><span id="procura" hidden></span><label>Saúde<i><u id="saude"></u></i></label><label>Fome<i><u id="fome"></u></i></label><label id="lgas">Tanque<i><u id="tanque"></u></i></label></div>
+<div id="barras"><div class="s" id="bs"><i><u id="saude"></u></i></div><div class="e" id="be"><i><u id="energia"></u><em id="semfome"></em></i></div><div class="f" id="bf"><i><u id="foco"></u></i></div></div>
+<button class="bt ic" id="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 6h16v2.500H4zM4 11h16v2.500H4zM4 16h16v2.500H4z"/></svg></button><button class="bt ic" id="bolsa" aria-label="Armas e itens"></button>
+<div id="roxo"></div>
+<div id="status"><div class="din c" id="lconta"><b id="conta"></b></div><div class="din d" id="lvivo"><b id="din"></b></div><span id="estrelas" hidden></span><span id="procura" hidden></span></div>
 <div id="dor"></div><div id="lugar"><b></b><span></span></div>
 <div id="mira" hidden><i style="--r:0deg"></i><i style="--r:90deg"></i><i style="--r:180deg"></i><i style="--r:270deg"></i><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" opacity=".3"/><circle id="anel" cx="23" cy="23" r="20" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><span id="mtxt"></span></div>
 <div id="muni" hidden><b></b><span></span></div>
@@ -112,9 +121,11 @@ canvas{display:block}
 <button class="bt" id="fogo" aria-label="Atirar" hidden><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M24 2v9M24 37v9M2 24h9M37 24h9"/><path class="c" d="M20 31V22c0-4 2-7 4-9 2 2 4 5 4 9v9z"/></svg></button>
 <button class="bt" id="mirar" aria-label="Mirar" hidden><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="8"/><path d="M24 2v10M24 36v10M2 24h10M36 24h10"/></svg></button>
 <button class="bt" id="arma" hidden>Sacar</button>
+<button class="bt" id="focar" aria-label="Foco: câmera lenta" hidden></button>
 <button class="bt" id="soco">Soco</button>
 <button class="bt" id="pular">Pular</button>
 <div id="mapa" hidden role="dialog" aria-label="Mapa da cidade"><canvas id="mapac"></canvas><div id="mfiltros"></div><div id="mdir"><button id="mfecha">Fechar</button><button id="mlimpa" hidden>Tirar destino</button><button id="mmais" aria-label="Aproximar">+</button><button id="mmenos" aria-label="Afastar">−</button></div><p id="mdica">Toque em um lugar para marcar o destino</p><p id="mcred">Movimento: 100STYLE, de Ian Mason (CC BY 4.0, adaptado) e CMU Mocap</p></div>
+<div id="roda" hidden role="dialog" aria-label="Armas e itens"><div id="rlugares"></div><div id="rcentro"></div><div id="rabas"><button id="rarmas"><span>ARMAS</span></button><button id="ritens"><span>ITENS</span></button></div><button id="rfecha">Fechar</button></div>
 <div id="painel" hidden><div role="dialog" aria-labelledby="ptit"><header><h2 id="ptit"></h2><span id="pdin"></span><button id="pfecha">Fechar</button></header><div id="itens"></div></div></div>
 <div id="fim" role="status"><h2 id="fimt"></h2><p id="fimp"></p></div>
 <div id="capa"><h1>Jogo do bairro</h1><p id="msg">Carregando o bairro</p><div id="barra"><i></i></div></div>

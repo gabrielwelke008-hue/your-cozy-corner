@@ -46,17 +46,17 @@ export function criarCentral(eventos, avisar = () => {}) {
 
   const val = k => { const f = c.ficha[k]; return f && c.t - f.t < VALIDADE && f.estado !== 'abandonado' ? f : null; };
   c.sabe = val;
-  c.procuram = () => { const l = [], v = val('veiculo'), s = val('camisa'), k = val('corpo'); if (v) l.push(`${{ sedan: 'sedã', esportivo: 'esportivo', moto: 'moto', picape: 'picape', viatura: 'viatura' }[v.valor.tipo]} ${v.valor.tipo === 'viatura' ? 'roubada' : v.valor.tipo === 'moto' || v.valor.tipo === 'picape' ? v.valor.cor.replace(/o$/, 'a') : v.valor.cor}`); if (s) l.push(`camisa ${s.valor}${s.estado === 'incerta' ? '?' : ''}`); if (!s && k) l.push(k.valor); if (val('arma')) l.push('armado'); return l.length ? l.join(', ') : 'suspeito sem descrição'; };
+  c.procuram = () => { const l = [], v = val('veiculo'), s = val('camisa'), k = val('corpo'); if (v) l.push(`${{ sedan: 'sedã', esportivo: 'esportivo', moto: 'moto', picape: 'picape', viatura: 'viatura' }[v.valor.tipo]} ${v.valor.tipo === 'viatura' ? 'roubada' : v.valor.tipo === 'moto' || v.valor.tipo === 'picape' ? v.valor.cor.replace(/o$/, 'a') : v.valor.cor}`); if (s) l.push(`${/^moletom/.test(s.valor) ? '' : 'camisa '}${s.valor}${s.estado === 'incerta' ? '?' : ''}`); if (!s && k) l.push(k.valor); if (val('arma')) l.push('armado'); return l.length ? l.join(', ') : 'suspeito sem descrição'; };
   // Quanto a pessoa à vista combina com a ficha (0 a 1). Usa só o que dá para ver nessa distância.
   c.reconhece = (desc, d) => {
-    let pe = 0; const s = val('camisa'), p = val('calca'), k = val('corpo'), r = val('rosto'), a = val('arma'); if (s && d < 45) pe += s.valor === desc.camisa ? (s.estado === 'confirmada' ? .45 : .35) : -.1; if (p && d < 22 && p.valor === desc.calca) pe += .1; if (k && d < 20 && k.valor === desc.corpo) pe += .2; if (r && d < 10) pe += .6; if (a && d < 28 && desc.arma === a.valor) pe += .2; pe = Math.max(0, pe);
+    let pe = 0; const s = val('camisa'), p = val('calca'), k = val('corpo'), r = val('rosto'), a = val('arma'); if (s && d < 45) pe += s.valor === desc.camisa ? (s.estado === 'confirmada' ? .45 : .35) : -.1; if (p && d < 22 && p.valor === desc.calca) pe += .1; if (k && d < 20 && k.valor === desc.corpo) pe += .2; if (r && d < 10 && desc.rosto === r.valor) pe += .6; if (a && d < 28 && desc.arma === a.valor) pe += .2; pe = Math.max(0, pe);
     if (!desc.veiculo) return Math.min(1, pe); let q = 0; const v = val('veiculo'); if (v && v.valor.tipo === desc.veiculo.tipo && v.valor.cor === desc.veiculo.cor) q = v.valor.id === desc.veiculo.id && d < 22 ? 1 : d < 60 ? .55 : 0;
     return Math.min(1, q + (desc.aberto ? pe : d < 12 ? pe * .6 : 0));
   };
   // Policial (ou câmera pública) está vendo o suspeito agora
   c.avistar = (J, desc, fonte, d = 10) => {
     if (fonte === 'policial') { const novo = {}; if (desc.veiculo) { const a = c.ficha.veiculo; if (d < 40) novo.veiculo = desc.veiculo; if (a && a.valor.id && a.valor.id !== desc.veiculo.id) a.estado = 'abandonado'; } else { const a = c.ficha.veiculo; if (a && a.estado !== 'abandonado' && c.visto) a.estado = 'abandonado'; }
-      if (!desc.veiculo || desc.aberto || d < 9) { if (d < 35) novo.camisa = desc.camisa; if (d < 20) novo.calca = desc.calca, novo.corpo = desc.corpo; if (d < 8) novo.rosto = desc.rosto; if (desc.arma && d < 28) novo.arma = desc.arma; } for (const k in novo) juntar(c.ficha, k, novo[k], 1, 'policial'); }
+      if (!desc.veiculo || desc.aberto || d < 9) { if (d < 35) novo.camisa = desc.camisa; if (d < 20) novo.calca = desc.calca, novo.corpo = desc.corpo; if (d < 8 && desc.rosto) novo.rosto = desc.rosto; if (desc.arma && d < 28) novo.arma = desc.arma; } for (const k in novo) juntar(c.ficha, k, novo[k], 1, 'policial'); }
     c.rastro = { x: J.x, z: J.z, vx: J.vx || 0, vz: J.vz || 0, t: c.t, fonte }; c.semVer = 0; if (fonte === 'policial') c.visto = true; if (c.nivel && c.fase !== 'perseguicao' && fonte === 'policial') { c.fase = 'perseguicao'; }
   };
   // Carro procurado achado vazio: o carro sai da lista, a descrição da pessoa continua valendo

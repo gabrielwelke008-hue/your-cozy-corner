@@ -128,6 +128,7 @@ export function criarPolicia({ delegacias, cena, frota, gente, central: c, camer
     if (c.nivel) { if (m >= .5) { quem.ve = u.ve = true; quem.viuT = u.viuT = t; if (c.nivel > 1 || c.fase === 'averiguar') c.avistar(J, desc, 'policial', d); } else if (m >= .2 && d < 45) u.desconfia = { x: J.x, z: J.z, t }; else if (c.nivel === 1 && p && d < 16 && c.quente(J.x, J.z) && !J.veic && !(c.t - (u.liberou ?? -99) < 60)) { quem.ve = true; quem.viuT = t; } if (J.naMao && d < 35 && c.nivel === 1) flagrante('arma_exposta', d); }
     else if (J.veic && d < 45 && Math.hypot(J.vx, J.vz) > 31 && Math.max(Math.abs(J.x), Math.abs(J.z)) < 285) { u.susp += passo; if (u.susp > .7) { u.susp = 0; flagrante('direcao', d); } }
     else if (J.naMao && !J.veic && d < 35) { u.susp += passo; if (u.susp > .6) { u.susp = 0; flagrante('arma_exposta', d); } }
+    else if (J.mascara && !J.veic && d < 16) { u.susp += passo; if (u.susp > 2.2) { u.susp = 0; c.suspeitar(J.x, J.z); avisar('A polícia estranhou a máscara'); } }
     else if (m >= .5) { u.susp += passo * m; if (u.susp > .9) { u.susp = 0; c.reabrir(); c.avistar(J, desc, 'policial', d); quem.ve = true; quem.viuT = u.viuT = t; } }
     else if (m >= .2 && c.quente(J.x, J.z) && d < 28 && !(c.t - (u.liberou ?? -99) < 90)) { u.susp += passo * .5; if (u.susp > 1.2) { u.susp = 0; c.suspeitar(J.x, J.z); avisar('A polícia quer falar com você'); } } else u.susp = Math.max(0, u.susp - passo * .3);
   }

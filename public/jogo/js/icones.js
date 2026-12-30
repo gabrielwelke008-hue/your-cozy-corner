@@ -1,0 +1,17 @@
+// Desenhos simples (24 x 24) usados no menu, no radar e no mapa.
+export const ICONES = {
+  mao: 'M5 13V9a1.6 1.6 0 0 1 3.2 0V7.400a1.600 1.600 0 0 1 3.200 0V7a1.600 1.600 0 0 1 3.200 0v1a1.600 1.600 0 0 1 3.200 0v2.200l1.700.8a2 2 0 0 1 1 2.300l-1 3.700A4.500 4.500 0 0 1 14.200 20H10a5 5 0 0 1-5-5z',
+  granada: 'M12 9a6 6.500 0 1 0 .01 0zM9.500 5h5v3.200h-5zM14.500 5.500h2.800l2 5-1.300.5-1.700-4h-1.800zM8.700 4a2 2 0 1 0-1.900 2.700l.3-1a1 1 0 1 1 .9-1.300z',
+  casa: 'M12 3 2.500 11.500h2.700V20h5v-5.500h3.600V20h5v-8.500h2.700z', posto: 'M5 3h9v8h1.500a2 2 0 0 1 2 2v3.500a1 1 0 0 0 2 0V9.500L17 7l1.200-1.200L21.500 9v7.500a3 3 0 0 1-6 0V13H14v8H5zM7 5v5h5V5z',
+  delegacia: 'M12 2l2.200 2.300 3.300-.8.700 3.200 3 1.400-1.200 3 1.500 2.900-2.900 1.600-.3 3.300-3.300-.1L12 22l-2.900-2.200-3.300.1-.4-3.300-2.900-1.600L4 12.100l-1.200-3 3-1.400.7-3.200 3.300.8zM12 8l-1.200 2.600-2.800.3 2.100 1.900-.6 2.800L12 14.200l2.500 1.400-.6-2.800 2.100-1.900-2.800-.3z',
+  armas: 'M2 7h18.500V6H22v5h-8.500l-.8 2.500H9.600L8 19H3.500L5.500 11H2zM10.500 11l-.4 1.500h1.500L12 11z', comida: 'M4 10a8 6 0 0 1 16 0zM3.500 11.500h17v2.500h-17zM4 15.500h16V17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z', farmacia: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  roupas: 'M8.500 3a3.500 3 0 0 0 7 0L22 7l-2.200 4.500L17 10v11H7V10l-2.800 1.500L2 7z', outras: 'M5 8h3V7a4 4 0 0 1 8 0v1h3l1 13H4zM10 8h4V7a2 2 0 0 0-4 0z', campo: 'M12 2a10 10 0 1 0 .01 0zm0 3a7 7 0 1 1-.01 0zm0 3.500a3.500 3.500 0 1 0 .01 0z',
+  calca: 'M6 3h12l1.500 18h-5L12 10 9.500 21h-5z', mascara: 'M12 2a8 9 0 0 0-8 9c0 6 4 11 8 11s8-5 8-11a8 9 0 0 0-8-9zM7 9.500h4v3H7zM13 9.500h4v3h-4z', moletom: 'M12 2c-3 0-4.500 2-4.500 4.500L3 9 1.500 18H5l1-5v9h12v-9l1 5h3.500L21 9l-4.500-2.500C16.500 4 15 2 12 2zm0 2c1.500 0 2.500 1 2.500 2.500S13.500 9 12 9 9.500 8 9.500 6.500 10.500 4 12 4zM8.500 15h7v4h-7z',
+  colete: 'M6 2h3v4c0 1.500 6 1.500 6 0V2h3v5l2.500 3v11h-17V10L6 7zM6.500 12v2.500h4V12zM13.500 12v2.500h4V12zM6.500 16.500V19h4v-2.500zM13.500 16.500V19h4v-2.500z', galao: 'M5 7l3-4h8v3h2v15H5zM8.500 10l-1 1 3 3.500-3 3.500 1 1 3-3.500 3 3.500 1-1-3-3.500 3-3.500-1-1-3 3.500z', curativo: 'M8 6V3h8v3h5v15H3V6zM10 5v1h4V5zM10.500 9v3h-3v3h3v3h3v-3h3v-3h-3V9z',
+  coracao: 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7-10 13z', raio: 'M14 2 4 14h6l-2 8L20 9h-7z', olho: 'M12 5C6 5 2.500 10 1.500 12 2.500 14 6 19 12 19s9.500-5 10.500-7C21.500 10 18 5 12 5zm0 3a4 4 0 1 1-.01 0zm0 2.200a1.800 1.800 0 1 0 .01 0z',
+  banco: 'M12 2 2 7.500V10h20V7.500zM4 11h3v7H4zM10.500 11h3v7h-3zM17 11h3v7h-3zM2 19.500h20V22H2z', carteira: 'M3 5h15v3h3v11H3zM15 11.500v4h4v-4z', mais: 'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z', tirar: 'M5.500 3.500 12 10l6.500-6.500 2 2L14 12l6.500 6.500-2 2L12 14l-6.500 6.500-2-2L10 12 3.500 5.500z', volta: 'M10 5v4h4a6 6 0 0 1 0 12H8v-2.500h6a3.500 3.500 0 0 0 0-7h-4v4L3 10z',
+};
+const P = {}; export const traco = n => P[n] ??= new Path2D(ICONES[n]);
+export const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${ICONES[n]}"/></svg>`;
+// Ícone no canvas, centrado em (x, y) com o tamanho dado
+export function icone(g, n, x, y, t, cor, borda) { g.save(); g.translate(x - t / 2, y - t / 2); g.scale(t / 24, t / 24); const p = traco(n); if (borda) { g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = borda; g.stroke(p); } g.fillStyle = cor; g.fill(p, 'evenodd'); g.restore(); }

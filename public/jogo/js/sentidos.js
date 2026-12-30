@@ -33,7 +33,7 @@ export function observar(desc, d, atencao, qualidade = 1, sorte = Math.random) {
   }
   const dd = desc.veiculo && !desc.aberto ? d * 2 : d;
   if (dd < 38 * k) { const c = 1.15 - dd / (34 * k), erra = sorte() > c + .35; põe('camisa', erra ? CORES_ERRO[Math.floor(sorte() * 6)] : desc.camisa, erra ? .25 : c); }
-  if (dd < 20 * k && !desc.veiculo) põe('calca', desc.calca, 1.1 - dd / (20 * k)); if (dd < 15 * k) põe('corpo', desc.corpo, 1.1 - dd / (16 * k)); if (dd < 6 * k) põe('rosto', desc.rosto, 1.1 - dd / (8 * k));
+  if (dd < 20 * k && !desc.veiculo) põe('calca', desc.calca, 1.1 - dd / (20 * k)); if (dd < 15 * k) põe('corpo', desc.corpo, 1.1 - dd / (16 * k)); if (dd < 6 * k && desc.rosto) põe('rosto', desc.rosto, 1.1 - dd / (8 * k));
   if (desc.arma && dd < 28 * k) põe('arma', desc.arma, 1.15 - dd / (28 * k));
   return f;
 }
