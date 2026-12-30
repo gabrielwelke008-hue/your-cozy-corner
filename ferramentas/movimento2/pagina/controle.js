@@ -1,5 +1,6 @@
 // Controlador do personagem: decide o que ele está fazendo e pede ao corpo as animações certas.
 import * as THREE from 'three';
+import { BANCO, LADO, PORTA, VOLANTE } from './carro.js';
 import { GOLPES, SEQ, RAIO } from './golpes.js';
 const V = THREE.Vector3, Q = THREE.Quaternion, lim = THREE.MathUtils.clamp, S = THREE.MathUtils.smoothstep, volta = a => Math.atan2(Math.sin(a), Math.cos(a)), UP = new V(0, 1, 0);
 const VEL = { anda: 1.65, corre: 4.5, dispara: 6.3, mira: 2.5, miraLado: 2.3, miraTras: 1.95, miraCorre: 3.9, agacha: 1.45 }, G = 16, PULO = 4.2, PEGA = 40;
@@ -8,6 +9,9 @@ const OCIO = [[['inquieto', 'Inquieto']], [['triste', 'Triste'], ['chuta_chao', 
 const NOME_DANCA = { danca_salsa: 'Salsa', danca_hiphop: 'Hip hop', danca_balanco: 'Balanço', danca_break: 'Break', danca_ventre: 'Dança do ventre' }, DANCAS = Object.keys(NOME_DANCA);
 // coisas na mão enquanto anda: só o tronco usa a animação, as pernas continuam livres. Quadros a 15 por segundo
 const LEVA = { celular: { n: 'celular', ini: 18, a: 60, b: 214, vaivem: true, ritmo: 1, nome: 'No celular' }, copo: { n: 'volta', ini: 60, a: 0, b: 260, ritmo: 1, nome: 'Com um copo' } }, CHEGA = 112, SENTA = 118; // CHEGA: quadro em que já está no assento
+// carro: trechos das animações de entrar e sair (quadros). As duas foram gravadas num carro mais largo: ESTREITO traz a pessoa para o tamanho do nosso
+const ENTRA = { ritmo: 1.8, mao: 24, aberta: 48, desiste: 62, dentro: 92, dirige: 118, fim: 150 }, SAI = { ritmo: 1.8, livre: 95, fecha: 134, fim: 138 }, ESTREITO = .24;
+const curva = (l, f) => { let i = 0; while (i < l.length - 2 && f > l[i + 1][0]) i++; const [a, x] = l[i], [b, y] = l[i + 1]; return x + (y - x) * S(f, a, b); };
 export class Controle {
   constructor(corpo, mundo, armas) { Object.assign(this, { c: corpo, m: mundo, armas }); this.p = new V(0, 0, 0); this.v = new V(); this.y = 0; this.vy = 0; this.a = 0; this.w = 0; this.chao = true; this.arma = 'nada'; this.mira = false; this.agachado = false; this.rapido = false; this.ac = null; this.rec = null; this.ar = null; this.joelho = 0; this.pesoMira = 0; this.lx = this.lz = 0; this.parado = 0; this.eventos = []; this.torce = 0; this.tempo = 0; this.vAnt = new V(); this.municao = { pistola: 12, rifle: 30 }; this.nome = ''; this.passoGiro = 0; this.miraAte = 0; this.vezDanca = 0; this.leva = null; this.soltou = true; this.bebado = false; this.bb = null; this.tonto = 0; this.oc = null; this.espera = this.vezOcio = this.voltando = 0; }
   get mirando() { return this.arma !== 'nada' && (this.mira || this.tempo < this.miraAte); }
@@ -51,6 +55,47 @@ export class Controle {
     const v = Math.hypot(this.v.x, this.v.z), a = dir ?? (v > 1 ? Math.atan2(this.v.x, this.v.z) : this.a), s = Math.sin(a), o = Math.cos(a); for (const d of [.7, 1.4]) { const q = new V(this.p.x + s * d, 0, this.p.z + o * d), x = q.x, z = q.z; this.m.empurra(q, this.y, .28); if (Math.hypot(q.x - x, q.z - z) > .15) return false; }
     const a0 = this.a; this.rec = null; this.a = a; this.agir('rola', { de: 2, ate: 50, livre: 35, entra: .07, ritmo: 1.35 }); this.ac.a0 = a0; return true;
   }
+  // --- carro
+  get noCarro() { return !!this.ac && this.ac.n === 'carro'; }
+  get dirigindo() { return this.noCarro && this.ac.fase === 'dirige'; }
+  ondeEntra(f) { const R = this.c.D.clipes.entra_carro.raiz, u = R[Math.min(R.length - 1, Math.max(0, Math.round(f)))], e = R[R.length - 1], w = 1 - S(f, 60, ENTRA.dentro); return [BANCO.x - (u[2] - e[2]) - ESTREITO * w, BANCO.z + u[0] - e[0], u[3] - Math.PI / 2]; } // esquerda, frente, giro em relação ao carro
+  pertoCarro() { const C = this.m.carro; if (!C || this.ac || !this.chao || this.ar || this.levanta || this.y > .3 || Math.abs(C.v) > .5) return false; const [l, f] = C.local(this.p.x, this.p.z), a = this.ondeEntra(ENTRA.mao); return l > LADO && Math.hypot(l - a[0], f - a[1]) < 1.6; }
+  entrarCarro() {
+    if (!this.pertoCarro()) return; const C = this.m.carro, [l, f] = C.local(this.p.x, this.p.z), ab = C.abre > .5, alvo = this.ondeEntra(ab ? ENTRA.aberta + 8 : ENTRA.mao), d = Math.hypot(l - alvo[0], f - alvo[1]), n = lim(d / 2.6 * 30 * ENTRA.ritmo, 5, 24), de = (ab ? ENTRA.aberta + 8 : ENTRA.mao) - n, q = this.ondeEntra(de);
+    this.guardada = this.arma; this.arma = 'nada'; this.agachado = this.mira = this.rapido = false; this.miraAte = this.guardaAte = 0; this.rec = this.leva = this.oc = null; this.espera = 0; this.comando = null;
+    this.ac = { n: 'carro', fase: 'entra', t: de / 30, de, dura: n, er: [l - q[0], f - q[1], volta(this.a - C.a - q[2])], ab: C.abre, soltou: false };
+  }
+  // sair: freia e, assim que parar, abre a porta. Antes de sentar, desiste
+  sairCarro() { const A = this.ac; if (!this.noCarro) return; if (A.fase === 'entra' && A.t * 30 < ENTRA.desiste) return this.largaCarro(); if (A.fase === 'dirige') A.quer = true; }
+  largaCarro(v = 0) { this.ac = null; this.m.carro.dono = false; this.arma = this.guardada || 'nada'; this.v.set(Math.sin(this.a) * v, 0, Math.cos(this.a) * v); this.voltando = v ? 0 : .4; }
+  passoCarro(dt, L, cam) {
+    const A = this.ac, C = this.m.carro, c = this.c, cl = c.D.clipes, vo = this.comando || { x: 0, z: 0 }; let f = 0, lo = [0, 0, 0], P, entra = .14, maos = 0, sobe = 0; this.pesoMira *= Math.exp(-dt * 12); this.w = 0; this.torce *= Math.exp(-dt * 10); this.y = 0;
+    if (L < .15) A.soltou = true; C.freando = false;
+    if (A.fase === 'entra') {
+      A.t += dt * ENTRA.ritmo; f = A.t * 30; if (f < ENTRA.desiste && A.soltou && L > .4 && f > A.de + 4) return this.largaCarro(); C.dono = f > ENTRA.desiste; lo = this.ondeEntra(f); const w = 1 - S(f, A.de, A.de + A.dura); lo = [lo[0] + A.er[0] * w, lo[1] + A.er[1] * w, lo[2] + A.er[2] * w]; P = { entra_carro: [1, A.t] }; this.nome = 'Entrando no carro';
+      C.abre = f < 78 ? Math.max(A.ab, PORTA.abre * S(f, 33, 50)) : curva([[78, PORTA.abre], [94, .5], [104, .46], [120, 0]], f); if (f > 119 && !A.bateu) { A.bateu = true; this.eventos.push(['porta']); } if (f > 34 && !A.abriu && A.ab < .5) { A.abriu = true; this.eventos.push(['trinco']); }
+      maos = S(f, 134, 144); if (f >= ENTRA.fim || f >= ENTRA.dirige + 4 && (Math.abs(vo.z) > .2 || Math.abs(vo.x) > .2)) { A.fase = 'dirige'; A.desde = this.tempo; A.maos = maos; this.eventos.push(['liga']); }
+    }
+    if (A.fase === 'dirige') {
+      C.dono = true; const freio = !!vo.freio || !!A.quer; C.freando = freio; C.passo(dt, A.quer ? 0 : vo.z, A.quer ? 0 : -vo.x, freio); C.abre *= Math.exp(-dt * 6); lo = [BANCO.x, BANCO.z, 0]; A.maos = Math.min(1, (A.maos || 0) + dt * 5); maos = A.maos; entra = .22; A.buz = (A.buz || 0) + ((vo.buzina ? 1 : 0) - (A.buz || 0)) * (1 - Math.exp(-dt * (vo.buzina ? 26 : 10))); A.tb = vo.buzina ? (A.tb || 0) + dt : 0;
+      P = { dirige: [1 - A.buz * .75, this.tempo] }; if (A.buz > .01) P.buzina = [A.buz * .75, (45 + 12 * Math.sin(Math.min(A.tb, 2)))/ 30]; this.nome = vo.buzina ? 'Buzinando' : A.quer ? 'Parando o carro' : C.v < -.3 ? 'Dando ré' : Math.abs(C.v) < .3 ? 'No carro' : 'Dirigindo';
+      if (A.quer && Math.abs(C.v) < .15) { C.v = 0; const p = C.lugar(LADO + .55, 0, BANCO.z), x = p.x, z = p.z; const guarda = this.m.carro; this.m.carro = null; this.m.empurra(p, 0, .28); this.m.carro = guarda; if (Math.hypot(p.x - x, p.z - z) > .12) { A.quer = false; this.eventos.push(['aperto']); } else { A.fase = 'sai'; A.t = 0; A.bateu = false; this.eventos.push(['desliga']); } }
+      sobe = 1;
+    }
+    if (A.fase === 'sai') {
+      if (A.ja) A.t += dt * SAI.ritmo * (A.t * 30 < 28 ? 1.5 : 1); A.ja = true; f = A.t * 30; const R = cl.sai_carro.raiz, i = Math.min(R.length - 2, Math.floor(f)), k = Math.min(1, f - i), u = R[i].map((x, q) => x + (R[i + 1][q] - x) * k); lo = [BANCO.x + u[0] - ESTREITO * S(f, 55, 85), BANCO.z + u[2], u[3]]; P = { sai_carro: [1, A.t] }; this.nome = 'Saindo do carro'; maos = 1 - S(f, 6, 14); entra = .1;
+      C.abre = curva([[0, 0], [30, 0], [50, PORTA.abre], [111, PORTA.abre], [115, .78], [120, .54], [125, .23], [131, 0]], f); if (f > 31 && !A.abriu) { A.abriu = true; this.eventos.push(['trinco']); } if (f > 130 && !A.bateu) { A.bateu = true; this.eventos.push(['porta']); } C.passo(dt, 0, 0, true); if (f > 88) C.dono = false;
+    }
+    const q = C.lugar(lo[0], 0, lo[1]); this.v.copy(q).sub(this.p).divideScalar(Math.max(dt, 1e-4)); this.p.copy(q); this.a = volta(C.a + lo[2]); C.mostra(dt);
+    const sobeQ = BANCO.y - c.D.quadril[cl.dirige.i * 3 + 1] / 8000; // dirigir foi gravado num banco mais baixo
+    c.pernas.pede(sobe ? { dirige: [1, this.tempo] } : P, dt, entra); c.tronco.pede(P, dt, vo.buzina ? .07 : entra); let s = 0, t = 0; for (const [n, l] of c.pernas.l) { s += l.p; t += l.p * (n === 'dirige' ? sobeQ : 0); } this.extra = t / (s || 1); this.montar(dt, null, false, false); this.extra = 0;
+    // mãos no volante, na maçaneta e na buzina
+    const o = c.o, mao = (l, alvo, w) => { if (w > .003) c.alcanca(o[l + 'Arm'], o[l + 'ForeArm'], o[l + 'Hand'], alvo, w, UP); };
+    if (A.fase === 'entra') { mao('Left', C.macaneta(false), S(f, 20, 25) * (1 - S(f, 36, 42)) * (A.ab > .5 ? 0 : 1)); mao('Left', C.macaneta(true), S(f, 94, 102) * (1 - S(f, 119, 124))); }
+    mao('Left', C.maoVolante(1), maos); const b = A.fase === 'dirige' ? A.buz || 0 : 0; mao('Right', C.maoVolante(-1).lerp(C.buzinaP(.05 * (1 - S(A.tb || 0, .03, .09))), b), maos);
+    if (A.fase === 'dirige' || A.fase === 'entra' && f > 106 || A.fase === 'sai' && f < 42) { const p = o.LeftHand.getWorldPosition(new V()), [l, z] = C.local(p.x, p.z), m = LADO - .15 + Math.sin(C.abre) * Math.max(0, PORTA.z1 - z); if (l > m) mao('Left', C.lugar(m, p.y, z), 1); } // com a porta fechada, a mão não atravessa
+    if (A.fase === 'sai' && (f >= SAI.fim || f >= SAI.livre && L > .3)) { const dir = this.quer; this.largaCarro(L > .3 && dir !== null ? 1.2 : 0); if (f < SAI.fecha) this.voltando = 0; }
+  }
   recarregar() { if (this.arma !== 'rifle' || this.rec || this.ac) return; const v = Math.hypot(this.v.x, this.v.z); this.rec = { n: this.agachado ? 'recarrega_agacha' : v > 1 ? 'recarrega_corre' : 'recarrega', t: 0 }; this.rec.ritmo = this.agachado ? 2 : 1.25; }
   // soco, cruzado, chute; correndo sai o chute, na corrida rápida a voadora. novo: apertou agora (e não só segurando)
   golpear(novo = true) {
@@ -69,7 +114,7 @@ export class Controle {
   atirar() { if (this.arma === 'nada' || this.ac && this.ac.n !== 'rifle_freia' && this.ac.n !== 'desliza' || this.rec) return false; if (this.municao[this.arma] <= 0) { this.arma === 'rifle' ? this.recarregar() : this.municao.pistola = 12; return false; } this.miraAte = this.tempo + .35; if (this.pesoMira < .75) return null; this.municao[this.arma]--; this.c.tranco = 1; return true; }
   passo(dt, mx, mz, cam) { // mx,mz: vontade do jogador no mundo (tamanho 0 a 1); cam: { giro, ponto } para onde a câmera olha
     this.tempo += dt; this.quer = Math.hypot(mx, mz) > .3 ? Math.atan2(mx, mz) : null; const c = this.c, L = Math.min(1, Math.hypot(mx, mz)), clip = c.D.clipes, mirando = this.mirando && !this.ac, v0 = Math.hypot(this.v.x, this.v.z), rif = this.arma === 'rifle', pis = this.arma === 'pistola';
-    if (this.levanta) this.levanta = Math.max(0, this.levanta - dt); if (this.ac) return this.passoAcao(dt, L, cam);
+    if (this.noCarro) return this.passoCarro(dt, L, cam); if (this.levanta) this.levanta = Math.max(0, this.levanta - dt); if (this.ac) return this.passoAcao(dt, L, cam);
     // --- velocidade
     let alvo = 0; if (L > .08) alvo = this.agachado ? VEL.agacha * Math.max(.6, L) : mirando ? (this.rapido || L > .97 && this.rapido ? VEL.miraCorre : VEL.mira) * Math.max(.45, L) : this.rapido ? VEL.dispara : L < .55 ? VEL.anda * lim(L / .5, .5, 1) : THREE.MathUtils.lerp(VEL.anda, VEL.corre, S(L, .55, .95)); if (this.levanta > .15) alvo = 0; if (this.leva) alvo = Math.min(alvo, VEL.anda * 1.1);
     const dir = L > .08 ? Math.atan2(mx, mz) : this.a, dv = volta(dir - this.a);
