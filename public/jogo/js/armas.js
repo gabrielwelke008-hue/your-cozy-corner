@@ -20,7 +20,7 @@ export const GEO = {
 const PONTA = { pistola: V(0, .062, .18), doze: V(0, .068, .78), fuzil: V(0, .058, .78) }, APOIO = { pistola: V(.045, -.045, -.055), doze: V(.055, -.04, .31), fuzil: V(.055, -.02, .25) }, PUNHO = V(-.016, -.022, -.082);
 
 function pose(p, f, up = V(0, 1, 0)) { const z = f.clone().normalize(), x = up.clone().cross(z).normalize(), y = z.clone().cross(x); return { p, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)) }; }
-const COSTAS = pose(V(-.13, 1.08, -.215), V(.5, .87, 0), V(-.87, .5, 0)), CINTURA = pose(V(-.19, 1.02, -.025), V(-.04, -1, .1), V(0, .1, 1)); // no coldre do quadril direito, cabo para trás
+const COSTAS = pose(V(-.13, 1.08, -.2), V(.5, .87, 0), V(-.87, .5, 0)), CINTURA = pose(V(-.168, 1.0, -.025), V(-.04, -1, .1), V(0, .1, 1)); // no coldre do quadril direito, cabo para trás
 
 export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar, aoAcertar, aoRaio, luzI, aoClarao, quebra, alvos, postura }) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .35, envMapIntensity: 1.3 }); luzInterna(mat, luzI); const malha = {}, fogo = new THREE.Mesh(mergeGeometries([new THREE.PlaneGeometry(.34, .34), new THREE.PlaneGeometry(.55, .2).rotateY(Math.PI / 2).translate(0, 0, .16), new THREE.PlaneGeometry(.55, .2).rotateY(Math.PI / 2).rotateZ(Math.PI / 2).translate(0, 0, .16)]), new THREE.MeshBasicMaterial({ map: bola('255,190,90'), color: new THREE.Color(6, 4.4, 2.4), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); fogo.visible = false;

@@ -23,6 +23,7 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/rodovia.js` | via expressa, muretas, placas e mar |
 | `js/lataria.js` | forma curva dos carros |
 | `js/personagem.js` | boneco, animações, pulo, roupa |
+| `js/movimento.js` | movimento real do jogador: escolhe a cada instante a gravação que combina |
 | `js/eventos.js` | tipos de crime e gravidade, aviso de acontecimentos |
 | `js/sentidos.js` | visão, paredes, o que dá para notar de alguém |
 | `js/central.js` | central da polícia: ocorrências, ficha, níveis, regiões quentes |
@@ -41,4 +42,6 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/lib/` | Three.js r170 (MIT), não mexer |
 | `modelos/` | bonecos 3D (.glb) |
 
-Corpos, rostos, cabelos e roupas: dados do MakeHuman, CC0 1.0, montados por `ferramentas/boneco.py` e comprimidos por `ferramentas/apertar.mjs`. Animações: Quaternius (https://quaternius.com), CC0 1.0. Uso comercial livre.
+Corpos, rostos, cabelos e roupas: dados do MakeHuman, CC0 1.0, montados por `ferramentas/boneco.py` e comprimidos por `ferramentas/apertar.mjs`. Animações dos pedestres: Quaternius (https://quaternius.com), CC0 1.0. Uso comercial livre.
+
+Movimento do jogador (`modelos/movimentos.glb`, montado por `ferramentas/movimento.py`): gravações de pessoas reais do CMU Graphics Lab Motion Capture Database (http://mocap.cs.cmu.edu, uso livre) e do 100STYLE Dataset, de Ian Mason, licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adaptadas ao nosso boneco. O crédito do 100STYLE é obrigatório: fica aqui e no mapa do jogo.

@@ -2,7 +2,7 @@
 export const CONFIG = {
   jogador: {
     altura: 1.8, raio: 0.32,
-    andar: 1.55, correr: 5.2, aceleracao: 9, giro: 9,
+    andar: 1.55, correr: 5.2, aceleracao: 5.5, giro: 7.5,
     pulo: 6.1, gravidade: 16,
     cores: { camisa: 0xe9e4d8, calca: 0x7389ab },
   },

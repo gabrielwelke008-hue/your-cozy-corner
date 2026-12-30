@@ -65,8 +65,8 @@ canvas{display:block}
 #mapa{position:fixed;inset:0;background:#2f5568}#mapac{width:100%;height:100%;touch-action:none;cursor:grab}
 #mapa button{font:inherit;color:#fff8ea;border:0;border-radius:22px;min-height:44px;min-width:44px;padding:0 14px;background:#17120ed9;cursor:pointer}#mapa button:focus-visible{outline:3px solid #fff}
 #mfiltros{position:absolute;left:16px;top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}#mfiltros button{display:flex;align-items:center;gap:8px}#mfiltros i{width:14px;height:14px;border-radius:50%}#mfiltros [aria-pressed=false]{opacity:.55}#mfiltros [aria-pressed=false] i{background:none!important;border:2px solid #fff8ea}
-#mdir{position:absolute;right:16px;top:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#mdir button{pointer-events:auto}#mapa #mfecha{background:#e2502f}#mmais{margin-top:auto}#mmais,#mmenos{font-size:24px;line-height:1}
-#mdica{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:16px;background:#17120ed9;pointer-events:none;white-space:nowrap;font-size:14px}
+#mcred{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);margin:0;padding:1px 8px;border-radius:8px;background:#17120ed9;white-space:nowrap;font-size:11px;pointer-events:none}#mdir{position:absolute;right:16px;top:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#mdir button{pointer-events:auto}#mapa #mfecha{background:#e2502f}#mmais{margin-top:auto}#mmais,#mmenos{font-size:24px;line-height:1}
+#mdica{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:16px;background:#17120ed9;pointer-events:none;white-space:nowrap;font-size:14px}
 #estrelas{display:block;font-size:19px;letter-spacing:1px;line-height:1.1;margin:2px 0 1px;color:#fff8ea55}#estrelas i{all:unset;color:#ffd23e}#estrelas.busca i{animation:pisca .8s steps(2) infinite}@keyframes pisca{50%{opacity:.25}}
 #procura{display:block;font-size:13px;line-height:1.25;color:#ffe2b0}
 #rende{right:24px;bottom:206px;width:auto;height:46px;border-radius:23px;padding:0 18px;background:#2f5f9edd}
@@ -117,7 +117,7 @@ canvas{display:block}
 <button class="bt" id="arma" hidden>Sacar</button>
 <button class="bt" id="soco">Soco</button>
 <button class="bt" id="pular">Pular</button>
-<div id="mapa" hidden role="dialog" aria-label="Mapa da cidade"><canvas id="mapac"></canvas><div id="mfiltros"></div><div id="mdir"><button id="mfecha">Fechar</button><button id="mlimpa" hidden>Tirar destino</button><button id="mmais" aria-label="Aproximar">+</button><button id="mmenos" aria-label="Afastar">−</button></div><p id="mdica">Toque em um lugar para marcar o destino</p></div>
+<div id="mapa" hidden role="dialog" aria-label="Mapa da cidade"><canvas id="mapac"></canvas><div id="mfiltros"></div><div id="mdir"><button id="mfecha">Fechar</button><button id="mlimpa" hidden>Tirar destino</button><button id="mmais" aria-label="Aproximar">+</button><button id="mmenos" aria-label="Afastar">−</button></div><p id="mdica">Toque em um lugar para marcar o destino</p><p id="mcred">Movimento: 100STYLE, de Ian Mason (CC BY 4.0, adaptado) e CMU Mocap</p></div>
 <div id="painel" hidden><div role="dialog" aria-labelledby="ptit"><header><h2 id="ptit"></h2><span id="pdin"></span><button id="pfecha">Fechar</button></header><div id="itens"></div></div></div>
 <div id="fim" role="status"><h2 id="fimt"></h2><p id="fimp"></p></div>
 <div id="capa"><h1>Jogo do bairro</h1><p id="msg">Carregando o bairro</p><div id="barra"><i></i></div></div>

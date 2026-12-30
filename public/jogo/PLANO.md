@@ -47,6 +47,8 @@
 - [x] Estragar carro a tiro: vidro trinca e estoura, furos na lataria, pneu murcha e o carro inclina
 - [x] Muros e caixas que quebram onde o tiro pega, campo de tiro com alvos, picape com caçamba
 - [x] Corpo atlético; tiro em terceira pessoa por trás do ombro, andar de lado mirando, mira que abre e fecha, anel de recarga, aviso de cano tapado
+- [x] Movimento do jogador gravado de pessoas reais (andar, correr, frear, virar, pular, soco, de lado e de costas com arma)
+- [ ] Mesmo movimento real nos pedestres e policiais
 - [x] Agachar, deitar, mergulhar, deslizar, inclinar, pular muro baixo e passar por cima do capô
 
 ## Mundo vivo (documento de 16 módulos, por etapas)
