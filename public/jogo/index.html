@@ -52,9 +52,10 @@ canvas{display:block}
 #muni{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font:400 24px/1 Anton,Impact,sans-serif;text-shadow:0 2px 6px #000b;pointer-events:none;white-space:nowrap}#muni b{font:inherit;font-size:46px}#muni span{opacity:.75}#muni.pouca b{color:#ff5a3c}
 .armado #visao{display:block!important}
 #mirar{right:160px;top:18px;width:72px;height:72px;font-size:14px}.bt.fixo{background:#ffc53dd9;border-color:#ffe3a0;color:#17120e}#fogo.on{background:#ffc53d99}
-#agacha{right:200px;bottom:34px}#deita{right:200px;bottom:102px}#agacha,#deita{width:60px;height:60px}#fogo{left:138px;top:16px;width:92px;height:92px}#incE{left:232px}#incD{left:290px}#incE,#incD{top:126px;width:50px;height:50px}
+#agacha,#cobre{width:62px;height:62px}#agacha{right:122px;bottom:26px}#soco{right:192px}#arma{right:122px;bottom:98px}#fogo{left:138px;top:16px;width:84px;height:84px}#cobre{right:206px;bottom:98px;background:#2f6fb0dd}
+.armado #soco{right:92px;bottom:44px;width:98px;height:98px;font-size:18px}.armado #pular{right:18px;bottom:88px;width:64px;height:64px}.armado #agacha{right:18px;bottom:16px}.armado #mirar{right:18px;bottom:160px;top:auto;width:64px;height:64px}.armado #arma{right:96px;bottom:150px;width:58px;height:58px;font-size:12px}.armado #recarga{left:auto;margin:0;right:202px;bottom:22px;width:56px;height:56px}.armado #cobre{right:202px;bottom:92px}.armado .pill{bottom:232px}.armado #assalta{bottom:290px}
 .bt svg{display:block;width:62%;height:62%;margin:auto;pointer-events:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.bt svg .c{fill:currentColor;stroke:none}
-.dirigindo #agacha,.dirigindo #deita,.dirigindo #fogo,.dirigindo #incE,.dirigindo #incD{display:none!important}
+.dirigindo #agacha,.dirigindo #cobre,.dirigindo #fogo{display:none!important}
 .dirigindo #arma,.dirigindo #recarga,.dirigindo #mirar,.dirigindo #mira{display:none}
 #painel{position:fixed;inset:0;display:grid;place-items:center;background:#17120e99;padding:10px;touch-action:manipulation}
 #painel>div{width:min(720px,100%);max-height:100%;overflow:auto;background:#2a211b;border-radius:14px;padding:14px 16px 16px}
@@ -109,9 +110,7 @@ canvas{display:block}
 <button class="bt" id="rende" hidden>Se entregar</button>
 <button class="bt" id="recarga" aria-label="Recarregar" hidden><svg viewBox="0 0 48 48"><path d="M8 20a17 17 0 0 1 30-7M40 28a17 17 0 0 1-30 7M38 5v9h-9M10 43v-9h9"/><path class="c" d="M17 31V22l2-4 2 4v9zM22 31V22l2-4 2 4v9zM27 31V22l2-4 2 4v9z"/></svg></button>
 <button class="bt" id="agacha" aria-label="Agachar"><svg viewBox="0 0 48 48"><circle class="c" cx="25" cy="9" r="5"/><path d="M24 17l-5 13h13l-3 12M19 30l-7 5v7M24 19l9 5h7"/></svg></button>
-<button class="bt" id="deita" aria-label="Deitar"><svg viewBox="0 0 48 48"><circle class="c" cx="39" cy="19" r="5"/><path d="M33 25L17 30 4 31M33 25l2 8h9"/></svg></button>
-<button class="bt" id="incE" aria-label="Inclinar para a esquerda" hidden><svg viewBox="0 0 48 48"><circle class="c" cx="15" cy="10" r="5"/><path d="M18 18l8 13-3 13M26 31l7 12M18 18l-6 9M8 40H4l4-4M4 40l4 4"/></svg></button>
-<button class="bt" id="incD" aria-label="Inclinar para a direita" hidden><svg viewBox="0 0 48 48"><circle class="c" cx="33" cy="10" r="5"/><path d="M30 18l-8 13 3 13M22 31l-7 12M30 18l6 9M40 40h4l-4-4M44 40l-4 4"/></svg></button>
+<button class="bt" id="cobre" aria-label="Cobertura" hidden><svg viewBox="0 0 48 48"><path d="M6 6v38M6 16h8M6 28h8M6 40h8"/><circle class="c" cx="25" cy="11" r="5"/><path d="M21 19v14l3 11M21 22l10 5M21 32l9 3v9"/></svg></button>
 <button class="bt" id="fogo" aria-label="Atirar" hidden><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M24 2v9M24 37v9M2 24h9M37 24h9"/><path class="c" d="M20 31V22c0-4 2-7 4-9 2 2 4 5 4 9v9z"/></svg></button>
 <button class="bt" id="mirar" aria-label="Mirar" hidden><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="8"/><path d="M24 2v10M24 36v10M2 24h10M36 24h10"/></svg></button>
 <button class="bt" id="arma" hidden>Sacar</button>

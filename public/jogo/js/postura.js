@@ -13,7 +13,7 @@ export function criarPostura({ J, ctl, heroi, som, tremer, poeira }) {
   P.pe = () => { P.modo = 'pe'; P.lado = 0; };
   // rx, rz = para onde vai; correndo, agachar vira deslize e deitar vira mergulho
   P.pedir = (q, vel, rx, rz) => {
-    if (P.solto) return; if (q === 'agacha') { if (P.modo === 'agacha') return P.pe(); if (vel > 3.6 && P.modo === 'pe' && J.chao) { P.modo = 'desliza'; P.t = 0; J.vx = rx * 7.2; J.vz = rz * 7.2; J.a = Math.atan2(rx, rz); som.pano(); return; } P.modo = 'agacha'; som.pano(); }
+    if (P.solto) return; if (q === 'agacha') { if (P.modo === 'pe' && !J.chao && vel > 2.5) { P.modo = 'mergulho'; P.t = 0; P.caiu = false; J.vx = rx * 7; J.vz = rz * 7; J.a = Math.atan2(rx, rz); som.pano(); return; } if (P.modo === 'agacha') return P.pe(); if (vel > 3.6 && P.modo === 'pe' && J.chao) { P.modo = 'desliza'; P.t = 0; J.vx = rx * 7.2; J.vz = rz * 7.2; J.a = Math.atan2(rx, rz); som.pano(); return; } P.modo = 'agacha'; som.pano(); }
     else { if (P.modo === 'deita') { P.modo = 'agacha'; return som.pano(); } if (vel > 3.2 && P.modo === 'pe' && J.chao) { P.modo = 'mergulho'; P.t = 0; P.caiu = false; J.vx = rx * 7.4; J.vz = rz * 7.4; J.vy = 3.1; J.a = Math.atan2(rx, rz); J.chao = false; J.foraT = 1; som.pano(); return; } P.modo = 'deita'; som.pano(); }
   };
   P.inclinar = l => { P.lado = P.lado === l ? 0 : l; };

@@ -61,6 +61,8 @@ Etapa 1, feita:
 - [x] Policiais com 6 jeitos; abordagem, prisão, rendição; loja de roupas
 - [x] Assaltos entre personagens (pessoa, loja, carro e o próprio jogador); dá para parar o ladrão
 - [x] Assaltar pessoas na rua
+- [x] Delegacias: viaturas ficam na garagem, saem de lá e voltam; bloqueio só onde daria tempo de chegar
+- [x] Personagens falam em voz alta; cobertura; mira que foca no alvo mais perto do centro
 - [ ] Polícia correr atrás dos ladrões que não são o jogador
 Etapa 2, falta:
 - [ ] Rotinas (trabalho, compras, horário, clima) e conversas entre grupos

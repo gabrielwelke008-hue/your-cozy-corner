@@ -76,6 +76,8 @@ LIVRE = ['16_15-walk', '16_31-walk', '16_32-walk', '16_33-slow-walk-stop', '16_3
          '127_03-run', '127_04-walk-to-run', '127_09-run-right', '127_10-run-right', '127_11-run-left', '127_12-run-left', '127_15-run-turn-left', '127_16-run-turn-right', '127_17-run-stop-run', '127_18-run-stop-run', '127_19-run-quick-stop-run', '127_20-run-quick-stop-run', '104_56-runstop', '104_53-startrun', '104_54-startrun', '143_42-run', '143_02-run-to-stop', '143_03-start-to-run', '09_06-run', '09_01-run', '35_21-run-jog']
 CICLOS = [('16_47-walk', (28, 40)), ('16_21-walk', (24, 36)), ('16_35-run-jog', (18, 28)), ('16_46-run-jog', (16, 26)), ('09_06-run', (16, 26)), ('16_45-run-jog', (16, 26))]
 ARMA = [('Swat_FW', 4, 20), ('Swat_BW', 4, 20), ('Swat_FR', 4, 19), ('Swat_BR', 4, 19), ('Swat_SW', 3, 27), ('Swat_SR', 2, 24), ('Swat_TR1', 6, 32)]
+# de pé: relaxado, trocando o peso e olhando em volta; 'paradog' são os gestos que aparecem de vez em quando
+PARADO = [('77_02-standing', .3, 15.4, 'parado'), ('113_21-standing-still', .2, 11.2, 'parado'), ('40_10-wait-for-bus', .2, 5.8, 'parado'), ('111_28-standing-still', 4.8, 15.7, 'paradog'), ('40_10-wait-for-bus', 18.5, 24.4, 'paradog'), ('HandsInPockets_ID', 1, 10, 'paradog')]
 PULO = [('127_25-run-jump-over', 0, 9), ('16_05-forward-jump', 0, 9), ('16_01-jump', 0, 9)]
 
 
@@ -113,7 +115,8 @@ def main(pasta, saida):
     for n, a in CICLOS: cl.append(fecha(ciclo(abre(pasta, n), a, 5), 'livre'))
     for n, a, k in (('16_46-run-jog', (16, 26), 1.2), ('16_45-run-jog', (16, 26), 1.12)): cl.append(fecha(acelera(ciclo(abre(pasta, n), a, 7), k), 'livre'))
     for n, a, b in ARMA: cl.append(fecha(corta(abre(pasta, n), a, b), 'arma'))
-    cl.append(fecha(corta(abre(pasta, 'Neutral_ID'), 1, 13), 'parado')); cl.append(fecha(corta(abre(pasta, 'Swat_ID'), 1, 11), 'paradoarma'))
+    for n, a, b, g in PARADO: cl.append(fecha(corta(abre(pasta, n), a, b), g))
+    cl.append(fecha(corta(abre(pasta, 'Swat_ID'), 1, 11), 'paradoarma'))
     for n, a, b in PULO: cl.append(fecha(corta(abre(pasta, n), a, b), 'pulo'))
     cl.append(fecha(abre(pasta, '143_23-punching'), 'soco'))
     lista = []; i = 0
@@ -135,7 +138,7 @@ def main(pasta, saida):
     open(saida, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(b)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(b), 0x4E4942) + b)
     print(i, 'quadros', f'{i / FPS:.0f}s', os.path.getsize(saida) // 1024, 'KB'); [print(o) for o in lista if o['g'] == 'pulo']
     for c in cl:
-        if c['grupo'] in ('arma', 'paradoarma', 'parado'):
+        if c['grupo'] in ('arma', 'paradoarma', 'parado', 'paradog'):
             f = lambda k: np.degrees(np.median(np.arctan2(*rot(c['D'][:, k], np.array([0, 0, 1.])[None])[:, [0, 2]].T))); d = np.degrees(np.arctan2(c['v'][:, 0], c['v'][:, 1])); print(c['nome'], 'quadril %.0f peito %.0f cabeca %.0f' % (f(0), f(3), f(5)), 'vel', np.median(np.hypot(*c['v'].T)).round(2), 'dir', np.histogram(d, [-180, -135, -45, 45, 135, 180])[0])
 
 

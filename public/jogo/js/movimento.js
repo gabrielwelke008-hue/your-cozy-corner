@@ -42,7 +42,7 @@ export class Movimento {
     this.rest = new Map(); this.solto = new Map(); for (const n in osso) if (/\d[LR]$/.test(n)) { this.rest.set(osso[n], W(osso[n])); this.solto.set(osso[n], osso[n].quaternion.clone()); } this.T0 = {}; for (const l of 'LR') this.T0[l] = this.C[OSSOS.indexOf('Wrist' + l)].clone().multiply(W(osso['Wrist' + l]).invert()); const hl = lugar(osso.UpperLegL), hr = lugar(osso.UpperLegR), kl = lugar(osso.LowerLegL), fl = lugar(osso.FootL); this.lc = hl.distanceTo(kl); this.lp = kl.distanceTo(fl); this.perna = this.lc + this.lp; this.meio = hl.clone().add(hr).multiplyScalar(.5).sub(lugar(osso.Body)); this.pe0 = fl.y; this.ql = [hl.clone().sub(lugar(osso.Body)), hr.clone().sub(lugar(osso.Body))];
     // altura do tornozelo apoiado nas gravações (varia um pouco de pessoa para pessoa): tira a diferença por clipe
     for (const c of M.clipes) { if (c.pe !== undefined) continue; const l = []; for (let k = c.i; k < c.i + c.f; k++) for (const s of [0, 1]) if (M.toca[k * 2 + s]) l.push(M.pes[k * 6 + s * 3 + 1]); l.sort((a, b) => a - b); c.pe = l.length ? l[l.length * .3 | 0] : .1; }
-    const n = () => new Float32Array(NJ * 4), p = () => new Float32Array(9); this.D = n(); this.A = n(); this.off = n(); this.P = p(); this.Pa = p(); this.Pb = p(); this.po = p(); this.mix = this.mixDe = 0; this.trava = [null, null]; this.passinho = null; this.desv = [new V3(), new V3()]; this.f = 0; for (let j = 0; j < NJ; j++) this.off[j * 4 + 3] = 1;
+    const n = () => new Float32Array(NJ * 4), p = () => new Float32Array(9); this.D = n(); this.A = n(); this.off = n(); this.P = p(); this.Pa = p(); this.Pb = p(); this.po = p(); this.mix = this.mixDe = 0; this.trava = [null, null]; this.passinho = null; this.calma = 7; this.desv = [new V3(), new V3()]; this.f = 0; for (let j = 0; j < NJ; j++) this.off[j * 4 + 3] = 1;
   }
   // Dedos: mão solta e mão fechada de corrida (na pose em T a palma olha para baixo; dobrar = girar para lá)
   fecha(o, k) {
@@ -71,14 +71,15 @@ export class Movimento {
   }
   custo(e, F, teto) { const T = this.M.tab; e *= NF; let c = 0; for (let q = 0; q < NF; q++) { const d = T[e + q] - F[q]; c += d * d; if (c > teto) return 1e9; } return c; }
   // Procura o melhor quadro num grupo de gravações
-  procura(grupo, vx, vz, traj, calmo) {
+  procura(grupo, vx, vz, traj, calmo, min = 0) { // min: nada de quadro quase parado para quem já está andando
+    const A = this.M.anda, lento = i => min > 0 && Math.hypot(A[i * 3], A[i * 3 + 1]) < min;
     const { M } = this, F = this.F ||= new Float32Array(NF), e = (this.esp ? M.N : 0) + this.i, s = M.escala; for (let q = 0; q < 12; q++) F[q] = M.tab[e * NF + q]; F[12] = vx * s[12]; F[13] = vz * s[13]; for (let q = 0; q < 12; q++) F[14 + q] = traj[q] * s[14 + q];
-    const c0 = this.clipe(), fica = c0.g === grupo && !(calmo && c0.max > 2.7) && this.i < c0.i + c0.f - 5; let m = fica ? this.custo(e, F, 1e9) * .82 - .02 : 1e9, r = -1;
-    for (const c of M.clipes) { if (c.g !== grupo || calmo && c.max > 2.7) continue; const fim = c.i + c.f - 8; for (const o of grupo === 'livre' ? [0, M.N] : [0]) for (let i = c.i; i < fim; i++) { const k = this.custo(i + o, F, m); if (k < m) { m = k; r = i + o; } } }
+    const c0 = this.clipe(), fica = c0.g === grupo && !(calmo && c0.max > 2.7) && this.i < c0.i + c0.f - 5 && !lento(this.i); let m = fica ? this.custo(e, F, 1e9) * .82 - .02 : 1e9, r = -1;
+    for (const c of M.clipes) { if (c.g !== grupo || calmo && c.max > 2.7) continue; const fim = c.i + c.f - 8; for (const o of grupo === 'livre' ? [0, M.N] : [0]) for (let i = c.i; i < fim; i++) { if (lento(i)) continue; const k = this.custo(i + o, F, m); if (k < m) { m = k; r = i + o; } } }
     this.erro = m; if (r < 0) return; const i = r % M.N, esp = r >= M.N; if (esp === this.esp && Math.abs(i - this.i) < 4 && c0 === this.clipe(i)) return; this.vai(i, esp);
   }
   // vx, vz = velocidade agora; qx, qz = velocidade pedida; q = quanto falta virar; tudo no referencial do boneco (x = esquerda)
-  passo(dt, { vx, vz, qx, qz, q, resp, gira, arma, chao, vy, pulo, mundo }) {
+  passo(dt, { vx, vz, qx, qz, q, resp, gira, arma, mao, chao, vy, pulo, mundo }) {
     const { M } = this, pn = this.perna * this.modelo.scale.y, vel = Math.hypot(vx, vz), quer = Math.hypot(qx, qz); if (!this.usado) { this.trava[0] = this.trava[1] = this.passinho = null; this.busca = 0; this.modo = ''; }
     let c = this.clipe(), modo = !chao ? 'ar' : vel < .25 && quer < .1 ? 'parado' : 'anda', forca = modo !== this.modo || arma !== this.arma; const antes = this.modo; this.modo = modo; this.arma = arma; this.busca -= dt;
     if (modo === 'ar') {
@@ -87,11 +88,11 @@ export class Movimento {
     } else {
       if (antes === 'ar' && this.salto) { this.vai(this.salto.i + this.salto.cai, false, .1); this.segura = quer > 1 ? .16 : .42; this.taxa = 1; c = this.clipe(); }
       this.segura = Math.max(0, (this.segura || 0) - dt); const ultimo = this.i >= c.i + c.f - 3, k3 = M.anda[this.i * 3] * pn, k4 = M.anda[this.i * 3 + 1] * pn, vc = Math.hypot(k3, k4);
-      if (modo === 'parado' && !this.segura) { const g = arma ? 'paradoarma' : 'parado'; if (c.g !== g && (vc < .22 || ultimo || c.g === 'pulo' || c.g.startsWith('parado'))) { const p = M.clipes.find(k => k.g === g); this.vai(p.i + (Math.random() * (p.f - 60) | 0), !arma && Math.random() < .5, .45); } else if (c.g === g && ultimo) this.vai(c.i, this.esp, .5); }
+      if (modo === 'parado' && !this.segura) { const g = arma ? 'paradoarma' : 'parado'; if (c.g !== g && !(c.g === 'paradog' && !arma) && (vc < .22 || ultimo || c.g === 'pulo' || c.g.startsWith('parado'))) { const l = M.clipes.filter(k => k.g === g), p = l[Math.random() * l.length | 0]; this.vai(p.i + (Math.random() * Math.max(0, p.f - 90) | 0), !arma && Math.random() < .5, .4); this.calma = 5 + Math.random() * 6; } else if (c.g === g && !arma && !mao && (this.calma -= dt) <= 0 && !this.passinho || c.g.startsWith('parado') && ultimo) { const vai = c.g === g && !arma && !mao, qual = vai && Math.random() < .55 ? 'paradog' : g, l = M.clipes.filter(k => k.g === qual && (k !== c || arma)), p = l[Math.random() * l.length | 0]; this.vai(p.i, arma ? this.esp : Math.random() < .5, .8); this.calma = 6 + Math.random() * 8; } else if (c.g === 'paradog' && mao) { const p = M.clipes.find(k => k.g === 'parado'); this.vai(p.i, this.esp, .35); } }
       if ((modo === 'anda' && !this.segura && (forca || this.busca <= 0 || ultimo)) || (modo === 'parado' && !c.g.startsWith('parado') && !this.segura && (forca || this.busca <= 0))) {
         // caminho previsto: a velocidade e o rumo chegam no que foi pedido
         const T = this.T ||= new Float32Array(12); let x = 0, z = 0, ax = vx, az = vz, a = 0, t = 0; const h = 1 / M.fps; for (let u = 0; u < 3; t++) { const k = 1 - Math.exp(-resp * h); ax += (qx - ax) * k; az += (qz - az) * k; a += (q - a) * (1 - Math.exp(-gira * h)); x += ax * h; z += az * h; if (t + 1 === FUT[u]) { T[u * 4] = x / pn; T[u * 4 + 1] = z / pn; T[u * 4 + 2] = Math.sin(a); T[u * 4 + 3] = Math.cos(a); u++; } }
-        this.procura(arma ? 'arma' : 'livre', vx / pn, vz / pn, T, !arma && quer < 2.2 && vel < 2.2); this.busca = .1;
+        this.procura(arma ? 'arma' : 'livre', vx / pn, vz / pn, T, !arma && quer < 2.2 && vel < 2.2, Math.min(vel, quer) > 1 ? Math.min(vel, quer) * .5 / pn : 0); this.busca = .1;
       }
       c = this.clipe(); const p = this.i * 3, v = Math.hypot(M.anda[p], M.anda[p + 1]) * pn; this.vc = v; const alvo = c.g.startsWith('parado') || c.g === 'pulo' ? 1 : v > .35 ? lim(Math.pow(vel / v, .75), .72, 1.4) : 1; this.taxa += (alvo - this.taxa) * (1 - Math.exp(-10 * dt));
       this.f += dt * M.fps * this.taxa; while (this.f >= 1) { this.f -= 1; if (this.i < c.i + c.f - 1) this.i++; }

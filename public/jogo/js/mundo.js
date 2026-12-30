@@ -117,6 +117,23 @@ export function criarMundo(cena, dirSol) {
     caixa('metal', X - 17.4, ALT, Z + 18, .3, 6.4, .3); caixa('vermelho', X - 17.4, ALT + 4.6, Z + 18, 2.2, 1.9, .35); caixa('luz', X - 17.4, ALT + 4.9, Z + 18, 1.6, .5, .4); caixa('claro', X - 17.4, ALT + 5.7, Z + 18, 1.6, .5, .4); solido(X - 17.4, Z + 18, .4, .4, 7);
     predio(X + 13.4, Z + 8.2, 11, 11, 0, 1, 1); zonas.push({ tipo: 'posto', x, z, w: w / 2, d: d / 2 + 1 }); mapa.push([x, z, w, d, 3]);
   }
+  // Delegacia: prédio de dois andares e garagem aberta para a rua, de onde as viaturas saem
+  { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#16294a'; g.fillRect(0, 0, 1024, 200); g.fillStyle = '#f4efe2'; g.font = '400 128px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DELEGACIA', 540, 106); g.beginPath(); g.moveTo(140, 28); g.lineTo(196, 48); g.quadraticCurveTo(196, 136, 140, 172); g.quadraticCurveTo(84, 136, 84, 48); g.closePath(); g.fillStyle = '#e0b04a'; g.fill(); g.fillStyle = '#16294a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 15 : 36; g.lineTo(140 + Math.cos(a) * r, 98 + Math.sin(a) * r); } g.fill();
+    const l = g.createLinearGradient(0, 200, 0, 512); l.addColorStop(0, '#d9e6ea'); l.addColorStop(1, '#8fa3aa'); g.fillStyle = l; g.fillRect(0, 200, 512, 312); g.fillStyle = '#5d4a39'; g.fillRect(40, 400, 190, 112); g.fillStyle = '#f4efe2'; g.fillRect(270, 260, 90, 60); g.fillStyle = '#29333c'; g.fillRect(96, 330, 60, 72); g.beginPath(); g.arc(126, 318, 20, 0, 7); g.fill(); g.fillStyle = '#1c2630'; for (const x of [0, 170, 335, 500]) g.fillRect(x, 200, 12, 312); g.fillRect(0, 200, 512, 14); g.fillRect(0, 300, 512, 7); g.fillStyle = '#c9ced0'; g.fillRect(320, 380, 6, 60); g.fillRect(356, 380, 6, 60);
+    g.fillStyle = '#24405c'; g.fillRect(512, 200, 512, 312); g.fillStyle = '#ffe2a6'; g.fillRect(540, 226, 210, 260); g.fillStyle = '#3e5a72'; g.fillRect(786, 226, 210, 260); g.fillStyle = '#d8dcde'; for (let x = 540; x < 1000; x += 35) g.fillRect(x, 226, 6, 260); for (let y = 226; y < 500; y += 65) g.fillRect(540, y, 456, 5);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; mat('delegacia', { map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .3 }); mat('azul', { color: 0x1d3a6b, roughness: .5 }); JUNTA.azul = ['lisos', mats.azul.color]; }
+  function delegacia(X, Z) {
+    const y = ALT, x = X - 8.2, w = 21.6, d = 14, z = Z + 12, f = z + d / 2, a = x - w / 2, H = 7.6, F = f + .04, pl = (u0, v0, u1, v1, x0, x1, y0, y1, zz = F) => face('delegacia', V(x0, y0, zz), V(x1, y0, zz), V(x1, y1, zz), V(x0, y1, zz), u0, v0, u1, v1);
+    chao('laje', X, Z + 11.5, 38, 21, y + .012); caixa('par3', x, y, z, w, H, d, 4, null); caixa('azul', x, y, z, w + .12, .9, d + .12); caixa('azul', x, y + 3.75, z, w + .16, .35, d + .16); caixa('guia', x, y + H, z, w + .36, .3, d + .36, 3, 'laje'); for (const [px, pz, pw, pd] of [[0, d / 2, w + .36, .25], [0, -d / 2, w + .36, .25], [w / 2, 0, .25, d], [-w / 2, 0, .25, d]]) caixa('par3', x + px, y + H + .3, z + pz, pw, .7, pd, 4, 'guia');
+    pl(0, 0, .5, .61, x - 3, x + 3, y, y + 3.4, f + .08); for (const k of [-7.4, 7.4]) pl(.5, 0, 1, .61, x + k - 1.7, x + k + 1.7, y + 1.1, y + 3.2); for (const k of [-8, -4.7, 4.7, 8]) pl(.5, 0, 1, .61, x + k - 1.3, x + k + 1.3, y + 4.9, y + 6.7); caixa('claro', x, y + 3.45, f + 1.1, 8.4, .25, 2.2); caixa('azul', x, y + 3.7, f + 1.1, 8.5, .12, 2.3); pl(0, .61, 1, 1, x - 3.2, x + 3.2, y + 4.5, y + 5.75, f + .1); for (const k of [-3.9, 3.9]) { caixa('claro', x + k, y, f + 1.9, .28, 3.45, .28); solido(x + k, f + 1.9, .3, .3, 3.5); }
+    const laje = { y: y + H + .3, x0: a + .2, x1: a + w - .2, z0: f - d + .2, z1: f - .2 }; solido(x, z, w, d, y + H + 1).laje = laje; beirada(x, f - d - .15, 0, -1, w / 2, y + H + 1, true); mapa.push([x, z, w, d, 4]);
+    // garagem: três vagas, fundo e lado fechados, pórtico azul com a placa
+    const gx = X + 10.7, gz = Z + 11.6, gw = 15.6, gd = 14.6, gf = gz + gd / 2; chao('metal', gx, gz + 2, gw - .6, gd + 3.6, y + .02); caixa('par3', gx, y, gz - gd / 2 + .15, gw, 3.9, .3, 4); caixa('par3', gx + gw / 2 - .15, y, gz - 2, .3, 3.9, gd - 4, 4); solido(gx, gz - gd / 2 + .15, gw, .3, 4.6); solido(gx + gw / 2 - .15, gz - 2, .3, gd - 4, 4.6);
+    for (const k of [-gw / 2 + .4, gw / 2 - .3]) { caixa('claro', gx + k, y, gf - .3, .45, 3.9, .45); solido(gx + k, gf - .3, .45, .45, 4.6); } caixa('claro', gx, y + 3.9, gz, gw + .3, .3, gd + .3); caixa('azul', gx, y + 3.75, gf + .1, gw + .4, .95, .3); pl(0, .61, 1, 1, gx - 2.6, gx + 2.6, y + 3.72, y + 4.74, gf + .28);
+    const vagasD = [-2.95, 0, 2.95].map(k => ({ x: X + 10 + k, z: gz - 1.2 })); for (const k of [-4.4, -1.5, 1.5, 4.4]) chao('branco', X + 10 + k, gz - .6, .12, 6.4, y + .035); chao('amarelo', X + 10, gf + .5, 9.4, .22, y + .035); for (const q of vagasD) { caixa('luz', q.x, y + 3.84, gz, .3, .06, 3); caixa('amarelo', q.x, y, q.z - 3.2, 1.7, .13, .2); } postes.push({ x: gx, y: y + 3.6, z: gz + 1, chao: y, r: 7 });
+    caixa('metal', X - 18, y, f + 1.4, .1, 7.5, .1); caixa('azul', X - 17.1, y + 6.2, f + 1.4, 1.7, 1.1, .04); solido(X - 18, f + 1.4, .3, .3, 7.5); for (const k of [-15, -12.5, -3.4, -1]) { caixa('claro', X + k, y, f + 1.9, .3, .75, .3); solido(X + k, f + 1.9, .3, .3, y + .75); }
+    mapa.push([gx, gz, gw, gd, 4]); zonas.push({ tipo: 'delegacia', x: X + 10, z: Z + P / 2, frente: Z + MEIA, vagas: vagasD });
+  }
   // Campo de tiro ao ar livre, em uma quadra inteira: grama com terra batida, cerca, tambores, pneus e pilhas de palete
   function fazerCampo(X, Z) {
     const L = 19, H = 3; chao('laje', X, Z, 38.6, 38.6, ALT + .01); chao('grama', X, Z, 37.4, 37.4, ALT + .025, 5); mapa.push([X, Z, 38, 38, 1]);
@@ -156,11 +173,12 @@ export function criarMundo(cena, dirSol) {
       for (const [a, b] of [[-14, -14], [-8, -11], [-14, 13], [13, 14], [5, 12], [-15, -4]]) palmas.push([X + a, Z + b, setor]);
       vagas.push([X - 6, Z - MEIA - 1.35, -Math.PI / 2, 'sedan'], [X + 1.5, Z - MEIA - 1.35, -Math.PI / 2, 'esportivo'], [X + 7, Z - MEIA - 1.2, -Math.PI / 2, 'moto']);
       mapa.push([X, Z, 37, 37, 1]);
-    } else { const eCampo = i === M.campo[0] && j === M.campo[1], guarda = [vagas, mapa, zonas, lojas].map(l => l.length); if (eCampo) { semSolido = true; setor = 'descarta'; } for (const s of [-1, 1]) { // duas fileiras de prédios e um beco no meio
+    } else { const eCampo = i === M.campo[0] && j === M.campo[1], guarda = [vagas, mapa, zonas, lojas].map(l => l.length); const eDel = eh(M.delegacias, i, j), listas = [vagas, mapa, zonas, lojas]; if (eCampo) { semSolido = true; setor = 'descarta'; } for (const s of [-1, 1]) { const antesD = eDel && s > 0 && listas.map(l => l.length); if (antesD) { semSolido = true; setor = 'descarta'; } // duas fileiras de prédios e um beco no meio
       if (temPosto && s > 0) { posto(X, Z); continue; }
       let x = X - 19, arma = s > 0 && eh(M.armas, i, j); const larg = um([[11, 9, 10, 8], [13, 12, 13], [9, 14, 15], [12, 9, 17]]);
       for (const w of larg) { const d = entre(12.5, 15); predio(x + w / 2, Z + s * (19 - d / 2), w - (R() < .3 ? .9 : .02), d, Math.floor(entre(0, 4.4) + alto * entre(4, 11) + (fora ? entre(0, 3) : 0)), s, arma ? 0 : -1); arma = false; x += w; }
       if (!fora) for (let k = 0; k < 2; k++) caixote(X + entre(-16, 16), Z + s * entre(.5, 2.4), entre(.6, 1));
+      if (antesD) { semSolido = false; setor = setorDe(i, j); listas.forEach((l, q) => l.length = antesD[q]); for (const q in lotes) if (q.endsWith('@descarta')) delete lotes[q]; delegacia(X, Z); }
     }
     if (eCampo) { semSolido = false; setor = setorDe(i, j); [vagas, mapa, zonas, lojas].forEach((l, q) => l.length = guarda[q]); for (const q in lotes) if (q.endsWith('@descarta')) delete lotes[q]; campo = fazerCampo(X, Z); } else if (!fora && !temPosto) becos.push([X, Z]); }
     for (const s of [-1, 1]) for (const k of [-15, -5, 5, 15]) { // árvores, postes e carros na guia
@@ -171,7 +189,7 @@ export function criarMundo(cena, dirSol) {
         else if (k === 5) { caixa('metal', x, ALT, z, .13, 6.2, .13); const dx = rx ? s * 1.1 : 0, dz = rx ? 0 : s * 1.1; caixa('metal', x + dx, ALT + 6.1, z + dz, rx ? 2.2 : .1, .1, rx ? .1 : 2.2); caixa('luz', x + 2 * dx, ALT + 6, z + 2 * dz, .45, .1, .45); postes.push({ x: x + 2 * dx, y: ALT + 6, z: z + 2 * dz, chao: ALT, r: 7 }); solido(x, z, .25, .25, 7); }
         else if (!fora && R() < .5) { caixa('toldo1', x, ALT, z, .5, .9, .5); caixa('metal', x, ALT + .9, z, .56, .08, .56); solido(x, z, .5, .5, ALT + .98); }
       }
-      if (!(temPosto && s > 0) && !(i === 0 && j === 0 && s < 0) && R() < .32) { const c = MEIA + 1.35, k2 = k + entre(-1, 1); if (R() < .5) vagas.push([X + k2, Z + s * c, s > 0 ? Math.PI / 2 : -Math.PI / 2]); else vagas.push([X + s * c, Z + k2, s > 0 ? 0 : Math.PI]); }
+      if (!(temPosto && s > 0) && !(i === 0 && j === 0 && s < 0) && R() < .32) { const c = MEIA + 1.35, k2 = k + entre(-1, 1); if (R() < .5) { if (!(s > 0 && k2 > 2 && k2 < 18 && eh(M.delegacias, i, j))) vagas.push([X + k2, Z + s * c, s > 0 ? Math.PI / 2 : -Math.PI / 2]); } else vagas.push([X + s * c, Z + k2, s > 0 ? 0 : Math.PI]); }
     }
   }
   // Rede elétrica, bem cara de bairro

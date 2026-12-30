@@ -12,11 +12,11 @@ const PERFIS = [
   { nome: 'estrategista', mira: .36, dist: 15, reage: .8, cobre: .7, conversa: .5 }, { nome: 'negociador', mira: .28, dist: 11, reage: 1.4, cobre: .5, conversa: 4 }, { nome: 'impulsivo', mira: .22, dist: 8, reage: .3, cobre: 0, conversa: 0 }];
 const PAPEIS = ['perseguir', 'interceptar', 'cercar', 'cercar', 'cercar', 'cercar'];
 
-export function criarPolicia({ cena, frota, gente, central: c, cameras, eventos, falas, som, descrever, lojas, tracar, relogio, ferir, prender, avisar }) {
-  const rede = criarRede(), R = Math.random, un = [], N0 = C.viaturas; let J = null, chama = 0, preso = 0, bloqueioT = 6, t = 0, rendido = false;
+export function criarPolicia({ delegacias, cena, frota, gente, central: c, cameras, eventos, falas, som, descrever, lojas, tracar, relogio, ferir, prender, avisar }) {
+  const rede = criarRede(), R = Math.random, un = [], N0 = C.viaturas; let J = null, chama = 0, preso = 0, bloqueioT = 6, t = 0, rendido = false, emBloqueio = 0, antesN = false;
   gente.policiais.forEach((p, i) => { p.perfil = PERFIS[i % 6]; p.nome = p.perfil.nome; });
   for (let i = 0; i < N0; i++) un.push(nova(frota.criarViatura(i >= N0 - 2)));
-  function nova(v) { return { v, tatica: !!v.tatica, estado: 'livre', papel: 'perseguir', pol: [], no: -1, de: null, ve: false, viuT: -99, susp: 0, pensa: R() * .3, preso: 0, re: 0, desvio: 0, t: 0 }; }
+  function nova(v) { return { v, tatica: !!v.tatica, estado: 'livre', papel: 'perseguir', pol: [], no: -1, de: null, ve: false, viuT: -99, susp: 0, pensa: R() * .3, preso: 0, re: 0, desvio: 0, t: 0, casa: null, vaga: 0, entra: 0 }; }
   const espinho = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .05, .5), new THREE.MeshStandardMaterial({ color: 0x141416, roughness: .5, metalness: .6 }), 2); espinho.count = 0; espinho.frustumCulled = false; cena.add(espinho); let tiras = [];
   const ativa = u => u.estado !== 'livre', dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), nv = () => NIVEIS[c.nivel];
 
@@ -39,13 +39,36 @@ export function criarPolicia({ cena, frota, gente, central: c, cameras, eventos,
   }
   function parar(u, dt) { const v = u.v, vf = v.vel || 0; if (Math.abs(vf) < .5) { v.vx = v.vz = v.vel = 0; v.canta = 0; return true; } frota.dirigir(v, { gas: false, freio: vf > .6, mao: true, x: 0 }, dt); return Math.abs(v.vel) < 1; }
 
-  // ---- Despacho: entra por uma rua fora da vista
-  function despachar(alvo, longe = 120) {
-    const N = nv(), querTat = N?.taticas && un.filter(u => ativa(u) && u.tatica).length < N.taticas, naVia = Math.max(Math.abs(alvo.x), Math.abs(alvo.z)) > 262, u = un.find(u => !ativa(u) && u.tatica === !!querTat) || un.find(u => !ativa(u) && (!u.tatica || querTat)); if (!u) return null;
-    const l = rede.nos.filter(n => { const d = dist(n, alvo), dj = dist(n, J); return (!n.via || naVia) && d > longe * .7 && d < longe * (naVia ? 2.4 : 1.7) && dj > 95 && !un.some(o => ativa(o) && dist(o.v, n) < 14) && !frota.lista.some(o => dist(o, n) < 7) && !(dj < 150 && linhaLivre(J.x, J.z, n.x, n.z)); }); if (!l.length) return null; if (c.nivel >= 3 && c.rastro && c.semVer < 14) { const f = prever(6); l.sort((a, b) => dist(a, f) - dist(b, f)); l.length = Math.min(l.length, 4); } const n = l[Math.floor(R() * l.length)], q = rede.campo(rede.noPerto(alvo.x, alvo.z)).prox[n.i], w = rede.nos[q < 0 ? rede.sai[n.i][0][0] : q], a = Math.atan2(w.x - n.x, w.z - n.z), f = n.via ? 2.6 : 3.3;
-    frota.por(u.v, n.x - Math.cos(a) * f, n.z + Math.sin(a) * f, a); Object.assign(u, { estado: 'indo', no: w.i, de: n, viuT: -99, ve: false, susp: 0, preso: 0, re: 0, desvio: 0, t: 0, alvo: null, patrulha: false, noLocal: 0, papel: PAPEIS[un.filter(ativa).length % 6], anda: 0, marco: null, jaDesceu: false, bloqueio: null, volta: false, liberou: undefined, seguiuRumo: false, cansou: 0 }); u.v.ligado = true; return u;
+  // ---- Delegacias: as viaturas livres ficam paradas na garagem e é de lá que saem
+  const visto = (x, z) => { const d = Math.hypot(x - J.x, z - J.z); return d < 22 || d < 170 && linhaLivre(J.x, J.z, x, z); };
+  const caminho = (k, alvo) => { const q = delegacias[k], F = rede.campo(rede.noPerto(alvo.x, alvo.z)), m = p => rede.noPerto(q.x + p, q.z); return Math.min(F.custo[m(-41)] + 41, F.custo[m(21)] + 21); }, perto = alvo => delegacias.map((_, k) => k).map(k => [caminho(k, alvo), k]).sort((a, b) => a[0] - b[0]);
+  const vagaLivre = k => { const i = delegacias[k].vagas.findIndex((q, i) => !un.some(u => u.casa === k && u.vaga === i) && !frota.lista.some(o => Math.abs(o.x - q.x) < 2.6 && Math.abs(o.z - q.z) < 5) && dist(q, J) > 4); return i; };
+  function estacionar(u, k, i) { const q = delegacias[k].vagas[i]; frota.por(u.v, q.x, q.z, 0); u.v.ligado = u.v.sirene = false; u.casa = k; u.vaga = i; }
+  let arrumaT = 0; function arrumar(dt) { // mantém viaturas prontas nas garagens mais próximas do jogador, trocando só o que ninguém vê
+    if ((arrumaT -= dt) > 0) return; arrumaT = .7; const l = perto(J).slice(0, 3).map(q => q[1]), comuns = [2, 1, 1], total = [3, 2, 2]; for (const u of [...un].sort((a, b) => a.tatica - b.tatica)) { if (ativa(u) || u.v === J.veic) continue; const q = u.casa !== null && delegacias[u.casa]?.vagas[u.vaga], k = l.indexOf(u.casa), torto = q && (dist(u.v, q) > 1.2 || Math.cos(u.v.a) < .9), cheia = (n, c) => { const m = un.filter(o => o !== u && !ativa(o) && o.casa === c); return u.tatica ? m.length >= total[n] : m.filter(o => !o.tatica).length >= comuns[n]; }, sobra = k >= 0 && cheia(k, u.casa); if (q && k >= 0 && !torto && !sobra) continue; if (u.v.z < 5e3 && visto(u.v.x, u.v.z)) continue;
+      if (torto && k >= 0) { frota.por(u.v, q.x, q.z, 0); continue; } u.casa = null; for (let n = 0; n < l.length; n++) { if (cheia(n, l[n])) continue; const i = vagaLivre(l[n]); if (i < 0 || visto(delegacias[l[n]].vagas[i].x, delegacias[l[n]].vagas[i].z)) continue; estacionar(u, l[n], i); break; } } }
+  // Sai da vaga até a rua; se entrou de frente, sai de ré
+  function sair(u, dt) { const q = delegacias[u.casa], v = u.v, x = q.vagas[u.vaga].x; if (v.z > q.frente - .5 || u.t > 9) { u.estado = 'indo'; u.no = -1; u.casa = null; u.t = 0; return; } if (Math.cos(v.a) < 0) { frota.dirigir(v, { gas: false, freio: v.vel > -5, mao: false, x: 0 }, dt); v.tanque = 60; } else dirigir(u, { x: x + (q.x - x) * .3, z: q.z + 4 }, 10, dt, true); }
+  // Volta: para na frente, alinha com a vaga e entra
+  function voltar(u, dt) {
+    const v = u.v; if (u.casa === null) { for (const [, k] of perto(v)) { const i = vagaLivre(k); if (i >= 0) { u.casa = k; u.vaga = i; break; } } if (u.casa === null) { u.casa = null; return dirigir(u, rede.naRua(v.x + 80, v.z), 11, dt); } u.t = 0; u.entra = 0; }
+    const q = delegacias[u.casa], b = q.vagas[u.vaga]; if (!u.entra) { if (dist(v, q) < 15) { u.entra = 1; u.t = 0; } return dirigir(u, { x: q.x, z: q.z }, 14, dt); }
+    if (u.t > 12) { u.entra = 0; u.casa = null; u.no = -1; return; } if (u.entra === 1) { if (Math.abs(v.x - b.x) < 1.1 && v.z < q.frente + 4 || v.z < q.frente - 2) u.entra = 2; return dirigir(u, { x: b.x, z: q.frente + 1 }, 5, dt, true); }
+    if (v.z < b.z + .5) { if (parar(u, dt)) { u.estado = 'livre'; v.ligado = v.sirene = false; u.entra = 0; } return; } dirigir(u, { x: b.x, z: b.z - 6 }, 4, dt, true);
   }
-  function guardar(u) { for (const p of u.pol) sumir(p); u.pol = []; u.estado = 'livre'; u.v.sirene = false; u.v.ligado = false; frota.por(u.v, 0, 1e4, 0); }
+  // ---- Despacho: sai da delegacia com o caminho mais curto; na rodovia, entra por um acesso fora da vista
+  function despachar(alvo, longe = 120) {
+    const N = nv(), querTat = N?.taticas && un.filter(u => ativa(u) && u.tatica).length < N.taticas, naVia = Math.max(Math.abs(alvo.x), Math.abs(alvo.z)) > 300, tipo = u => !ativa(u) && u.v !== J.veic && (querTat ? u.tatica : !u.tatica);
+    if (!naVia) for (const serve of [tipo, u => !ativa(u) && u.v !== J.veic && (!u.tatica || querTat)]) for (const [, k] of perto(alvo).slice(0, 3)) {
+      let u = un.find(u => serve(u) && u.casa === k && dist(u.v, delegacias[k].vagas[u.vaga]) < 3); if (!u) { const i = vagaLivre(k); u = i >= 0 && !visto(delegacias[k].vagas[i].x, delegacias[k].vagas[i].z) && un.find(u => serve(u) && (u.v.z > 5e3 || !visto(u.v.x, u.v.z))); if (!u) continue; estacionar(u, k, i); }
+      if (Math.cos(u.v.a) < .5 && !visto(u.v.x, u.v.z)) estacionar(u, k, u.vaga); if (un.some(o => o !== u && o.estado === 'saindo' && o.casa === k && o.t < .8)) return null; pronta(u); u.estado = 'saindo'; return u; }
+    if (!naVia) return null; const u = un.find(u => !ativa(u) && u.tatica === !!querTat) || un.find(u => !ativa(u) && (!u.tatica || querTat)); if (!u) return null;
+    const l = rede.nos.filter(n => { const d = dist(n, alvo), dj = dist(n, J); return (!n.via || naVia) && d > longe * .7 && d < longe * (naVia ? 2.4 : 1.7) && dj > 95 && !un.some(o => ativa(o) && dist(o.v, n) < 14) && !frota.lista.some(o => dist(o, n) < 7) && !(dj < 150 && linhaLivre(J.x, J.z, n.x, n.z)); }); if (!l.length) return null; if (c.nivel >= 3 && c.rastro && c.semVer < 14) { const f = prever(6); l.sort((a, b) => dist(a, f) - dist(b, f)); l.length = Math.min(l.length, 4); } const n = l[Math.floor(R() * l.length)], q = rede.campo(rede.noPerto(alvo.x, alvo.z)).prox[n.i], w = rede.nos[q < 0 ? rede.sai[n.i][0][0] : q], a = Math.atan2(w.x - n.x, w.z - n.z), f = n.via ? 2.6 : 3.3;
+    frota.por(u.v, n.x - Math.cos(a) * f, n.z + Math.sin(a) * f, a); pronta(u, w.i, n); u.casa = null; return u;
+  }
+  function pronta(u, no = -1, de = null) { Object.assign(u, { estado: 'indo', entra: 0, sai: null, no, de, viuT: -99, ve: false, susp: 0, preso: 0, re: 0, desvio: 0, t: 0, alvo: null, patrulha: false, noLocal: 0, papel: PAPEIS[un.filter(ativa).length % 6], anda: 0, marco: null, jaDesceu: false, bloqueio: null, volta: false, liberou: undefined, seguiuRumo: false, cansou: 0 }); u.v.ligado = true; frota.trocarPneus(u.v);
+  }
+  function guardar(u) { for (const p of u.pol) sumir(p); u.pol = []; u.estado = 'livre'; u.v.sirene = false; u.v.ligado = false; u.casa = null; u.entra = 0; frota.por(u.v, 0, 1e4, 0); }
   function sumir(p) { p.livre = true; p.g.visible = false; p.x = p.z = 1e4; p.pose = null; p.chao = 0; p.morto = false; p.vida = 100; p.u = null; p.e = null; }
 
   // ---- Policial a pé
@@ -132,7 +155,7 @@ export function criarPolicia({ cena, frota, gente, central: c, cameras, eventos,
     const v = Math.hypot(J.vx, J.vz); if (!J.veic || v < 9 || !c.visto) return; const via = Math.max(Math.abs(J.x), Math.abs(J.z)) > 300; let x, z, a, pos; const L = 115 + v * 1.4;
     if (via) { const s = frota.posVia(J.x, J.z), e0 = eixo(s), sg = Math.sign(J.vx * Math.sin(e0.a) + J.vz * Math.cos(e0.a)) || 1, e = eixo(s + sg * (L + 60)), lado = (J.x - e0.x) * e0.nx + (J.z - e0.z) * e0.nz > 0 ? 1 : -1; a = e.a + (sg < 0 ? Math.PI : 0); pos = [4.6, 9.8].map(d => [e.x + e.nx * d * lado, e.z + e.nz * d * lado]); x = e.x + e.nx * 7 * lado; z = e.z + e.nz * 7 * lado; }
     else { const nx = Math.abs(J.vx) > Math.abs(J.vz), q = rede.naRua(J.x, J.z); if (nx ? q.a === 0 : q.a !== 0) return; a = nx ? (J.vx > 0 ? Math.PI / 2 : -Math.PI / 2) : J.vz > 0 ? 0 : Math.PI; const m = v => (Math.round(v / 62)) * 62; x = nx ? m(J.x + Math.sign(J.vx) * L) : q.x; z = nx ? q.z : m(J.z + Math.sign(J.vz) * L); if (Math.max(Math.abs(x), Math.abs(z)) > 262) return; pos = [-3.1, 3.1].map(d => [x + Math.cos(a) * d, z - Math.sin(a) * d]); }
-    if (Math.hypot(x - J.x, z - J.z) < 85) return; const us = un.filter(u => !u.bloqueio && u.papel !== 'perseguir' && (u.estado === 'livre' || !u.pol.length && dist(u.v, J) > 55 && !linhaLivre(J.x, J.z, u.v.x, u.v.z))).slice(0, 2); if (us.length < 2 || pos.some(([px, pz]) => frota.lista.some(o => Math.hypot(o.x - px, o.z - pz) < 6))) return;
+    if (Math.hypot(x - J.x, z - J.z) < 85 || !via && perto({ x, z })[0][0] / 26 + 2 > emBloqueio) return; /* só onde daria tempo de chegar saindo da delegacia */ const us = un.filter(u => !u.bloqueio && u.papel !== 'perseguir' && (u.estado === 'livre' || !u.pol.length && dist(u.v, J) > 55 && !linhaLivre(J.x, J.z, u.v.x, u.v.z))).slice(0, 2); if (us.length < 2 || pos.some(([px, pz]) => frota.lista.some(o => Math.hypot(o.x - px, o.z - pz) < 6))) return;
     us.forEach((u, i) => { if (ativa(u)) guardar(u); frota.por(u.v, pos[i][0], pos[i][1], a + Math.PI / 2 + (i ? .25 : -.25)); Object.assign(u, { estado: 'parado', no: -1, t: 0, viuT: -99, alvo: null }); u.v.ligado = u.v.sirene = true; u.bloqueio = { ate: t + 45, x, z, vx: x - Math.sin(a) * 40, vz: z - Math.cos(a) * 40 }; descer(u); for (const p of u.pol) { p.x = x + Math.sin(a) * 3.2 + Math.cos(a) * (i ? 2 : -2) + (R() - .5); p.z = z + Math.cos(a) * 3.2 - Math.sin(a) * (i ? 2 : -2) + (R() - .5); p.a = a + Math.PI; gente.poe(p); } u.estado = 'bloqueio'; });
     if (nv().espinhos) { const m = new THREE.Matrix4().makeRotationY(a).scale(new THREE.Vector3(12, 1, 1)); m.setPosition(x - Math.sin(a) * 9, .04, z - Math.cos(a) * 9); espinho.setMatrixAt(0, m); espinho.count = 1; espinho.instanceMatrix.needsUpdate = true; tiras = [{ x: x - Math.sin(a) * 9, z: z - Math.cos(a) * 9, a, ate: t + 45 }]; } api.bloqueios++; avisar('Bloqueio policial à frente');
   }
@@ -141,12 +164,13 @@ export function criarPolicia({ cena, frota, gente, central: c, cameras, eventos,
     const v = u.v, N = nv(), dj = dist(v, J); u.t += dt; if ((u.pensa -= dt) <= 0) { u.pensa = .25; if (u.estado !== 'a_pe' || !u.pol.length) olhar(u, v, .25); if (N) u.meta = alvoDe(u, i); }
     v.sirene = !!N && c.nivel >= 2; for (const p of [...u.pol]) policial(p, u, dt);
     if (u.bloqueio) { if (t > u.bloqueio.ate || !N || dj > 260) { u.bloqueio = null; u.volta = true; u.estado = 'a_pe'; } return; }
+    if (u.estado === 'saindo') return sair(u, dt);
     if (u.estado === 'a_pe') { parar(u, dt); if (!u.pol.length) { u.estado = 'indo'; u.no = -1; } u.v.solto = false; return; }
     if (!N) { // sem ocorrência: ronda perto das regiões quentes, ou vai embora
       if (u.patrulha) { if (!u.alvo || dist(v, u.alvo) < 20 || u.t > 40) { u.t = 0; const q = c.quentes()[0], b = q && dist(q, J) < 260 ? q : J, a = R() * 6.3, r = 40 + R() * 80; u.alvo = rede.naRua(b.x + Math.sin(a) * r, b.z + Math.cos(a) * r); } dirigir(u, u.alvo, 9.5, dt); if (dj > 230) guardar(u); return; }
-      if (!u.sai || dist(v, u.sai) < 25) { const a = Math.atan2(v.x - J.x, v.z - J.z); u.sai = rede.naRua(v.x + Math.sin(a) * 160, v.z + Math.cos(a) * 160); } dirigir(u, u.sai, 13, dt); if (dj > 120 && !linhaLivre(J.x, J.z, v.x, v.z) || dj > 190) { u.sai = null; guardar(u); } return;
+      if (dj > 120 && !linhaLivre(J.x, J.z, v.x, v.z) || dj > 230) return guardar(u); return voltar(u, dt);
     }
-    u.sai = null; u.patrulha = false; const ve = t - u.viuT < 1, vj = Math.hypot(J.vx, J.vz); if (dj > 330 && !u.bloqueio && c.nivel >= 2) return guardar(u); // outra unidade mais perto assume
+    if (u.casa !== null) { u.casa = null; u.entra = 0; u.no = -1; } u.patrulha = false; const ve = t - u.viuT < 1, vj = Math.hypot(J.vx, J.vz); if (dj > 330 && !u.bloqueio && c.nivel >= 2) return guardar(u); // outra unidade mais perto assume
     if (ve && dj < 46) { // vendo o suspeito
       if (!J.veic) { if (dj < 13 || dj < 24 && vj < 2) { if (parar(u, dt)) descer(u); return; } return dirigir(u, J, Math.min(N.vmax, 6 + dj * .55), dt, true); }
       if (vj < 2.5 && dj < 13) { if (parar(u, dt)) descer(u); return; } const agr = c.nivel >= 3, lado = u.papel === 'perseguir' ? 0 : i % 2 ? 2.6 : -2.6, f = agr ? .35 : -.25, cx = J.x + J.vx * f + Math.cos(J.a) * lado, cz = J.z + J.vz * f - Math.sin(J.a) * lado, max = agr ? N.vmax : Math.min(N.vmax, vj + Math.max(-3, (dj - 9) * .7)); return dirigir(u, { x: cx, z: cz }, max, dt, true);
@@ -159,13 +183,13 @@ export function criarPolicia({ cena, frota, gente, central: c, cameras, eventos,
 
   const api = { unidades: un, rede, bloqueios: 0, flagrante, despachar: (a, l) => { J ??= a; return despachar(a, l); }, guardar, descer, olhar, preso: () => preso, render() { rendido = true; }, rendido: () => rendido,
     // o jogador levou a viatura: a unidade ganha outra depois
-    perder(v) { const u = un.find(u => u.v === v); if (!u) return; v.guiado = false; v.sirene = false; v.ligado = true; const n = frota.criarViatura(u.tatica); for (const p of u.pol) p.u = u; u.v = n; u.estado = u.pol.length ? 'a_pe' : 'livre'; },
+    perder(v) { const u = un.find(u => u.v === v); if (!u) return; v.guiado = false; v.sirene = false; v.ligado = true; const n = frota.criarViatura(u.tatica); for (const p of u.pol) p.u = u; u.v = n; u.casa = null; u.estado = u.pol.length ? 'a_pe' : 'livre'; },
     recolher() { for (const u of un) if (ativa(u)) { u.bloqueio = null; guardar(u); } tiras = []; espinho.count = 0; rendido = false; preso = 0; },
     atualizar(dt, j) {
       J = j; t += dt; if (rendido && (Math.hypot(J.vx, J.vz) > 3 || J.naMao || !c.nivel)) rendido = false; const antes = preso; const ativas = un.filter(ativa), N = nv(); for (const z of c.zonas.values()) z.unidades = 0; for (const u of ativas) c.zona(u.v.x, u.v.z).unidades++;
-      if (N && chama > 5) chama = 1.2; // aviso no rádio
-      if ((chama -= dt) <= 0) { if (N && c.rastro) { chama = c.nivel === 1 ? 5 : Math.max(1.6, 4.5 - c.nivel * .5); if (ativas.filter(u => !u.bloqueio).length < Math.min(N0, N.viaturas)) despachar(c.rastro, c.nivel >= 3 ? 125 : 150); } else { chama = 9; const quente = c.quente(J.x, J.z), max = quente ? 2 : 1; if (ativas.filter(u => u.patrulha).length < max && ativas.length < max) { const u = despachar({ x: J.x, z: J.z }, 130); if (u) u.patrulha = true; } } }
-      if (N?.bloqueio && (bloqueioT -= dt) <= 0) { const q = api.bloqueios; bloquear(); bloqueioT = api.bloqueios > q ? 24 - c.nivel * 2 : 1.2; }
+      if (N && !antesN) chama = Math.min(chama, .8); antesN = !!N; // aviso no rádio
+      if ((chama -= dt) <= 0) { if (N && c.rastro) { chama = c.nivel === 1 ? 5 : Math.max(1.4, 3 - c.nivel * .3); if (ativas.filter(u => !u.bloqueio).length < Math.min(N0, N.viaturas)) despachar(c.rastro, c.nivel >= 3 ? 125 : 150); } else { chama = 9; const quente = c.quente(J.x, J.z), max = quente ? 2 : 1; if (ativas.filter(u => u.patrulha).length < max && ativas.length < max) { const u = despachar({ x: J.x, z: J.z }, 130); if (u) u.patrulha = true; } } }
+      arrumar(dt); emBloqueio = N?.bloqueio ? emBloqueio + dt : 0; if (N?.bloqueio && (bloqueioT -= dt) <= 0) { const q = api.bloqueios; bloquear(); bloqueioT = api.bloqueios > q ? 24 - c.nivel * 2 : 1.2; }
       un.forEach((u, i) => { if (ativa(u)) unidade(u, i, dt); }); for (const q of tiras) { if (t > q.ate) { espinho.count = 0; tiras = []; break; } if (J.veic && !J.veic.furado) { const dx = J.x - q.x, dz = J.z - q.z; if (Math.abs(dx * Math.sin(q.a) + dz * Math.cos(q.a)) < 2 && Math.abs(dx * Math.cos(q.a) - dz * Math.sin(q.a)) < 6.6) { for (let i = 0; i < J.veic.pneus.length; i++) frota.furar(J.veic, i); som.batida(6); avisar('Pneus furados! Conserte em um posto'); } } }
       checarCarro(dt);
       // imagens das câmeras: só quando alguém da polícia vai atrás

@@ -17,7 +17,8 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/estrago.js` | marcas de tiro nos carros: vidro trincado, furos |
 | `js/quebra.js` | muros e caixas que quebram, entulho |
 | `js/campo.js` | campo de tiro e alvos |
-| `js/postura.js` | agachar, deitar, mergulhar, deslizar, inclinar (C, Z, Q, E; V troca a câmera) |
+| `js/postura.js` | agachar, deitar, mergulhar, deslizar (C, Z; correndo, agachar desliza; no ar, mergulha; V troca a câmera) |
+| `js/cobertura.js` | cobertura em carro, muro e caixa (tecla B): anda colado e sai só para mirar |
 | `js/interiores.js` | lojas por dentro e atendentes |
 | `js/arvores.js` | oitis, ipês, arbustos |
 | `js/rodovia.js` | via expressa, muretas, placas e mar |
@@ -33,6 +34,7 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/gente.js` | pessoas: personalidade, memória, reações |
 | `js/bandidos.js` | assaltos feitos por outros personagens |
 | `js/falas.js` | balões de fala |
+| `js/vozes.js` | falas em voz alta (arquivos em `sons/`) |
 | `js/controles.js` | joystick, botões, teclado |
 | `js/efeitos.js` | névoa, poças com reflexo, brilho, raios de sol, cor, grama, poeira |
 | `js/som.js` | vento, passos e motor, feitos por código |
@@ -45,3 +47,5 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 Corpos, rostos, cabelos e roupas: dados do MakeHuman, CC0 1.0, montados por `ferramentas/boneco.py` e comprimidos por `ferramentas/apertar.mjs`. Animações dos pedestres: Quaternius (https://quaternius.com), CC0 1.0. Uso comercial livre.
 
 Movimento do jogador (`modelos/movimentos.glb`, montado por `ferramentas/movimento.py`): gravações de pessoas reais do CMU Graphics Lab Motion Capture Database (http://mocap.cs.cmu.edu, uso livre) e do 100STYLE Dataset, de Ian Mason, licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adaptadas ao nosso boneco. O crédito do 100STYLE é obrigatório: fica aqui e no mapa do jogo.
+
+Vozes (`sons/`, gravadas por `ferramentas/vozes.py`): Kokoro-82M, de hexgrad (Apache 2.0, https://huggingface.co/hexgrad/Kokoro-82M). Ao criar ou mudar uma fala no código, rode a ferramenta de novo; fala sem gravação aparece só no balão.

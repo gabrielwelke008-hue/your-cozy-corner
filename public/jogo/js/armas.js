@@ -116,6 +116,7 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
     espera = Math.max(0, espera - dt); abre = Math.max(0, abre - dt * 2.4); A.mira = Math.max(0, A.mira - dt); const a = naMao(); { const v = Math.hypot(J.vx, J.vz), q = (mirar ? 0 : .7) + Math.min(1.4, v * (mirar ? .18 : .26)) + (J.chao ? 0 : 1.2) - (postura?.baixo || 0) * .35; anda += (Math.max(mirar ? -.55 : 0, q) - anda) * (1 - Math.exp(-11 * dt)); }
     desliza = a?.id === 'doze' ? Math.sin(Math.PI * X((ARMAS.doze.cadencia - espera - .25) / .45, 0, 1)) * (espera > 0 ? 1 : 0) : 0; if (a?.id === 'doze' && espera > 0 && espera + dt >= .55 && espera < .55) som.pano();
     if (A.recarga > 0) { if (!a) A.recarga = 0; else if ((A.recarga -= dt) <= 0) { const n = Math.min(ARMAS[a.id].pente - a.pente, A.balas[a.id]); a.pente += n; A.balas[a.id] -= n; } }
+    if (a && a.pente <= 0 && A.recarga <= 0 && espera <= 0 && A.balas[a.id] > 0) recarregar();
     if (!segura) seco = false; if (!a || !livre) return; if (segura) A.mira = mirar ? .3 : 1.6; else if (mirar) A.mira = Math.max(A.mira, .2);
     if (segura && espera <= 0 && A.recarga <= 0 && m > .72) { if (a.pente > 0) { disparar(a, J, aberta()); abre = Math.min(2.2, abre + .22); } else if (A.balas[a.id] > 0) recarregar(); else if (!seco) { seco = true; som.clique(); espera = .3; return 'vazia'; } }
   }
