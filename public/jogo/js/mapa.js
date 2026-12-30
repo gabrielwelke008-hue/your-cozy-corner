@@ -1,6 +1,6 @@
 // Mapa grande: abre tocando no radar (ou tecla M). Arrasta, aproxima, filtra por tipo e marca destino.
 export const TIPOS = {
-  posto: ['Posto', 'P', '#f0b13c'], delegacia: ['Delegacia', 'D', '#5a96ff'], armas: ['Armas', 'A', '#e2502f'], comida: ['Lanche', 'L', '#5cc27a'], farmacia: ['Farmácia', 'F', '#f3ede0'], roupas: ['Roupas', 'R', '#6aa9e8'], outras: ['Outras lojas', 'O', '#b79be0'], campo: ['Campo de tiro', 'T', '#7fd0c0'],
+  casa: ['Casa', 'C', '#8fd46a'], posto: ['Posto', 'P', '#f0b13c'], delegacia: ['Delegacia', 'D', '#5a96ff'], armas: ['Armas', 'A', '#e2502f'], comida: ['Lanche', 'L', '#5cc27a'], farmacia: ['Farmácia', 'F', '#f3ede0'], roupas: ['Roupas', 'R', '#6aa9e8'], outras: ['Outras lojas', 'O', '#b79be0'], campo: ['Campo de tiro', 'T', '#7fd0c0'],
 };
 export const tipoDe = (n, entra) => n === 'ARMAS' ? 'armas' : n === 'FARMÁCIA' ? 'farmacia' : n === 'ROUPAS' ? 'roupas' : entra ? 'comida' : 'outras';
 const nomeBonito = n => n[0] + n.slice(1).toLowerCase();
@@ -18,7 +18,7 @@ export function criarMapa({ fundo, lado, lugares, onde, carros, policia, aoFecha
     const q = policia(); for (const r of q.quentes) { g.fillStyle = 'rgba(226,60,40,.26)'; g.fillRect(px(r.x - r.lado / 2), py(r.z - r.lado / 2), r.lado * z, r.lado * z); } if (q.busca) { g.beginPath(); g.arc(px(q.busca.x), py(q.busca.z), q.busca.r * z, 0, 7); g.fillStyle = 'rgba(80,140,255,.22)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#7fb0ff'; g.stroke(); }
     // os mais próximos de cada tipo ganham pino e nome; os outros, só um ponto
     const vis = lugares.filter(l => liga[l.tipo]).map(l => ({ l, d: dist(l), x: px(l.x), y: py(l.z) })).sort((a, b) => a.d - b.d), conta = {}, usados = [], livre = (x, y, w, h) => !usados.some(u => x < u[0] + u[2] && x + w > u[0] && y < u[1] + u[3] && y + h > u[1]), grandes = [];
-    for (const v of vis) { const raro = v.l.tipo === 'posto' || v.l.tipo === 'delegacia' || v.l.tipo === 'campo' || v.l.tipo === 'armas', n = conta[v.l.tipo] = (conta[v.l.tipo] || 0) + 1; if (v.x < -20 || v.y < -20 || v.x > W + 20 || v.y > H + 20) continue; if (raro || n <= 3 || z > 1.9) grandes.push(v); else pino(v.x, v.y, '', TIPOS[v.l.tipo][2], 3.5); }
+    for (const v of vis) { const raro = v.l.tipo === 'casa' || v.l.tipo === 'posto' || v.l.tipo === 'delegacia' || v.l.tipo === 'campo' || v.l.tipo === 'armas', n = conta[v.l.tipo] = (conta[v.l.tipo] || 0) + 1; if (v.x < -20 || v.y < -20 || v.x > W + 20 || v.y > H + 20) continue; if (raro || n <= 3 || z > 1.9) grandes.push(v); else pino(v.x, v.y, '', TIPOS[v.l.tipo][2], 3.5); }
     for (const v of grandes.slice().reverse()) pino(v.x, v.y, TIPOS[v.l.tipo][1], TIPOS[v.l.tipo][2], 10);
     if (o.destino) { const a = px(o.destino.x), b = py(o.destino.z); g.setLineDash([8, 6]); g.lineWidth = 3; g.strokeStyle = '#6fe0ff'; g.beginPath(); g.moveTo(px(j.x), py(j.z)); g.lineTo(a, b); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(a, b, 15, 0, 7); g.stroke(); usados.push(rotulo(`${nomeBonito(o.destino.nome)}, ${Math.round(dist(o.destino))} m`, a, b - 27)); }
     for (const v of grandes) { const t = nomeBonito(v.l.nome); g.font = '600 14px Barlow, sans-serif'; const w = g.measureText(t).width + 12; if (v.l !== o.destino && livre(v.x - w / 2, v.y + 12, w, 20)) usados.push(rotulo(t, v.x, v.y + 22)); }

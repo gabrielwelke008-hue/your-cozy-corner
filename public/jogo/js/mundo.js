@@ -158,7 +158,7 @@ export function criarMundo(cena, dirSol) {
     }
   }
 
-  let campo = null; const becos = [];
+  let campo = null, casa = null; const becos = [];
   for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
     const X = i * P, Z = j * P, fora = Math.max(Math.abs(i), Math.abs(j)) === N, temPosto = eh(M.postos, i, j), alto = Math.max(0, 1 - Math.hypot(i - M.centro[0], j - M.centro[1]) / 2.3); setor = setorDe(i, j);
     caixa('guia', X, 0, Z, M.quadra, ALT, M.quadra, 3, 'calcada');
@@ -176,7 +176,7 @@ export function criarMundo(cena, dirSol) {
     } else { const eCampo = i === M.campo[0] && j === M.campo[1], guarda = [vagas, mapa, zonas, lojas].map(l => l.length); const eDel = eh(M.delegacias, i, j), listas = [vagas, mapa, zonas, lojas]; if (eCampo) { semSolido = true; setor = 'descarta'; } for (const s of [-1, 1]) { const antesD = eDel && s > 0 && listas.map(l => l.length); if (antesD) { semSolido = true; setor = 'descarta'; } // duas fileiras de prédios e um beco no meio
       if (temPosto && s > 0) { posto(X, Z); continue; }
       let x = X - 19, arma = s > 0 && eh(M.armas, i, j); const larg = um([[11, 9, 10, 8], [13, 12, 13], [9, 14, 15], [12, 9, 17]]);
-      for (const w of larg) { const d = entre(12.5, 15); predio(x + w / 2, Z + s * (19 - d / 2), w - (R() < .3 ? .9 : .02), d, Math.floor(entre(0, 4.4) + alto * entre(4, 11) + (fora ? entre(0, 3) : 0)), s, arma ? 0 : -1); arma = false; x += w; }
+      for (const w of larg) { const d = entre(12.5, 15), eCasa = !casa && Math.abs(i) + Math.abs(j) === 1 && !eCampo && !eDel && w >= 12, antesC = eCasa && listas.map(l => l.length); if (eCasa) { semSolido = true; setor = 'descarta'; casa = { x: x + w / 2, z: Z + s * 19, s, w }; } predio(x + w / 2, Z + s * (19 - d / 2), w - (R() < .3 ? .9 : .02), d, Math.floor(entre(0, 4.4) + alto * entre(4, 11) + (fora ? entre(0, 3) : 0)), s, arma ? 0 : -1); arma = false; x += w; if (eCasa) { semSolido = false; setor = setorDe(i, j); listas.forEach((l, q) => l.length = antesC[q]); for (const q in lotes) if (q.endsWith('@descarta')) delete lotes[q]; mapa.push([casa.x, Z + s * 12.8, w, 12.4, 1], [casa.x, Z + s * 10.6, 10.4, 7.8, 5]); } } // um dos lotes é a casa do jogador
       if (!fora) for (let k = 0; k < 2; k++) caixote(X + entre(-16, 16), Z + s * entre(.5, 2.4), entre(.6, 1));
       if (antesD) { semSolido = false; setor = setorDe(i, j); listas.forEach((l, q) => l.length = antesD[q]); for (const q in lotes) if (q.endsWith('@descarta')) delete lotes[q]; delegacia(X, Z); }
     }
@@ -215,11 +215,13 @@ export function criarMundo(cena, dirSol) {
     const x = (RA() - .5) * 720, z = (RA() - .5) * 720, d = distVia(x, z); if (Math.max(Math.abs(x), Math.abs(z)) < 295 || d > -20 || vao(x, z, 15) || [...verdes, ...ficam].some(v => Math.hypot(v[0] - x, v[1] - z) < 5.5)) continue;
     const s = `bosque${Math.floor((x + 400) / 100)}_${Math.floor((z + 400) / 100)}`; verdes.push([x, z, s, -.12, sorte()]); n++; if (RA() < .5) verdes.push([x + 2.2, z + 1.4, s, -.12, 'arbusto']);
   }
+  for (const l of [verdes, ficam]) for (let i = l.length; i--;) if (Math.abs(l[i][0] - casa.x) < 6.5 && Math.abs(l[i][1] - casa.z) < 5) l.splice(i, 1); // nada tapando a frente da casa
   setores.push(...plantar(cena, verdes, dirSol, solido)); setores.push(...palmeiras(cena, ficam, R, dirSol));
   const relva = FX.grama(cena, [[-10.2, -10.2, 16.4, 16.4], [-10.2, 10.2, 16.4, 16.4], [10.2, 10.2, 16.4, 16.4], [2.4, -10.2, .7, 16.4]]);
   // letreiros e lâmpadas seguem a hora
   for (const n of ['lojas', 'lojas2', 'luz', 'placas']) { const m = mats[n], f = m.emissiveIntensity; brilhos.push(() => m.emissiveIntensity = f * (n === 'placas' ? 1 : FX.clima.aceso.value)); }
-  return { postes: [...postes, ...via.postes], brilhar() { for (const f of brilhos) f(); via.lampada.color.setRGB(5, 3.6, 2).multiplyScalar(Math.max(.12, FX.clima.aceso.value * .7)); }, mapa, zonas, lojas, vagas, relva, campo, becos, longe(x, z, nada) { for (const m of setores) { const c = m.boundingSphere || m.geometry.boundingSphere; m.visible = !nada && Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = !nada && Math.hypot(x, z) < 85; via.atualizar(nada ? 0 : x, nada ? 0 : z); } };
+  { const { x, z, s } = casa; zonas.push({ tipo: 'casa', nome: 'CASA', x: x + s * 2.25, z: z + s * 1.2 }); postes.push({ x: x + s * 1.2, y: 2.9, z: z - s * 2.6, chao: ALT, r: 3.4, k: .2 }); vagas.push([x - s * 3.35, z - s * 2.1, s > 0 ? 0 : Math.PI, 'sedan']); }
+  return { casa, postes: [...postes, ...via.postes], brilhar() { for (const f of brilhos) f(); via.lampada.color.setRGB(5, 3.6, 2).multiplyScalar(Math.max(.12, FX.clima.aceso.value * .7)); }, mapa, zonas, lojas, vagas, relva, campo, becos, longe(x, z, nada) { for (const m of setores) { const c = m.boundingSphere || m.geometry.boundingSphere; m.visible = !nada && Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = !nada && Math.hypot(x, z) < 85; via.atualizar(nada ? 0 : x, nada ? 0 : z); } };
 }
 
 function palmeiras(cena, pos, R, dirSol) {

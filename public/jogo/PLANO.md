@@ -84,4 +84,5 @@ Próximo do mapa:
 - Agachar ao lado de carro ou mureta já se escora (sem botão). Trânsito dá seta e entra devagar.
 - Farol liga/desliga (botão ou L): `J.visivel` muda o alcance da visão da polícia e das câmeras.
 - Fome 45 min; consumo por carro (`gasto`).
-- Próximos: casa do jogador (terreno de uns 100 m², dois andares), loja de roupas com peças, personagem novo.
+- `casa.js`: casa do jogador perto da praça (letra C). Dois andares, porta, escada (`rampa`), varanda, carro na garagem. Dormir, comer, guarda-roupa, TV. Sólidos do andar de cima ficam em lista própria com `y0`.
+- Próximos: loja de roupas com peças, personagem novo.
