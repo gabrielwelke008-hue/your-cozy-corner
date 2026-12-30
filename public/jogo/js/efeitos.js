@@ -103,7 +103,7 @@ export function criarImagem(r, cena, cam, dirSol, ocultar) {
       if (!o.nivel) { r.setRenderTarget(null); r.render(cena, cam); return; }
       r.setRenderTarget(A); r.render(cena, cam);
       claro.uniforms.p.value.set(1 / (w4 * 4), 1 / (h4 * 4)); pinta(claro, A.texture, B[0]);
-      sp.copy(cam.position).addScaledVector(dirSol, 100).project(cam); cam.getWorldDirection(d); const f = Math.max(0, d.dot(dirSol)); fim.uniforms.fr.value = Math.pow(f, 3) * C.imagem.raios;
+      sp.copy(cam.position).addScaledVector(dirSol, 100).project(cam); cam.getWorldDirection(d); const f = Math.max(0, d.dot(dirSol)); fim.uniforms.fr.value = o.dentro ? 0 : Math.pow(f, 3) * C.imagem.raios;
       raios.uniforms.s.value.set(sp.x * .5 + .5, sp.y * .5 + .5); if (f > .1) pinta(raios, B[0].texture, B[2]);
       for (const e of [1, 2.2]) { borra.uniforms.p.value.set(e / w4, 0); pinta(borra, B[0].texture, B[1]); borra.uniforms.p.value.set(0, e / h4); pinta(borra, B[1].texture, B[0]); }
       fim.uniforms.b.value = B[0].texture; fim.uniforms.g.value = B[2].texture; pinta(fim, A.texture, null);

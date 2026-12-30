@@ -16,17 +16,20 @@
 ## Mapa
 - [x] Árvores de copa: oitis, ipês amarelos e rosas, arbustos, bosque entre a cidade e a rodovia
 - [x] 6 postos, cada um com conveniência (comida)
-- [x] 5 lojas de armas no mapa  - [ ] comprar nelas
+- [x] 5 lojas de armas no mapa, com interior e compra no balcão
+- [x] Lojas de comida com interior (conveniência, padaria, mercadinho, lanches): comprar lanche e assaltar o caixa
 
 ## Boneco
 - [x] Fome: precisa comer
 
 ## Armas (regras de realismo)
-- [ ] Arma longa (fuzil, 12) nunca some: ou na mão, ou na bandoleira, nas costas, sempre visível
-- [ ] Nada de sacar fuzil ou bazuca "do nada" como em GTA
-- [ ] Guardar armas no porta-malas ou dentro do carro, ou em um lugar físico
-- [ ] Só arma pequena pode ir escondida (a confirmar com o dono)
+- [x] Pistola, calibre 12 e fuzil. Arma longa nunca some: na mão ou na bandoleira, nas costas, sempre visível (na moto também)
+- [x] Só uma arma longa e uma pistola com o boneco; o resto vai no porta-malas (4 vagas)
+- [x] Pistola escondida na cintura (escolha minha, o dono pode mudar)
+- [x] Nada de bazuca do nada
+- [ ] Dano no jogador, colete, atirar de dentro do carro, estragar carro a tiro
 
 ## Polícia
+- [ ] Tiro e assalto devem chamar a polícia
 - [ ] Até 6 estrelas; rastreio e níveis: o dono vai passar as regras
 - [ ] Perseguição equilibrada com os limites de velocidade acima

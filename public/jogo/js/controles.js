@@ -23,10 +23,13 @@ export function criarControles(area) {
   e.gas = e.freio = e.mao = false; for (const [id, k] of [['gas', 'gas'], ['freio', 'freio'], ['mao', 'mao']]) { const b = $(id), v = q => { e['b' + k] = q; b.classList.toggle('on', q); }; b.addEventListener('pointerdown', p => { p.preventDefault(); try { b.setPointerCapture(p.pointerId); } catch {} v(true); e.mexeu = true; }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => v(false)); }
   e.soltar = () => { for (const k of ['gas', 'freio', 'mao']) { e['b' + k] = false; $(k).classList.remove('on'); } };
   botao('acao', () => e.acao = true);
-  botao('pular', () => e.pulo = .14); botao('soco', () => e.soco = true);
-  addEventListener('keydown', k => { if (/^(Arrow|Space)/.test(k.code)) k.preventDefault(); if (k.repeat) return; tecla[k.code] = 1; if (k.code === 'Space') e.pulo = .14; if (k.code === 'KeyF') e.soco = true; if (k.code === 'KeyE') e.acao = true; });
+  botao('pular', () => e.pulo = .14); botao('soco', () => e.soco = true); botao('arma', () => e.troca = true); botao('recarga', () => e.recarrega = true);
+  // segurar atira; arrastar com o mesmo dedo mira
+  { const b = $('soco'); let d = null; b.addEventListener('pointerdown', p => { try { b.setPointerCapture(p.pointerId); } catch {} e.batira = true; d = { id: p.pointerId, ...ponto(p) }; }); b.addEventListener('pointermove', p => { if (d?.id !== p.pointerId) return; const t = ponto(p), s = CONFIG.camera.sensibilidade * .8; e.yaw -= (t.x - d.x) * s; e.pitch = Math.max(-.5, Math.min(1.1, e.pitch + (t.y - d.y) * s * .8)); d.x = t.x; d.y = t.y; e.olhou = performance.now(); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { e.batira = false; d = null; }); }
+  addEventListener('keydown', k => { if (/^(Arrow|Space)/.test(k.code)) k.preventDefault(); if (k.repeat) return; tecla[k.code] = 1; if (k.code === 'Space') e.pulo = .14; if (k.code === 'KeyF') e.soco = true; if (k.code === 'KeyQ') e.troca = true; if (k.code === 'KeyR') e.recarrega = true; if (k.code === 'Escape') e.fecha = true; if (k.code === 'KeyE') e.acao = true; });
   addEventListener('keyup', k => { tecla[k.code] = 0; }); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0; zera(); cam = null; }); addEventListener('contextmenu', k => k.preventDefault());
   e.ler = () => {
+    e.atira = !!(e.batira || tecla.KeyF);
     e.gas = !!(e.bgas || tecla.KeyW || tecla.ArrowUp); e.freio = !!(e.bfreio || tecla.KeyS || tecla.ArrowDown); e.mao = !!(e.bmao || tecla.Space); e.vira = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0) || (Math.abs(e.jx) < .1 ? 0 : Math.sign(e.jx) * Math.pow(Math.abs(e.jx), 1.3));
     let x = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0), y = (tecla.KeyS || tecla.ArrowDown ? 1 : 0) - (tecla.KeyW || tecla.ArrowUp ? 1 : 0), l = Math.hypot(x, y);
     if (l) { x /= l; y /= l; e.mexeu = true; e.x = x; e.y = y; e.forca = 1; e.corre = !!(tecla.ShiftLeft || tecla.ShiftRight); return; }

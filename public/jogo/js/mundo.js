@@ -61,7 +61,7 @@ export function criarMundo(cena, dirSol) {
     caixa(P, x, y, z, w, t, d, 4, null);
     const n = esp >= 0 ? esp : ultima = (ultima + 1 + Math.floor(R() * (T.LOJAS.length - 2))) % T.LOJAS.length, zf = z + frente * (d / 2 + .03), lw = Math.min(w - .8, 8.4), NL = esp >= 0 ? 2 : 4, u = (n % 2) / 2, v = 1 - ((n >> 1) + 1) / NL, s = frente;
     face(esp >= 0 ? 'lojas2' : 'lojas', V(x - s * lw / 2, y, zf), V(x + s * lw / 2, y, zf), V(x + s * lw / 2, y + t - .15, zf), V(x - s * lw / 2, y + t - .15, zf), u + .002, v + .002, u + .498, v + 1 / NL - .002);
-    if (esp >= 0) zonas.push({ tipo: esp ? 'conveniencia' : 'armas', x, z: zf + s * 1.6 });
+    const ramo = esp === 0 ? 'armas' : esp === 1 || n >= 1 && n <= 3 ? 'conveniencia' : null; if (ramo) zonas.push({ tipo: ramo, nome: esp >= 0 ? T.LOJAS2[n][0] : T.LOJAS[n][0], x, z: zf + s * 1.6, s });
     if (R() < .7) { const o = 'toldo' + Math.floor(R() * 4), y1 = y + 2.95, y0 = y + 2.45, zz = zf + s * 1.5; face(o, V(x - s * lw / 2, y0, zz), V(x + s * lw / 2, y0, zz), V(x + s * lw / 2, y1, zf), V(x - s * lw / 2, y1, zf), 0, 0, 1, 1); face(o, V(x - s * lw / 2, y0 - .22, zz), V(x + s * lw / 2, y0 - .22, zz), V(x + s * lw / 2, y0, zz), V(x - s * lw / 2, y0, zz), 0, 0, 1, 1); }
     caixa('guia', x, y + t, z, w + .3, .22, d + .3);
     if (andares) { // janelas sempre inteiras

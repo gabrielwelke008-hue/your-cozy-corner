@@ -16,6 +16,15 @@ export const CONFIG = {
   pedestres: 16,
   transito: 10,
   transitoVia: 18,
+  // saque: segundos para tirar das costas ou da cintura. abre: quanto o tiro espalha. caixaBalas/precoBalas: munição na loja
+  armas: {
+    pistola: { nome: 'Pistola', onde: 'Vai escondida na cintura', preco: 350, longa: false, pente: 12, dano: 40, chumbos: 1, cadencia: .24, abre: .006, coice: .012, alcance: 90, recarga: 1.3, saque: .55, caixaBalas: 24, precoBalas: 30 },
+    doze: { nome: 'Calibre 12', onde: 'Fica nas costas, sempre à vista', preco: 900, longa: true, pente: 6, dano: 18, chumbos: 8, cadencia: .85, abre: .032, coice: .04, alcance: 45, recarga: 2.4, saque: .95, caixaBalas: 12, precoBalas: 60 },
+    fuzil: { nome: 'Fuzil', onde: 'Fica nas costas, sempre à vista', preco: 1800, longa: true, pente: 30, dano: 36, chumbos: 1, cadencia: .115, abre: .011, coice: .009, alcance: 140, recarga: 2, saque: .95, caixaBalas: 30, precoBalas: 90 },
+  },
+  portaMalas: 4,
+  lanches: [['Pão de queijo', 8, 20], ['Coxinha', 12, 32], ['Refrigerante', 7, 14], ['Marmita', 25, 75]], // nome, preço, quanto mata da fome
+  assalto: { segundos: 6, conveniencia: [120, 280], armas: [300, 600], esperaMinutos: 5 },
   vida: { dinheiro: 500, fomeMinutos: 14, lanche: 15, litro: 3 },
   roubo: { trancados: 0.6, arrombar: 3, ligacao: 2, puxar: 1.3 }, // segundos
   qualidade: { nivel: 2, dprMax: 1.5, sombra: 2048, grama: 11000, amostras: 4, visao: 290, folhas: 17, carroFino: 60 },

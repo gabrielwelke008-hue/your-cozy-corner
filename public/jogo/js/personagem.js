@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { CONFIG } from './config.js';
-import { volta, chaoEm } from './mundo.js';
+import { volta, chaoEm, perto } from './mundo.js';
 
 const carregador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export const carregar = url => carregador.loadAsync(url);
@@ -30,6 +30,20 @@ export function unir(raiz) {
   const u = new THREE.SkinnedMesh(G, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78 })); ref.parent.add(u); u.position.copy(ref.position); u.quaternion.copy(ref.quaternion); u.scale.copy(ref.scale); u.bind(new THREE.Skeleton(B, BI), ref.bindMatrix); u.castShadow = u.receiveShadow = true; u.frustumCulled = false; for (const m of ms) m.removeFromParent(); raiz.updateMatrixWorld(true); return u;
 }
 
+// Gira um osso até ele apontar para o filho na direção dada (no mundo).
+const w1 = new THREE.Vector3(), w2 = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+export function apontar(o, filho, dir) {
+  o.getWorldPosition(w1); filho.getWorldPosition(w2); qb.setFromUnitVectors(w2.sub(w1).normalize(), dir); o.parent.getWorldQuaternion(qa); o.quaternion.premultiply(qa).premultiply(qb).premultiply(qa.invert()); o.updateMatrixWorld(true);
+}
+// Atendente de loja: parado, mãos para cima (susto = 0 a 1) ou escondido atrás do balcão.
+export function criarAtendente(gltf, camisa) {
+  const m = clone(gltf.scene), g = new THREE.Group(); g.add(m); pintar(m, { Shirt: camisa, Skin: 0x9a6a48, Pants: 0x24242a, Hair: 0x1a120d }); unir(m); m.scale.multiplyScalar(1.74 / 4.83); const mix = new THREE.AnimationMixer(m); mix.clipAction(gltf.animations.find(a => /Man_Idle$/.test(a.name))).play(); const o = {}; m.traverse(b => { if (b.isBone) o[b.name] = b; }); const d = new THREE.Vector3(); let k = 0, e = 0;
+  return { g, estado: 'normal', atualizar(dt) {
+    k += ((this.estado === 'rendido' ? 1 : 0) - k) * (1 - Math.exp(-9 * dt)); e += ((this.estado === 'escondido' ? 1 : 0) - e) * (1 - Math.exp(-6 * dt)); mix.update(dt); m.position.y = -e * 1.05; m.visible = e < .97; if (k < .02) return; g.updateMatrixWorld(true);
+    for (const l of 'LR') { const s = l === 'L' ? 1 : -1, a = g.rotation.y; for (const [n, f, x, y] of [['UpperArm', 'LowerArm', .85, .3], ['LowerArm', 'Palm', .15, 1]]) { o[n + l].getWorldPosition(w1); o[f + l].getWorldPosition(w2); w2.sub(w1).normalize(); d.set(Math.cos(a) * s * x + Math.sin(a) * .25, y, -Math.sin(a) * s * x + Math.cos(a) * .25).normalize().lerp(w2, 1 - k).normalize(); apontar(o[n + l], o[f + l], d.clone()); } }
+  } };
+}
+
 export class Personagem {
   constructor(gltf) {
     const C = CONFIG.jogador; this.grupo = new THREE.Group(); this.grupo.rotation.order = 'YXZ'; this.modelo = gltf.scene; this.grupo.add(this.modelo);
@@ -46,6 +60,13 @@ export class Personagem {
   }
   soco() { const s = this.socos[this.lado ^= 1]; if (this.socos.some(x => x.isRunning() && x.time < .4)) return; s.reset().setEffectiveWeight(6).setEffectiveTimeScale(1.5).fadeIn(.05).play(); this.socoT = .5; }
 
+  // Leva a mão até um ponto do mundo, dobrando o cotovelo (peso 0 a 1).
+  braco(s, alvo, peso) {
+    const u = this.osso['UpperArm' + s], l = this.osso['LowerArm' + s], p = this.osso['Wrist' + s], a = u.getWorldPosition(new THREE.Vector3()), b = l.getWorldPosition(new THREE.Vector3()), c = p.getWorldPosition(new THREE.Vector3()), t = c.clone().lerp(alvo, peso), la = a.distanceTo(b), lb = b.distanceTo(c), d = t.clone().sub(a), D = Math.min(d.length(), (la + lb) * .995); d.normalize(); t.copy(a).addScaledVector(d, D);
+    const polo = new THREE.Vector3(s === 'L' ? .7 : -.7, -1, -.25).transformDirection(this.grupo.matrixWorld); polo.addScaledVector(d, -polo.dot(d)).normalize(); const cs = THREE.MathUtils.clamp((la * la + D * D - lb * lb) / (2 * la * D), -1, 1), e = a.clone().addScaledVector(d, la * cs).addScaledVector(polo, la * Math.sqrt(1 - cs * cs));
+    apontar(u, l, e.clone().sub(a).normalize()); l.getWorldPosition(b); apontar(l, p, t.sub(b).normalize());
+  }
+
   // Dobra um osso em torno do eixo direito do boneco (radianos; positivo = para a frente/baixo).
   dobra(nome, ang, eixo = this.eixoX) {
     const o = this.osso[nome]; if (!o || Math.abs(ang) < 1e-4) return; o.parent.getWorldQuaternion(q1); q2.setFromAxisAngle(eixo, ang);
@@ -59,7 +80,7 @@ export class Personagem {
     for (const s of 'LR') { const l = s === 'L' ? 1 : -1; this.dobra('UpperLeg' + s, -1.12); this.dobra('UpperLeg' + s, l * .2, eixoZ); this.dobra('LowerLeg' + s, 1.55); const f = this.osso['Foot' + s]; m1.copy(f.parent.matrixWorld).invert().multiply(this.osso['LowerLeg' + s].matrixWorld).multiply(pe[s]).decompose(f.position, f.quaternion, f.scale); f.updateMatrixWorld(true); this.dobra('Foot' + s, -.35); }
     this.dobra('Abdomen', .42); this.dobra('Neck', -.35); for (const s of 'LR') { this.dobra('UpperArm' + s, -1.15); this.dobra('LowerArm' + s, -.25); }
   }
-  atualizar(dt, vel, noChao, vy, giro) {
+  atualizar(dt, vel, noChao, vy, giro, re = 1) {
     const C = CONFIG.jogador, w = this.peso, meio = C.andar * 1.25;
     const correr = THREE.MathUtils.smoothstep(vel, meio, C.correr * .75), andar = THREE.MathUtils.clamp(vel / (C.andar * .7), 0, 1) * (1 - correr);
     w.andar = suave(w.andar, andar, 14, dt); w.correr = suave(w.correr, correr, 14, dt);
@@ -67,7 +88,7 @@ export class Personagem {
     // andar e correr dividem a mesma fase: o pé não troca no meio da transição
     const da = this.a.andar.getClip().duration, dc = this.a.correr.getClip().duration;
     const cad = correr > .5 ? vel / PASSO.correr / dc : Math.max(vel, .4) / PASSO.andar / da;
-    this.fase = (this.fase + dt * cad * (noChao ? 1 : .25)) % 1; this.a.andar.time = this.fase * da; this.a.correr.time = this.fase * dc; this.a.andar.timeScale = this.a.correr.timeScale = 0;
+    this.fase = (this.fase + dt * cad * re * (noChao ? 1 : .25) + 1) % 1; this.a.andar.time = this.fase * da; this.a.correr.time = this.fase * dc; this.a.andar.timeScale = this.a.correr.timeScale = 0;
     if (this.socoT > 0 && (this.socoT -= dt) <= 0) this.socos.forEach(s => s.isRunning() && s.fadeOut(.15));
     // o mixer só regrava o que mudou: devolve a pose limpa antes, para os ajustes não se acumularem
     for (const [o, q, v] of this.limpa) { o.quaternion.copy(q); o.position.copy(v); }
@@ -100,12 +121,17 @@ export function criarPedestres(cena, gltf) {
     m.scale.multiplyScalar((1.68 + (i * 37 % 10) / 60) / 4.83); const mix = new THREE.AnimationMixer(m); const aa = mix.clipAction(anda), ac = mix.clipAction(cai); ac.setLoop(THREE.LoopOnce); ac.clampWhenFinished = true; aa.play(); mix.update(i * .37); cena.add(g);
     const [a, b] = Q[i % 5]; lista.push({ malha, aa, ac, g, mix, cx: a * P, cz: b * P, s: i * 47, d: i % 2 ? 1 : -1, v: 1.25 + (i % 4) * .1 });
   }
-  return { lista, expulsar(x, z, a, j) { const p = lista.filter(p => !p.fuga).sort((a, b) => Math.hypot(b.x - j.x, b.z - j.z) - Math.hypot(a.x - j.x, a.z - j.z))[0]; if (!p) return; p.chao = 0; p.fuga = { a }; p.x = x; p.z = z; p.g.visible = true; p.g.position.set(x, chaoEm(x, z), z); p.g.rotation.y = a; this.derrubar(p); p.chao = 1.6; }, derrubar(p) { if (p.chao > 0) return; p.chao = 6; p.ac.reset().play(); p.aa.crossFadeTo(p.ac, .12); }, atualizar(dt, j) {
+  return { lista, expulsar(x, z, a, j) { const p = lista.filter(p => !p.fuga && !p.morto).sort((a, b) => Math.hypot(b.x - j.x, b.z - j.z) - Math.hypot(a.x - j.x, a.z - j.z))[0]; if (!p) return; p.chao = 0; p.fuga = { a }; p.x = x; p.z = z; p.g.visible = true; p.g.position.set(x, chaoEm(x, z), z); p.g.rotation.y = a; this.derrubar(p); p.chao = 1.6; }, 
+    ferir(p, dano, j) { p.vida = (p.vida ?? 100) - dano; if (p.vida <= 0) { this.derrubar(p); p.chao = 16; p.morto = true; } else p.fuga = { a: Math.atan2(p.x - j.x, p.z - j.z) }; },
+    susto(x, z, raio) { for (const p of lista) { if (p.x === undefined || p.chao > 0 || p.morto) continue; const d = Math.hypot(p.x - x, p.z - z); if (d < raio) p.fuga = { a: Math.atan2(p.x - x, p.z - z) + (Math.random() - .5) * .7 }; } },
+    derrubar(p) { if (p.chao > 0) return; p.chao = 6; p.ac.reset().play(); p.aa.crossFadeTo(p.ac, .12); }, atualizar(dt, j) {
     for (const p of lista) {
       if (p.x !== undefined && Math.hypot(p.x - j.x, p.z - j.z) > 120) { p.cx = lim(Math.round(j.x / P) + Math.floor(Math.random() * 3) - 1) * P; p.cz = lim(Math.round(j.z / P) + Math.floor(Math.random() * 3) - 1) * P; p.s = Math.random() * 170; const q = volta(p.cx, p.cz, 20, 1.2, p.s, p.d); if (Math.hypot(q.x - j.x, q.z - j.z) < 35) p.s += 85; }
+      if (p.morto) { p.chao -= dt; p.mix.update(dt); if (p.chao <= 0) { if (Math.hypot(p.x - j.x, p.z - j.z) < 40) p.chao = 3; else { p.morto = false; p.chao = 0; p.vida = 100; p.fuga = null; p.ac.stop(); p.aa.reset().play(); p.x = 1e4; } } continue; }
       if (p.fuga) { p.g.visible = true; // motorista tirado do carro: levanta e corre para longe
         if (p.chao > 0) { p.chao -= dt; p.mix.update(dt); if (p.chao <= 0) { p.aa.reset().play(); p.ac.crossFadeTo(p.aa, .3); } continue; }
-        p.x += Math.sin(p.fuga.a) * 4.3 * dt; p.z += Math.cos(p.fuga.a) * 4.3 * dt; p.g.position.set(p.x, chaoEm(p.x, p.z), p.z); p.g.rotation.y = p.fuga.a; p.mix.update(dt * 2.6); if (Math.hypot(p.x - j.x, p.z - j.z) > 75) { p.fuga = null; p.x = 1e4; } continue; }
+        for (let k = 0; k < 8; k++) { const nx = p.x + Math.sin(p.fuga.a) * .7, nz = p.z + Math.cos(p.fuga.a) * .7; if (!perto(nx, nz).some(b => nx > b.x0 - .25 && nx < b.x1 + .25 && nz > b.z0 - .25 && nz < b.z1 + .25)) break; p.fuga.a += (p.fuga.l ??= Math.random() < .5 ? 1 : -1) * .55; }
+        p.x += Math.sin(p.fuga.a) * 4.3 * dt; p.z += Math.cos(p.fuga.a) * 4.3 * dt; p.g.position.set(p.x, chaoEm(p.x, p.z), p.z); p.g.rotation.y = p.fuga.a; p.mix.update(dt * 2.6); if (Math.hypot(p.x - j.x, p.z - j.z) > 75) { p.fuga = null; p.vida = 100; p.x = 1e4; } continue; }
       if (p.chao > 0) { p.chao -= dt; p.mix.update(dt); if (p.chao <= 0) { p.aa.reset().play(); p.ac.crossFadeTo(p.aa, .4); } continue; }
       const q = volta(p.cx, p.cz, CONFIG.mundo.quadra / 2 - 2.1 - (p.d > 0 ? .8 : 0), 1.2, p.s, p.d), dx = j.x - q.x, dz = j.z - q.z, d2 = dx * dx + dz * dz;
       const para = d2 < 1.4 && dx * Math.sin(q.a) + dz * Math.cos(q.a) > 0; if (!para) p.s += p.v * dt;

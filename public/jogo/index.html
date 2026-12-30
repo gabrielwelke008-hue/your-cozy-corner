@@ -39,6 +39,19 @@ canvas{display:block}
 .car,#giro,#lgas{display:none!important}
 .dirigindo .car{display:block!important}.dirigindo #giro{display:block!important}.dirigindo #lgas{display:flex!important}.dirigindo #pular,.dirigindo #soco{display:none}
 [hidden]{display:none!important}
+#arma{right:122px;bottom:102px;width:66px;height:66px;font-size:14px;line-height:1.1}
+#recarga{right:200px;bottom:34px;width:58px;height:58px;font-size:13px}
+.armado #soco{background:#e2502fcc}
+#mira{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fff8eacc;border-radius:50%;pointer-events:none}#mira::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff5a3c}
+.dirigindo #arma,.dirigindo #recarga,.dirigindo #mira{display:none}
+#balas{font:400 21px/1.2 Anton,Impact,sans-serif;margin-top:5px}
+#fade{position:fixed;inset:0;background:#17120e;opacity:0;pointer-events:none}
+#painel{position:fixed;inset:0;display:grid;place-items:center;background:#17120e99;padding:10px;touch-action:manipulation}
+#painel>div{width:min(720px,100%);max-height:100%;overflow:auto;background:#2a211b;border-radius:14px;padding:14px 16px 16px}
+#painel header{display:flex;align-items:center;gap:14px;margin-bottom:10px}#painel h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0}#pdin{margin-left:auto;font:400 22px/1 Anton,Impact,sans-serif;color:#f0b13c}
+#painel button{font:inherit;color:#fff8ea;border:0;border-radius:10px;min-height:44px;padding:0 12px;background:#e2502f;cursor:pointer}#painel button:disabled{background:#4a3e36;color:#c9bba8}#painel button:focus-visible{outline:3px solid #fff}#painel header button{background:#4a3e36}
+#itens{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#itens section{display:flex;flex-direction:column;gap:6px;background:#3a2e26;border-radius:10px;padding:10px}#itens img{width:100%;height:66px;object-fit:contain}#itens h3{margin:0;font-size:17px;line-height:1.2}#itens p{margin:0 0 auto;font-size:14px;line-height:1.3;color:#dccdb8}
 #dica{position:fixed;left:50%;top:18px;transform:translateX(-50%);max-width:calc(100% - 330px);text-align:center;text-shadow:0 1px 4px #000a;transition:opacity .8s;pointer-events:none}
 #capa{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#4d6f94,#e0a26c 62%,#d2693f);transition:opacity .6s}
 #capa h1{font:400 52px/1.05 Anton,Impact,sans-serif;margin:0}
@@ -56,7 +69,8 @@ canvas{display:block}
 <div id="dica"></div>
 <div id="base"><div id="pino"></div></div>
 <button class="bt" id="som">Som</button>
-<div id="status"><b id="din"></b><label>Fome<i><u id="fome"></u></i></label><label id="lgas">Tanque<i><u id="tanque"></u></i></label></div>
+<div id="status"><b id="din"></b><label>Fome<i><u id="fome"></u></i></label><label id="lgas">Tanque<i><u id="tanque"></u></i></label><div id="balas" hidden></div></div>
+<div id="mira" hidden></div>
 <canvas id="giro" width="300" height="300" aria-label="Velocidade"></canvas>
 <button class="bt" id="graf"><span>Gráfico</span><small id="fps"></small></button>
 <div id="roubo" hidden><span id="rnome"></span><i><u id="rbarra"></u></i></div>
@@ -65,8 +79,12 @@ canvas{display:block}
 <button class="bt car" id="mao">Drift</button>
 <button class="bt car" id="freio">Freio</button>
 <button class="bt car" id="gas">Acelera</button>
+<button class="bt" id="recarga" hidden>Carregar</button>
+<button class="bt" id="arma" hidden>Sacar</button>
 <button class="bt" id="soco">Soco</button>
 <button class="bt" id="pular">Pular</button>
+<div id="fade"></div>
+<div id="painel" hidden><div role="dialog" aria-labelledby="ptit"><header><h2 id="ptit"></h2><span id="pdin"></span><button id="pfecha">Fechar</button></header><div id="itens"></div></div></div>
 <div id="capa"><h1>Jogo do bairro</h1><p id="msg">Carregando o bairro</p><div id="barra"><i></i></div></div>
 </div>
 <script>
