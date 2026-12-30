@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG as C } from './config.js';
+import { VIA, eixo, distVia, mureta } from './rodovia.js';
 import { lataria } from './lataria.js';
 import { sorteio, bola } from './texturas.js';
 import { perto, moveis, volta, chaoEm } from './mundo.js';
@@ -51,7 +52,7 @@ const TIPOS = {
 const CORES = [0x9c2f22, 0x24466b, 0xd9c9a4, 0x2d2b2b, 0x3f6a55, 0xc98a35, 0x7d8a92, 0x5c2542], VIVAS = [0xd3281c, 0xe8a913, 0x1f5fb8, 0xe4e1da, 0x1d1d20, 0x2a8a5a];
 
 export function criarFrota(cena, vagas) {
-  const R = sorteio(21), lista = [], MAX = 90, VER = 170, meshes = {}, molde = { sedan: carro(false), esportivo: carro(true), moto: moto(), esportivoF: carroFino('esportivo'), sedanF: carroFino('sedan') };
+  const R = sorteio(21), lista = [], MAX = 90, VER = 200, meshes = {}, molde = { sedan: carro(false), esportivo: carro(true), moto: moto(), esportivoF: carroFino('esportivo'), sedanF: carroFino('sedan') };
   const inst = (g, m, n, somb) => { const i = new THREE.InstancedMesh(g, m, n); i.frustumCulled = false; i.castShadow = i.receiveShadow = !!somb; i.count = 0; cena.add(i); return i; };
   const tinta = new THREE.MeshStandardMaterial({ roughness: .2, metalness: .3, envMapIntensity: 1.5 }), fosco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .3, envMapIntensity: 1.2 }), luz = new THREE.MeshBasicMaterial({ vertexColors: true });
   for (const t in molde) { const m = molde[t]; meshes[t] = { a: inst(mergeGeometries(m.pintura), tinta, MAX, 1), b: inst(mergeGeometries(m.resto), fosco, MAX, 1), l: inst(mergeGeometries(m.luzes), luz, MAX) }; meshes[t].a.setColorAt(0, new THREE.Color()); meshes[t].l.setColorAt(0, new THREE.Color()); }
@@ -65,11 +66,23 @@ export function criarFrota(cena, vagas) {
   // Trânsito: cada carro dá a volta em uma quadra perto do jogador
   const P = C.mundo.passo, N = C.mundo.raioQuadras, m = P / 2 - 3.1, transito = [];
   for (let i = 0; i < C.transito; i++) { const v = novo(R() < .82 ? 'sedan' : 'esportivo', 0, 1e4, 0); v.rota = { v: 7 }; transito.push(v); }
+  // Rodovia: cada carro tem faixa, sentido e velocidade própria
+  const novoVia = () => { const v = novo(R() < .7 ? 'sedan' : 'esportivo', 0, 1e4, 0); v.rota = { via: true, v: 24, s: null }; transito.push(v); }; for (let i = 0; i < C.transitoVia; i++) novoVia();
+  function andarVia(v, dt, J, dj, sj) {
+    const r = v.rota; if (dj < -130) { if (r.s !== null) { r.s = null; v.x = 0; v.z = 1e4; caixa(v); } return; } const T = VIA.total, delta = q => ((q - sj) % T + T * 1.5) % T - T / 2;
+    if (r.s === null || Math.abs(delta(r.s)) > 235) { const ini = r.s === null; r.dir = R() < .5 ? 1 : -1; r.f = Math.floor(R() * 3); r.max = 29 - r.f * 3 + R() * 3; r.s = null; for (let k = 0; k < 10; k++) { const s = sj + (R() < .7 ? 1 : -1) * Math.sign(Math.cos(J.a - eixo(sj).a) || 1) * (ini ? 50 + R() * 170 : 165 + R() * 60), e = eixo(s), d = -r.dir * VIA.faixas[r.f], x = e.x + e.nx * d, z = e.z + e.nz * d; if (lista.some(o => o !== v && Math.hypot(o.x - x, o.z - z) < 14)) continue; r.s = s; r.v = r.max; break; } if (r.s === null) return; }
+    let alvo = r.preso ? 0 : r.max; const fx = Math.sin(v.a), fz = Math.cos(v.a), olha = (x, z, l, vo) => { const dx = x - v.x, dz = z - v.z, f = dx * fx + dz * fz; if (f > 0 && f < 9 + r.v * 1.15 && Math.abs(dx * fz - dz * fx) < l) alvo = Math.min(alvo, f < 8 ? 0 : vo); };
+    olha(J.x, J.z, 1.7, Math.max(0, (J.vx || 0) * fx + (J.vz || 0) * fz) * .9); for (const o of lista) if ((o.solto || o.rota) && o !== v && Math.abs(o.x - v.x) < 45 && Math.abs(o.z - v.z) < 45) olha(o.x, o.z, 1.7, o.rota ? o.rota.v * .92 : 0);
+    r.v = Math.max(0, r.v + Math.max(-17 * dt, Math.min(3.5 * dt, alvo - r.v))); const e0 = eixo(r.s), d = -r.dir * VIA.faixas[r.f]; r.s += r.dir * r.v * dt * (VIA.raio / (Math.abs(e0.nx * e0.nz) > 1e-4 ? VIA.raio + d : VIA.raio)); const e = eixo(r.s); v.x = e.x + e.nx * d; v.z = e.z + e.nz * d; v.a = e.a + (r.dir < 0 ? Math.PI : 0); v.y = 0; v.dir = 0; v.gira += r.v * dt / .33; caixa(v);
+  }
+  function posVia(x, z) { let m = 0, md = 1e9; for (let i = 0; i < 40; i++) { const s = i * VIA.total / 40, e = eixo(s), d = Math.hypot(e.x - x, e.z - z); if (d < md) { md = d; m = s; } } for (let p = VIA.total / 80; p > .5; p /= 2) for (const q of [-p, p]) { const e = eixo(m + q), d = Math.hypot(e.x - x, e.z - z); if (d < md) { md = d; m += q; } } return m; }
   function sortearRota(v, J, inicio) { for (let k = 0; k < 12; k++) { const cx = Math.max(-N, Math.min(N, Math.round(J.x / P) + Math.floor(R() * 5) - 2)), cz = Math.max(-N, Math.min(N, Math.round(J.z / P) + Math.floor(R() * 5) - 2)); if (transito.some(o => o !== v && o.rota.cx === cx * P && o.rota.cz === cz * P)) continue; const s = R() * 220, p = volta(cx * P, cz * P, m, 4.5, s, -1); if (!inicio && Math.hypot(p.x - J.x, p.z - J.z) < 65) continue; if (lista.some(o => o !== v && Math.hypot(o.x - p.x, o.z - p.z) < 7)) continue; Object.assign(v.rota, { cx: cx * P, cz: cz * P, s, v: 7 }); return; } }
-  function soltar(v) { const i = transito.indexOf(v); if (i >= 0) { transito.splice(i, 1); v.vx = Math.sin(v.a) * v.rota.v; v.vz = Math.cos(v.a) * v.rota.v; v.rota = null; v.solto = true; v.ligado = true; const n = novo(R() < .82 ? 'sedan' : 'esportivo', 0, 1e4, 0); n.rota = { v: 7 }; transito.push(n); } }
+  function soltar(v) { const i = transito.indexOf(v); if (i >= 0) { transito.splice(i, 1); const eraVia = v.rota.via; v.vx = Math.sin(v.a) * v.rota.v; v.vz = Math.cos(v.a) * v.rota.v; v.rota = null; v.solto = true; v.ligado = true; if (eraVia) return novoVia(); const n = novo(R() < .82 ? 'sedan' : 'esportivo', 0, 1e4, 0); n.rota = { v: 7 }; transito.push(n); } }
 
   function trafegar(dt, J) {
+    const dj = distVia(J.x, J.z), sj = dj > -130 ? posVia(J.x, J.z) : 0;
     for (const v of transito) {
+      if (v.rota.via) { andarVia(v, dt, J, dj, sj); continue; }
       const r = v.rota; if (r.cx === undefined || Math.hypot(v.x - J.x, v.z - J.z) > 175) sortearRota(v, J, r.cx === undefined); if (r.cx === undefined) continue;
       const p = volta(r.cx, r.cz, m, 4.5, r.s, -1), fx = Math.sin(p.a), fz = Math.cos(p.a); let alvo = 9; const ve = (x, z, l) => { const dx = x - p.x, dz = z - p.z, f = dx * fx + dz * fz; if (f > 0 && f < 6 + r.v * .7 && Math.abs(dx * fz - dz * fx) < l) alvo = 0; };
       ve(J.x, J.z, 1.9); for (const o of lista) if ((o.solto || o.rota) && o !== v && Math.abs(o.x - p.x) < 16 && Math.abs(o.z - p.z) < 16) ve(o.x, o.z, 2);
@@ -90,7 +103,7 @@ export function criarFrota(cena, vagas) {
       for (const b of perto(px, pz)) { if (b.y < v.y + .3) continue; const qx = Math.max(b.x0, Math.min(px, b.x1)), qz = Math.max(b.z0, Math.min(pz, b.z1)), dx = px - qx, dz = pz - qz, d2 = dx * dx + dz * dz; if (d2 >= r * r) continue; if (d2 > 1e-7) { const d = Math.sqrt(d2); bater(v, px, pz, o, dx / d, dz / d, r - d); } else { const l = [px - b.x0, b.x1 - px, pz - b.z0, b.z1 - pz], i = l.indexOf(Math.min(...l)); bater(v, px, pz, o, [-1, 1, 0, 0][i], [0, 0, -1, 1][i], l[i] + r); } return; }
       for (const u of lista) { if (u === v || Math.abs(u.x - v.x) > 6 || Math.abs(u.z - v.z) > 6) continue; for (const q of [1, -1, 0]) { const ux = u.x + Math.sin(u.a) * q * u.t.c, uz = u.z + Math.cos(u.a) * q * u.t.c, dx = px - ux, dz = pz - uz, d = Math.hypot(dx, dz), s = r + u.t.r; if (d < s && d > 1e-4) { if (u.rota) { if (Math.hypot(v.vx, v.vz) < 1.5) { v.x += dx / d * (s - d); v.z += dz / d * (s - d); continue; } soltar(u); } u.solto = true; bater(v, px, pz, o, dx / d, dz / d, (s - d) * .6, u); u.x -= dx / d * (s - d) * .4; u.z -= dz / d * (s - d) * .4; } } }
     }
-    const L = C.mundo.limite; if (Math.abs(v.x) > L) { v.x = Math.sign(v.x) * L; v.vx *= -.3; } if (Math.abs(v.z) > L) { v.z = Math.sign(v.z) * L; v.vz *= -.3; }
+    for (const k of [1, -1, 0]) { const o = k * v.t.c, px = v.x + Math.sin(v.a) * o, pz = v.z + Math.cos(v.a) * o, m = mureta(px, pz, v.t.r); if (m) { bater(v, px, pz, o, m.nx, m.nz, m.fundo); break; } }
   }
 
   // Direção: e = {gas, freio, mao, x}

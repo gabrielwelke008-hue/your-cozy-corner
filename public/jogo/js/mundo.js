@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG } from './config.js';
 import * as T from './texturas.js';
 import * as FX from './efeitos.js';
+import { criarRodovia, pisoVia } from './rodovia.js';
 
 const M = CONFIG.mundo, MEIA = M.quadra / 2, ALT = 0.16;
 // Colisões: {x0,x1,z0,z1,y}. As fixas ficam em uma grade, para checar só o que está perto.
@@ -11,7 +12,7 @@ const CEL = 24, grade = new Map(), VAZIO = [], chave = (a, b) => a * 1000 + b;
 export const moveis = [];
 export const perto = (x, z) => grade.get(chave(Math.floor(x / CEL), Math.floor(z / CEL))) || VAZIO;
 export function solido(x, z, w, d, y) { const c = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y }, m = 8; for (let a = Math.floor((c.x0 - m) / CEL); a <= Math.floor((c.x1 + m) / CEL); a++) for (let b = Math.floor((c.z0 - m) / CEL); b <= Math.floor((c.z1 + m) / CEL); b++) { const k = chave(a, b); if (!grade.has(k)) grade.set(k, []); grade.get(k).push(c); } return c; }
-export const chaoEm = (x, z) => { const f = v => Math.abs(v - Math.round(v / M.passo) * M.passo) < MEIA; return f(x) && f(z) ? ALT : 0; };
+export const chaoEm = (x, z) => { const f = v => Math.abs(v - Math.round(v / M.passo) * M.passo) < MEIA; const L = (M.raioQuadras + .5) * M.passo; return Math.abs(x) < L && Math.abs(z) < L && f(x) && f(z) ? ALT : pisoVia(x, z); };
 
 export function criarMundo(cena, dirSol) {
   const R = T.sorteio(M.semente), entre = (a, b) => a + R() * (b - a), um = l => l[Math.floor(R() * l.length)];
@@ -23,7 +24,7 @@ export function criarMundo(cena, dirSol) {
   mat('branco', { color: 0xe9e1cf, polygonOffset: true, polygonOffsetFactor: -2 }); mat('amarelo', { color: 0xd9a22e, polygonOffset: true, polygonOffsetFactor: -2 });
   mat('quadraEsporte', { color: 0x9c4a33, polygonOffset: true, polygonOffsetFactor: -1 });
   mat('metal', { color: 0x4b4844, metalness: .6, roughness: .5 }); mat('madeira', { color: 0x7d5a3a }); mat('poste', { color: 0x5b4636 });
-  mat('lojas2', { map: T.lojas(T.LOJAS2, 2), roughness: .6, emissiveMap: T.lojasAcesas(T.LOJAS2, 2), emissive: 0xffffff, emissiveIntensity: 1.6 }); mat('vermelho', { color: 0xb8281c, roughness: .4 }); mat('claro', { color: 0xf0e8d8, roughness: .5 });
+  mat('lojas2', { map: T.lojas(T.LOJAS2, 2), roughness: .6, emissiveMap: T.lojasAcesas(T.LOJAS2, 2), emissive: 0xffffff, emissiveIntensity: 1.6 }); mat('vermelho', { color: 0xb8281c, roughness: .4 }); mat('metalClaro', { color: 0xb9b6ae }); mat('placas', { map: T.placas(), roughness: .6, emissive: 0xffffff, emissiveMap: T.placas(), emissiveIntensity: .35, side: THREE.DoubleSide }); mat('claro', { color: 0xf0e8d8, roughness: .5 });
   mat('luz', { color: 0xfff0c8, emissive: 0xffc070, emissiveIntensity: 5 }); mat('lojas', { map: T.lojas(), roughness: .6, emissiveMap: T.lojasAcesas(), emissive: 0xffffff, emissiveIntensity: 1.5 });
   ['#b8432f', '#2f6a5c', '#d7a23c', '#334d74'].forEach((c, i) => mat('toldo' + i, { color: c, side: THREE.DoubleSide }));
   const ESTILOS = [['#dfc39a', ''], ['#d79a78', ''], ['#a4573f', 'tijolo'], ['#e3dac6', 'faixa'], ['#9db0a4', ''], ['#c9a35e', 'faixa']];
@@ -34,7 +35,7 @@ export function criarMundo(cena, dirSol) {
   let setor = 'geral'; const lote = n => lotes[n + '@' + setor] ??= { c: [], p: [], n: [], u: [], i: [] };
   // quadrilátero a,b,c,d (anti-horário visto de frente)
   // Peças lisas viram um material só, com a cor em cada vértice: bem menos pedidos à placa de vídeo
-  const JUNTA = {}, BR = new THREE.Color(1, 1, 1); for (const n in mats) { const m = mats[n]; if (/^par|^laje$/.test(n)) JUNTA[n] = ['reboco', COR[n]]; else if (/^(branco|amarelo|quadraEsporte)$/.test(n)) JUNTA[n] = ['faixas', m.color]; else if (/^(guia|metal|madeira|poste|toldo\d|vermelho|claro)$/.test(n)) JUNTA[n] = ['lisos', m.color]; }
+  const JUNTA = {}, BR = new THREE.Color(1, 1, 1); for (const n in mats) { const m = mats[n]; if (/^par|^laje$/.test(n)) JUNTA[n] = ['reboco', COR[n]]; else if (/^(branco|amarelo|quadraEsporte)$/.test(n)) JUNTA[n] = ['faixas', m.color]; else if (/^(guia|metal|metalClaro|madeira|poste|toldo\d|vermelho|claro)$/.test(n)) JUNTA[n] = ['lisos', m.color]; }
   mat('reboco', { map: T.reboco('#e6e6e6'), vertexColors: true }); mat('lisos', { vertexColors: true, side: THREE.DoubleSide, roughness: .75 }); mat('faixas', { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2 });
   function face(nome, a, b, c, d, u0, v0, u1, v1) {
     const J = JUNTA[nome], tom = J ? J[1] : BR, L = lote(J ? J[0] : nome), k = L.p.length / 3, n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(d, a)).normalize();
@@ -89,7 +90,7 @@ export function criarMundo(cena, dirSol) {
   }
   const eh = (l, i, j) => l.some(q => q[0] === i && q[1] === j), setorDe = (i, j) => Math.floor((i + M.raioQuadras) / 3) + ',' + Math.floor((j + M.raioQuadras) / 3);
   // Chão e ruas
-  const N = M.raioQuadras, P = M.passo, LADO = (2 * N + 1) * P + 60;
+  const N = M.raioQuadras, P = M.passo, LADO = 576;
   chao('asfalto', 0, 0, LADO, LADO, 0, 9);
   for (let i = -N; i <= N + 1; i++) { // eixo das ruas
     const r = (i - .5) * P;
@@ -135,6 +136,10 @@ export function criarMundo(cena, dirSol) {
   for (const rx of [-1, 1]) { const x = rx * (P / 2 + 7.6 + .9); let ant = null; for (let z = -286; z <= 260; z += 26) { const zz = z + 3; setor = setorDe(rx, Math.max(-N, Math.min(N, Math.round(zz / P)))); if (Math.abs(((zz + P / 2) % P + P) % P - P / 2) > MEIA - 2) { continue; } caixa('poste', x, 0, zz, .26, 9, .26); caixa('poste', x, 8.2, zz, 2, .14, .14); solido(x, zz, .3, .3, 9); if (ant !== null) for (const o of [-.9, 0, .9]) for (let k = 0; k < 10; k++) for (const q of [k / 10, (k + 1) / 10]) fios.push(x + o, 8.4 - 4 * q * (1 - q) * 1.1, ant + (zz - ant) * q); ant = zz; } }
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fios, 3)); cena.add(new THREE.LineSegments(fg, new THREE.LineBasicMaterial({ color: 0x2a2320 })));
 
+  // chapa solta no chão, sempre virada para cima, com textura pela posição no mundo
+  function solto(nome, a, b, c, d, m = 3) { face(nome, a, b, c, d, 0, 0, 1, 1); const J = JUNTA[nome], L = lote(J ? J[0] : nome), k = L.p.length / 3 - 4; L.u.splice(-8); for (const q of [a, b, c, d]) L.u.push(q.x / m, -q.z / m); const s = q => { const [i, j, l] = L.i.slice(q, q + 3).map(v => v * 3); return (L.p[j + 2] - L.p[i + 2]) * (L.p[l] - L.p[i]) - (L.p[j] - L.p[i]) * (L.p[l + 2] - L.p[i + 2]); }, f = L.i.length - 6; if (s(f) + s(f + 3) < 0) L180(J ? J[0] : nome); for (let i = k; i < k + 4; i++) { L.n[i * 3] = L.n[i * 3 + 2] = 0; L.n[i * 3 + 1] = 1; } }
+  const via = criarRodovia(cena, { V, face, caixa, solto, solido, palmas, R, juntar: mergeGeometries, setor: s => setor = s });
+
   const setores = [];
   for (const k in lotes) {
     const n = k.split('@')[0], L = lotes[k], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(L.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(L.u, 2)); if (mats[n].vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(L.c, 3)); g.setIndex(L.i);
@@ -142,7 +147,7 @@ export function criarMundo(cena, dirSol) {
   }
   palmeiras(cena, palmas, R, dirSol);
   const relva = FX.grama(cena, [[-10.2, -10.2, 16.4, 16.4], [-10.2, 10.2, 16.4, 16.4], [10.2, 10.2, 16.4, 16.4], [2.4, -10.2, .7, 16.4]]);
-  return { mapa, zonas, vagas, relva, longe(x, z) { for (const m of setores) { const c = m.geometry.boundingSphere; m.visible = Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = Math.hypot(x, z) < 85; } };
+  return { mapa, zonas, vagas, relva, longe(x, z) { for (const m of setores) { const c = m.geometry.boundingSphere; m.visible = Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = Math.hypot(x, z) < 85; via.atualizar(x, z); } };
 }
 
 function palmeiras(cena, pos, R, dirSol) {
@@ -159,7 +164,7 @@ function palmeiras(cena, pos, R, dirSol) {
   for (const p of pos) (grupos[p[2]] ??= []).push(p);
   for (const l of Object.values(grupos)) { // um grupo por setor: o que está fora da tela não é desenhado
     const tm = new THREE.InstancedMesh(tg, mt, l.length), cm = new THREE.InstancedMesh(copa, mc, l.length);
-    l.forEach(([x, z], i) => { o.position.set(x, ALT, z); o.rotation.y = R() * 6.3; o.scale.setScalar(.85 + R() * .45); o.updateMatrix(); tm.setMatrixAt(i, o.matrix); cm.setMatrixAt(i, o.matrix); solido(x, z, .5, .5, 8); });
+    l.forEach(([x, z, , y = ALT], i) => { o.position.set(x, y, z); o.rotation.y = R() * 6.3; o.scale.setScalar(.85 + R() * .45); o.updateMatrix(); tm.setMatrixAt(i, o.matrix); cm.setMatrixAt(i, o.matrix); solido(x, z, .5, .5, 8); });
     for (const m of [tm, cm]) { m.castShadow = true; m.receiveShadow = m === tm; m.computeBoundingSphere(); cena.add(m); }
   }
 }

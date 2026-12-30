@@ -8,6 +8,7 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/texturas.js` | asfalto, calçada, fachadas, céu (tudo desenhado por código) |
 | `js/mundo.js` | mapa: quarteirões, prédios, palmeiras, postos, lojas de armas |
 | `js/veiculos.js` | carros, motos, velocidade máxima, drift, trânsito |
+| `js/rodovia.js` | via expressa, muretas, placas e mar |
 | `js/lataria.js` | forma curva dos carros |
 | `js/personagem.js` | boneco, animações, pulo, pedestres |
 | `js/controles.js` | joystick, botões, teclado |

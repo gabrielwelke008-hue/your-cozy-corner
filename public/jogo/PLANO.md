@@ -8,7 +8,7 @@
 - [x] Roubar: tirar motorista, arrombar carro trancado (com alarme), ligação direta. O dono vai pesquisar o estilo do GTA 6 para ajustar
 
 - [x] Carros com lataria curva, conta-giros, borrão de velocidade, fininho que rende dinheiro (referência: vídeo de corrida)
-- [ ] Rodovia expressa com várias faixas (a confirmar)
+- [x] Rodovia expressa em anel, à beira-mar, com trânsito e 8 acessos
 
 ## Desempenho
 - [x] Meta: rodar liso em iPhone 14 Pro e em celulares mais simples; níveis leve, médio e alto

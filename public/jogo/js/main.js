@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
 import { ceu } from './texturas.js';
 import { criarMundo, perto, moveis, chaoEm } from './mundo.js';
+import { VIA, eixo, mureta } from './rodovia.js';
 import { criarFrota } from './veiculos.js';
 import { Personagem, carregar, criarPedestres } from './personagem.js';
 import { criarControles } from './controles.js';
@@ -47,7 +48,7 @@ async function iniciar(salvo) {
       else { const l = [J.x - b.x0, b.x1 - J.x, J.z - b.z0, b.z1 - J.z], i = l.indexOf(Math.min(...l)); if (i === 0) J.x = b.x0 - raio; else if (i === 1) J.x = b.x1 + raio; else if (i === 2) J.z = b.z0 - raio; else J.z = b.z1 + raio; }
     }
     for (const p of gente.lista) { const dx = J.x - p.x, dz = J.z - p.z, d = Math.hypot(dx, dz); if (d < .6 && d > .001 && J.y < 1.6) { J.x += dx / d * (.6 - d); J.z += dz / d * (.6 - d); } }
-    const L = C.mundo.limite; J.x = Math.max(-L, Math.min(L, J.x)); J.z = Math.max(-L, Math.min(L, J.z));
+    const m = mureta(J.x, J.z, raio); if (m) { J.x += m.nx * m.fundo; J.z += m.nz * m.fundo; }
   }
   // Distância livre da câmera até a primeira parede
   function livre(o, d, max) {
@@ -55,10 +56,11 @@ async function iniciar(salvo) {
   }
 
   // Radar
-  const mc = document.createElement('canvas'), E = 3, MT = 620; mc.width = mc.height = MT * E; { const g = mc.getContext('2d'); g.fillStyle = '#4b4640'; g.fillRect(0, 0, MT * E, MT * E); g.scale(E, E); g.translate(MT / 2, MT / 2); g.fillStyle = '#a89a84'; const NQ = C.mundo.raioQuadras; for (let i = -NQ; i <= NQ; i++) for (let j = -NQ; j <= NQ; j++) g.fillRect(i * P - H, j * P - H, 2 * H, 2 * H); for (const [x, z, w, d, t] of mundo.mapa) { g.fillStyle = t === 1 ? '#7d8a4a' : t === 3 ? '#c0503a' : '#6f5f4f'; g.fillRect(x - w / 2, z - d / 2, w, d); } }
+  const mc = document.createElement('canvas'), E = 2.5, MT = 800; mc.width = mc.height = MT * E; { const g = mc.getContext('2d'); g.fillStyle = '#2f5568'; g.fillRect(0, 0, MT * E, MT * E); g.scale(E, E); g.translate(MT / 2, MT / 2);
+    g.beginPath(); for (let i = 0; i < 160; i++) { const e = eixo(i * VIA.total / 160); g.lineTo(e.x, e.z); } g.closePath(); g.fillStyle = '#75804a'; g.fill(); g.strokeStyle = '#4b4640'; g.lineWidth = 28; g.stroke(); g.strokeStyle = '#d9a22e'; g.lineWidth = 1.6; g.stroke(); g.fillStyle = '#4b4640'; g.fillRect(-288, -288, 576, 576); for (const q of [-31, 31]) { g.fillRect(q - 8, -360, 16, 720); g.fillRect(-360, q - 8, 720, 16); } g.fillStyle = '#a89a84'; const NQ = C.mundo.raioQuadras; for (let i = -NQ; i <= NQ; i++) for (let j = -NQ; j <= NQ; j++) g.fillRect(i * P - H, j * P - H, 2 * H, 2 * H); for (const [x, z, w, d, t] of mundo.mapa) { g.fillStyle = t === 1 ? '#7d8a4a' : t === 3 ? '#c0503a' : '#6f5f4f'; g.fillRect(x - w / 2, z - d / 2, w, d); } }
   const rg = $('radar').getContext('2d');
   function radar() {
-    rg.setTransform(1, 0, 0, 1, 0, 0); rg.fillStyle = '#4b4640'; rg.fillRect(0, 0, 208, 208); rg.translate(104, 104); rg.rotate(ctl.yaw); rg.scale(2.05, 2.05); rg.translate(-J.x, -J.z); rg.drawImage(mc, -MT / 2, -MT / 2, MT, MT);
+    rg.setTransform(1, 0, 0, 1, 0, 0); rg.fillStyle = '#2f5568'; rg.fillRect(0, 0, 208, 208); rg.translate(104, 104); rg.rotate(ctl.yaw); rg.scale(2.05, 2.05); rg.translate(-J.x, -J.z); rg.drawImage(mc, -MT / 2, -MT / 2, MT, MT);
     rg.fillStyle = '#e8c14f'; for (const c of frota.transito) rg.fillRect(c.x - 2, c.z - 2, 4, 4); rg.fillStyle = '#fff8ea'; for (const p of gente.lista) rg.fillRect(p.x - 1, p.z - 1, 2, 2);
     // lojas de armas (A) e postos (P): se estiver longe, o mais próximo de cada fica na borda
     for (const [tipo, l, c] of [['posto', 'P', '#f0b13c'], ['armas', 'A', '#d8432c']]) { const z = mundo.zonas.filter(q => q.tipo === tipo).map(q => [Math.hypot(q.x - J.x, q.z - J.z), q]).sort((a, b) => a[0] - b[0]); z.forEach(([d, q], i) => { if (d > 45 && i) return; const k = Math.min(1, 40 / d); rg.save(); rg.translate(J.x + (q.x - J.x) * k, J.z + (q.z - J.z) * k); rg.rotate(-ctl.yaw); rg.fillStyle = c; rg.beginPath(); rg.arc(0, 0, 6.5, 0, 7); rg.fill(); rg.fillStyle = '#17120e'; rg.font = '700 10px Barlow, sans-serif'; rg.textAlign = 'center'; rg.textBaseline = 'middle'; rg.fillText(l, 0, .6); rg.restore(); }); }
@@ -138,7 +140,7 @@ async function iniciar(salvo) {
     } else h = J.y;
     frota.trafegar(dt, J); gente.atualizar(dt, J); FX.relogio.value += dt;
     const ps = Math.floor(heroi.fase * 2); if (ps !== meia) { meia = ps; if (!veic && J.chao && real > .4) som.passo(real); }
-    let prox = null; for (const q of frota.transito) { q.d = Math.hypot(q.x - J.x, q.z - J.z); if (!prox || q.d < prox.d) prox = q; } if (prox && !veic) som.carros(prox.d, prox.rota.v);
+    let prox = null; for (const q of frota.transito) { q.d = Math.hypot(q.x - J.x, q.z - J.z); if (!prox || q.d < prox.d) prox = q; } if (prox && !veic) som.carros(prox.d, prox.rota?.v || 0);
     const t = veic ? .001 : Math.max(.3, .95 - (J.y - h) * .4); pes.setMatrixAt(0, pm4.makeScale(t, 1, t).setPosition(J.x, (J.chao ? yS : h) + .045, J.z)); gente.lista.forEach((q, i) => pes.setMatrixAt(i + 1, pm4.makeScale(.9, 1, .9).setPosition(q.x, .205, q.z))); pes.instanceMatrix.needsUpdate = true;
     dir.set(s * Math.cos(ctl.pitch), Math.sin(ctl.pitch), c * Math.cos(ctl.pitch)); lado.set(c, 0, -s).multiplyScalar(C.camera.lado);
     const seg = veic ? 1 : 1 - Math.exp(-16 * dt); alvo.x += (J.x - alvo.x) * seg; alvo.z += (J.z - alvo.z) * seg; alvo.y += (yS + (veic ? 1.25 : C.camera.altura) - alvo.y) * (1 - Math.exp(-9 * dt));

@@ -38,6 +38,9 @@ function relevo(n, forca, desenha) {
 }
 export const relevoAsfalto = () => relevo(512, 1.6, (g, n) => { g.fillStyle = '#888'; g.fillRect(0, 0, n, n); manchas(g, n, n, 40, 'rgba(40,40,40,0.25)', 20, 80); granulado(g, n, n, 150); });
 export const relevoCalcada = () => relevo(512, 3, (g, n) => { g.fillStyle = '#aaa'; g.fillRect(0, 0, n, n); granulado(g, n, n, 28); g.fillStyle = '#222'; for (const p of [0, 256]) { g.fillRect(p, 0, 5, n); g.fillRect(0, p, n, 5); } });
+export const relevoAgua = () => relevo(256, 2.2, (g, n) => { g.fillStyle = '#777'; g.fillRect(0, 0, n, n); manchas(g, n, n, 90, 'rgba(255,255,255,0.3)', 8, 34); manchas(g, n, n, 90, 'rgba(0,0,0,0.3)', 8, 34); });
+export const PLACAS = [['CENTRO', 'Saída 1 km'], ['PRAIA', 'Siga em frente'], ['BAIRRO SOL', 'Próxima saída'], ['POSTO', 'Combustível e lanche']];
+export const placas = () => tela(1024, 512, (g) => PLACAS.forEach(([a, b], n) => { const x = (n % 2) * 512, y = (n >> 1) * 256; g.fillStyle = '#f2efe4'; g.fillRect(x, y, 512, 256); g.fillStyle = '#17593c'; g.fillRect(x + 9, y + 9, 494, 238); g.fillStyle = '#fbf8ee'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '78px Anton, Impact, sans-serif'; g.fillText(a, x + 256, y + 98); g.font = '600 42px Barlow, sans-serif'; g.fillText(b, x + 256, y + 190); }));
 export const degrade = () => tela(4, 64, (g) => { const q = g.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(.6, 'rgba(0,0,0,.18)'); q.addColorStop(1, 'rgba(0,0,0,.62)'); g.clearRect(0, 0, 4, 64); g.fillStyle = q; g.fillRect(0, 0, 4, 64); });
 export const bola = (c = '0,0,0') => tela(64, 64, (g) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, `rgba(${c},.85)`); q.addColorStop(.5, `rgba(${c},.5)`); q.addColorStop(1, `rgba(${c},0)`); g.clearRect(0, 0, 64, 64); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
 
