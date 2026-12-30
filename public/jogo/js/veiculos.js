@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG as C } from './config.js';
 import { VIA, eixo, distVia, mureta } from './rodovia.js';
+import { sujar, pocaEm, ruido } from './efeitos.js';
 import { lataria } from './lataria.js';
 import { sorteio, bola } from './texturas.js';
 import { perto, moveis, volta, chaoEm } from './mundo.js';
@@ -54,9 +55,11 @@ const CORES = [0x9c2f22, 0x24466b, 0xd9c9a4, 0x2d2b2b, 0x3f6a55, 0xc98a35, 0x7d8
 export function criarFrota(cena, vagas) {
   const R = sorteio(21), lista = [], MAX = 90, VER = 200, meshes = {}, molde = { sedan: carro(false), esportivo: carro(true), moto: moto(), esportivoF: carroFino('esportivo'), sedanF: carroFino('sedan') };
   const inst = (g, m, n, somb) => { const i = new THREE.InstancedMesh(g, m, n); i.frustumCulled = false; i.castShadow = i.receiveShadow = !!somb; i.count = 0; cena.add(i); return i; };
-  const tinta = new THREE.MeshStandardMaterial({ roughness: .2, metalness: .3, envMapIntensity: 1.5 }), fosco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .3, envMapIntensity: 1.2 }), luz = new THREE.MeshBasicMaterial({ vertexColors: true });
-  for (const t in molde) { const m = molde[t]; meshes[t] = { a: inst(mergeGeometries(m.pintura), tinta, MAX, 1), b: inst(mergeGeometries(m.resto), fosco, MAX, 1), l: inst(mergeGeometries(m.luzes), luz, MAX) }; meshes[t].a.setColorAt(0, new THREE.Color()); meshes[t].l.setColorAt(0, new THREE.Color()); }
-  const rodas = inst(mergeGeometries([cil(.33, .22, 0, 0, 0, 0x121110, 24), cil(.245, .226, 0, 0, 0, 0x1c1c1e, 20), ...[0, 1, 2, 3, 4].map(k => { const g = new THREE.BoxGeometry(.24, .235, .05).translate(0, .12, 0).rotateX(k * Math.PI * .4); return cor(g, 0xb9b6b0); }), cil(.05, .25, 0, 0, 0, 0x8d8a84, 10)]), fosco, MAX * 4, 1);
+  const tinta = new THREE.MeshStandardMaterial({ roughness: .2, metalness: .3, envMapIntensity: 1.5 }), fosco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .3, envMapIntensity: 1.2 }), luz = new THREE.MeshBasicMaterial({ vertexColors: true }); sujar(tinta); sujar(fosco); const lama = (m, n) => m.geometry.setAttribute('sujo', new THREE.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage));
+  for (const t in molde) { const m = molde[t]; meshes[t] = { a: inst(mergeGeometries(m.pintura), tinta, MAX, 1), b: inst(mergeGeometries(m.resto), fosco, MAX, 1), l: inst(mergeGeometries(m.luzes), luz, MAX) }; meshes[t].a.setColorAt(0, new THREE.Color()); meshes[t].l.setColorAt(0, new THREE.Color()); lama(meshes[t].a, MAX); lama(meshes[t].b, MAX); }
+  const rodas = inst(mergeGeometries([cil(.33, .22, 0, 0, 0, 0x121110, 24), cil(.245, .226, 0, 0, 0, 0x1c1c1e, 20), ...[0, 1, 2, 3, 4].map(k => { const g = new THREE.BoxGeometry(.24, .235, .05).translate(0, .12, 0).rotateX(k * Math.PI * .4); return cor(g, 0xb9b6b0); }), cil(.05, .25, 0, 0, 0, 0x8d8a84, 10)]), fosco, MAX * 4, 1); lama(rodas, MAX * 4);
+  // facho do farol: dois cones de luz na poeira do fim de tarde
+  const cone = q => new THREE.CylinderGeometry(1.05, .09, 8, 14, 1, true).rotateX(Math.PI / 2).translate(0, 0, 4).rotateX(.035).translate(q * .64, .62, 2.15), facho = inst(mergeGeometries([cone(1), cone(-1)]), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float l; varying vec3 n, p; void main(){ l = 1. - uv.y; vec4 m = modelViewMatrix * instanceMatrix * vec4(position, 1.); l = clamp((position.z - 2.15) / 8., 0., 1.); n = normalize(mat3(modelViewMatrix * instanceMatrix) * normal); p = m.xyz; gl_Position = projectionMatrix * m; }', fragmentShader: 'varying float l; varying vec3 n, p; void main(){ float f = abs(dot(normalize(n), normalize(-p))); gl_FragColor = vec4(vec3(1.5, 1.12, .66) * pow(1. - l, 1.7) * smoothstep(0., .75, f) * .13 * smoothstep(1.5, 5., -p.z), 1.); }' }), 24);
   const chao = inst(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bola(), transparent: true, depthWrite: false }), MAX), farol = inst(new THREE.PlaneGeometry(4.6, 9).rotateX(-Math.PI / 2).translate(0, .06, 6.2), new THREE.MeshBasicMaterial({ map: bola('255,220,160'), color: 0xffe0b0, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending }), 30);
 
   function novo(tipo, x, z, a) { const t = TIPOS[tipo], v = { tipo, t, x, z, y: chaoEm(x, z), a, vx: 0, vz: 0, w: 0, dir: 0, drift: 0, rola: 0, incl: 0, gira: 0, tanque: t.tanque * (.35 + R() * .6), trancado: false, ligado: false, alarme: 0, cor: new THREE.Color(...[(tipo === 'sedan' ? CORES : VIVAS)[Math.floor(R() * (tipo === 'sedan' ? 8 : 6))]]), caixa: { x0: 0, x1: 0, z0: 0, z1: 0, y: tipo === 'moto' ? .95 : 1.4 } }; v.caixa.v = v; moveis.push(v.caixa); lista.push(v); caixa(v); return v; }
@@ -108,54 +111,68 @@ export function criarFrota(cena, vagas) {
 
   // Direção: e = {gas, freio, mao, x}
   function dirigir(v, e, dt) {
-    const t = v.t, sub = 3, h = dt / sub; batida = 0; const seco = v.tanque <= 0, antes = v.x, v0 = Math.hypot(v.vx, v.vz);
+    const t = v.t, sub = 3, h = dt / sub; batida = 0; const alt = chaoEm(v.x, v.z), solo = v.solo = alt < -.05 ? 'terra' : alt < .1 && pocaEm(v.x, v.z) ? 'poca' : 'asfalto', terra = solo === 'terra', pega = terra ? .55 : solo === 'poca' ? .72 : 1; const seco = v.tanque <= 0, antes = v.x, v0 = Math.hypot(v.vx, v.vz);
     for (let i = 0; i < sub; i++) {
       let fx = Math.sin(v.a), fz = Math.cos(v.a), vf = v.vx * fx + v.vz * fz, vl = v.vx * -fz + v.vz * fx; const av = Math.abs(vf);
       if (e.gas && !seco) vf += (vf < 0 ? 14 : t.acel * Math.pow(Math.max(0, 1 - vf / t.max), .75) * (e.mao ? .55 : 1)) * h; if (e.freio) vf = vf > .4 ? vf - 15 * h : seco ? vf : Math.max(-8, vf - 5 * h);
       if (e.mao) vf -= Math.sign(vf) * Math.min(av, 4.2 * h); if (!e.gas && !e.freio) vf -= Math.sign(vf) * Math.min(av, (.9 + av * .035) * h);
+      if (terra) vf -= vf * av * .009 * h; // grama e terra seguram o carro
       v.dir += (e.x * t.giro / (1 + av * .055) - v.dir) * (1 - Math.exp(-9 * h));
       v.drift += ((e.mao && av > 5 && v.tipo !== 'moto' ? 1 : e.mao && av > 5 ? .45 : 0) - v.drift) * (1 - Math.exp(-(e.mao ? 9 : 1.9) * h)); // solta aos poucos: dá para segurar o drift
-      let giro = vf * Math.tan(v.dir) / t.eixo; const lim = t.aderencia / Math.max(av, 3) * (1 + v.drift * .9), desliza = Math.atan2(vl, Math.max(av, 1)); giro = THREE.MathUtils.clamp(giro * (1 + v.drift * .7), -lim, lim);
+      let giro = vf * Math.tan(v.dir) / t.eixo; const lim = t.aderencia * pega / Math.max(av, 3) * (1 + v.drift * .9), desliza = Math.atan2(vl, Math.max(av, 1)); giro = THREE.MathUtils.clamp(giro * (1 + v.drift * .7), -lim, lim);
       if (giro * desliza < 0) giro *= 1 - THREE.MathUtils.clamp((Math.abs(desliza) - .45) / .4, 0, 1); // segura o ângulo: derrapa sem rodar
       v.a -= (giro + v.w) * h; v.w *= Math.exp(-3.2 * h); v.taxa = giro;
       // a lateral escorrega: com aderência some rápido, no drift continua deslizando
-      const s = Math.exp(-THREE.MathUtils.lerp(11, 1.15, v.drift) * h), nx = fx * vf - fz * vl * s, nz = fz * vf + fx * vl * s; v.vx = nx; v.vz = nz; if (v.drift > .25 && e.gas && !seco) { const g = t.acel * .3 * v.drift * h; v.vx += Math.sin(v.a) * g; v.vz += Math.cos(v.a) * g; } const tot = Math.hypot(v.vx, v.vz); if (tot > t.max) { v.vx *= t.max / tot; v.vz *= t.max / tot; }
+      const s = Math.exp(-THREE.MathUtils.lerp(terra ? 2.8 : solo === 'poca' ? 5 : 11, 1.15, v.drift) * h), nx = fx * vf - fz * vl * s, nz = fz * vf + fx * vl * s; v.vx = nx; v.vz = nz; if (v.drift > .25 && e.gas && !seco) { const g = t.acel * .3 * v.drift * h; v.vx += Math.sin(v.a) * g; v.vz += Math.cos(v.a) * g; } const tot = Math.hypot(v.vx, v.vz); if (tot > t.max) { v.vx *= t.max / tot; v.vz *= t.max / tot; }
       v.x += v.vx * h; v.z += v.vz * h; colidir(v);
     }
-    const fx = Math.sin(v.a), fz = Math.cos(v.a), vf = v.vx * fx + v.vz * fz; v.lat = Math.abs(v.vx * -fz + v.vz * fx); v.vel = vf; v.y += (chaoEm(v.x, v.z) - v.y) * (1 - Math.exp(-16 * dt)); v.gira += (e.mao ? 0 : vf) * dt / .33;
-    const ac = (Math.hypot(v.vx, v.vz) - v0) / dt; v.incl += (THREE.MathUtils.clamp(-ac * .006, -.05, .07) - v.incl) * (1 - Math.exp(-6 * dt)); const lat = v.taxa * vf; v.rola += ((v.tipo === 'moto' ? THREE.MathUtils.clamp(Math.atan(lat / 9.8), -.75, .75) : THREE.MathUtils.clamp(-lat * .007, -.08, .08)) - v.rola) * (1 - Math.exp(-7 * dt));
+    const fx = Math.sin(v.a), fz = Math.cos(v.a), vf = v.vx * fx + v.vz * fz; v.lat = Math.abs(v.vx * -fz + v.vz * fx); v.vel = vf; const y0 = v.y; v.y += (chaoEm(v.x, v.z) - v.y) * (1 - Math.exp(-16 * dt)); v.gira += (e.mao ? 0 : vf) * dt / .33;
+    // Suspensão: molas de verdade. A frente mergulha na freada, o corpo deita na curva e balança na terra.
+    const ac = (Math.hypot(v.vx, v.vz) - v0) / dt, lat = v.taxa * vf, ve = Math.hypot(v.vx, v.vz), mo = v.tipo === 'moto', tr = terra ? Math.min(1, ve / 14) : Math.min(.12, ve / 300), n1 = ruido(v.x * .5, v.z * .5) - .5, n2 = ruido(v.x * .6 + 60, v.z * .6) - .5, n3 = ruido(v.x * .45, v.z * .45 + 90) - .5;
+    const mola = (k, alvo, f, a) => { const q = k + 'V'; v[q] = (v[q] || 0) + ((alvo - (v[k] || 0)) * f - (v[q] || 0) * a) * dt; v[k] = (v[k] || 0) + v[q] * dt; };
+    mola('sob', n1 * .16 * tr, 150, 9); v.sobV += (y0 - v.y) * 2.2; v.sob = THREE.MathUtils.clamp(v.sob, -.09, .12); mola('incl', THREE.MathUtils.clamp(-ac * .0062, -.055, .075) + n2 * .09 * tr, 95, 9);
+    if (mo) v.rola += (THREE.MathUtils.clamp(Math.atan(lat / 9.8), -.75, .75) - v.rola) * (1 - Math.exp(-7 * dt)); else mola('rola', THREE.MathUtils.clamp(-lat * .009, -.1, .1) + n3 * .1 * tr, 80, 8);
     if (!seco) v.tanque = Math.max(0, v.tanque - t.gasto * (e.gas ? 1 : .15) * dt * (.6 + Math.abs(vf) / t.max)); caixa(v);
     v.canta = Math.abs(vf) > 3 && (v.lat > 2.2 || e.mao && Math.abs(vf) > 6) ? Math.min(1, v.lat / 7 + .25) : e.freio && vf > 12 ? .3 : 0;
-    if (v.canta > .2) { for (const [x, , z, f] of molde[v.tipo].rodas) if (!f) rastro(v, x, z, x >= 0 ? 0 : 1); } else corte = [null, null];
+    if (terra) v.sujo = Math.min(1, (v.sujo || 0) + ve * dt / 420); else if (solo === 'poca') v.sujo = Math.min(1, (v.sujo || 0) + ve * dt / 3000);
+    if (v.canta > .2 || terra && ve > 1.5) { for (const [x, , z, f] of molde[v.tipo].rodas) if (!f) rastro(v, x, z, x >= 0 ? 0 : 1, !terra); } else corte = [null, null];
+    if (ve > 4 && solo !== 'asfalto') for (const [x, , z, f] of molde[v.tipo].rodas) espirra(v, x, z, f, terra, ve, dt);
     return batida;
   }
 
   // Marcas de pneu e fumaça
   const NM = 700, mp = new Float32Array(NM * 12), mg = new THREE.BufferGeometry(), mi = []; for (let i = 0; i < NM; i++) mi.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3)); mg.setIndex(mi); const marcas = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ color: 0x0c0a09, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 })); marcas.frustumCulled = false; cena.add(marcas); let mk = 0, corte = [null, null];
-  const NF = 60, fp = new Float32Array(NF * 3).fill(-99), fa = new Float32Array(NF), fv = [...Array(NF)].map(() => ({ t: 9, vx: 0, vz: 0 })), fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3)); fg.setAttribute('idade', new THREE.BufferAttribute(fa, 1)); let fk = 0;
-  const fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 } }, vertexShader: 'attribute float idade; uniform float px; varying float i; void main(){ i = idade; vec4 m = viewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; gl_PointSize = min(400., px * (110. + 520. * idade) / max(-m.z, 1.)); }', fragmentShader: 'varying float i; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(vec3(.82, .7, .6), smoothstep(.5, .05, d) * (1. - i) * .16); }' }); const fumaca = new THREE.Points(fg, fm); fumaca.frustumCulled = false; cena.add(fumaca);
-  function rastro(v, lx, lz, k) {
+  const NF = 150, fp = new Float32Array(NF * 3).fill(-99), fa = new Float32Array(NF).fill(1), fc = new Float32Array(NF * 4), ft = new Float32Array(NF * 2), fv = [...Array(NF)].map(() => ({ t: 9, vx: 0, vy: 0, vz: 0, g: 0, d: 1 })), fg = new THREE.BufferGeometry(); for (const [n, a, q] of [['position', fp, 3], ['idade', fa, 1], ['cor', fc, 4], ['tam', ft, 2]]) fg.setAttribute(n, new THREE.BufferAttribute(a, q)); let fk = 0;
+  const fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 } }, vertexShader: 'attribute float idade; attribute vec4 cor; attribute vec2 tam; uniform float px; varying float i; varying vec4 c; void main(){ i = idade; c = cor; vec4 m = viewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; gl_PointSize = min(400., px * (tam.x + tam.y * idade) / max(-m.z, 1.)); }', fragmentShader: 'varying float i; varying vec4 c; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(c.rgb, smoothstep(.5, c.a > .7 ? .3 : .05, d) * (1. - i) * c.a); }' }); const fumaca = new THREE.Points(fg, fm); fumaca.frustumCulled = false; cena.add(fumaca);
+  function solta(x, y, z, vx, vy, vz, g, d, cor, a, b) { fp.set([x, y, z], fk * 3); fc.set(cor, fk * 4); ft.set([a, b], fk * 2); Object.assign(fv[fk], { t: 0, vx, vy, vz, g, d }); fk = (fk + 1) % NF; }
+  // Cada roda joga terra (poeira e torrões) ou água
+  function espirra(v, lx, lz, frente, terra, ve, dt) {
+    if (R() > dt * Math.min(34, ve * 1.5) * (frente ? .45 : 1)) return; const s = Math.sin(v.a), c = Math.cos(v.a), x = v.x + c * lx + s * lz, z = v.z - s * lx + c * lz, y = chaoEm(x, z) + .1, l = Math.sign(lx) * (.6 + R() * 1.6), k = Math.min(1, ve / 22), r = () => R() - .5;
+    if (!terra) { for (let i = 0; i < 2; i++) solta(x + r() * .2, y, z + r() * .2, v.vx * .45 + c * l * 1.6 + r(), 1.6 + R() * 3 * k, v.vz * .45 - s * l * 1.6 + r(), 9, .55, [.86, .78, .74, .42], 26, 70); return; }
+    solta(x, y + .1, z, v.vx * .22 + c * l * .5 + r(), .7 + R() * .8, v.vz * .22 - s * l * .5 + r(), -.1, 1.5, [.5, .35, .23, .1 + .14 * k], 90, 620); if (!frente) solta(x, y, z, v.vx * .3 + c * l + r() * 2, 1.6 + R() * 3.4 * k, v.vz * .3 - s * l + r() * 2, 11, .7, [.13, .08, .045, .95], 13 + R() * 16, 0);
+  }
+  function rastro(v, lx, lz, k, fuma) {
     const s = Math.sin(v.a), c = Math.cos(v.a), x = v.x + c * lx + s * lz, z = v.z - s * lx + c * lz, y = chaoEm(x, z) + .022, w = v.tipo === 'moto' ? .06 : .11, e = [x - c * w, y, z + s * w, x + c * w, y, z - s * w];
     if (corte[k] && Math.hypot(corte[k][0] - e[0], corte[k][2] - e[2]) < 3) { mp.set(corte[k], mk * 12); mp.set(e, mk * 12 + 6); mk = (mk + 1) % NM; mg.attributes.position.needsUpdate = true; } corte[k] = e;
-    if (R() < v.canta * .6) { fp.set([x, y + .25, z], fk * 3); Object.assign(fv[fk], { t: 0, vx: v.vx * .18 + (R() - .5), vz: v.vz * .18 + (R() - .5) }); fk = (fk + 1) % NF; }
+    if (fuma && R() < v.canta * .6) solta(x, y + .25, z, v.vx * .18 + (R() - .5), .7, v.vz * .18 + (R() - .5), 0, 1.4, [.82, .7, .6, .16], 110, 520);
   }
 
   const o = new THREE.Object3D(), M = new THREE.Matrix4(), rm = new THREE.Matrix4(), q = new THREE.Object3D(), k = new THREE.Color(); o.rotation.order = q.rotation.order = 'YXZ';
   function desenhar(J, dt, px, atual) {
-    fm.uniforms.px.value = px; for (let i = 0; i < NF; i++) { const f = fv[i]; if (f.t > 1.4) { fa[i] = 1; continue; } f.t += dt; fa[i] = Math.min(1, f.t / 1.4); fp[i * 3] += f.vx * dt; fp[i * 3 + 1] += .7 * dt; fp[i * 3 + 2] += f.vz * dt; } fg.attributes.position.needsUpdate = fg.attributes.idade.needsUpdate = true;
-    const n = { sedan: 0, esportivo: 0, moto: 0, sedanF: 0, esportivoF: 0 }; let nr = 0, nc = 0, nf = 0;
+    fm.uniforms.px.value = px; for (let i = 0; i < NF; i++) { const f = fv[i]; if (f.t > f.d) { fa[i] = 1; continue; } f.t += dt; fa[i] = Math.min(1, f.t / f.d); f.vy -= f.g * dt; fp[i * 3] += f.vx * dt; fp[i * 3 + 1] += f.vy * dt; fp[i * 3 + 2] += f.vz * dt; } for (const n in fg.attributes) fg.attributes[n].needsUpdate = true;
+    const n = { sedan: 0, esportivo: 0, moto: 0, sedanF: 0, esportivoF: 0 }; let nr = 0, nc = 0, nf = 0, nb = 0;
     for (const v of lista) {
       if (v !== atual && !v.rota && (v.vx || v.vz)) { v.x += v.vx * dt; v.z += v.vz * dt; v.a -= v.w * dt; v.w *= Math.exp(-3 * dt); v.vx *= Math.exp(-2.6 * dt); v.vz *= Math.exp(-2.6 * dt); if (Math.hypot(v.vx, v.vz) < .08) v.vx = v.vz = 0; colidir(v); v.y = chaoEm(v.x, v.z); caixa(v); }
       if (Math.abs(v.x - J.x) > VER || Math.abs(v.z - J.z) > VER || nc >= MAX) continue; const perto2 = v.tipo !== 'moto' && Math.hypot(v.x - J.x, v.z - J.z) < C.qualidade.carroFino, molda = perto2 ? v.tipo + 'F' : v.tipo;
       if (v.alarme > 0) v.alarme -= dt; const pisca = v.alarme > 0 && v.alarme * 3 % 1 > .5;
-      const i = n[molda]++, T = meshes[molda], ligado = v.rota || v === atual, mo = v.tipo === 'moto'; o.position.set(v.x, v.y, v.z); o.rotation.set(v.incl, v.a, mo && !ligado ? .16 : v.rola); o.updateMatrix(); T.a.setMatrixAt(i, o.matrix); T.b.setMatrixAt(i, o.matrix); T.l.setMatrixAt(i, o.matrix); T.a.setColorAt(i, v.cor); T.l.setColorAt(i, k.setScalar(pisca ? 7 : ligado ? (v === atual && v.freando ? 8 : 4.5) : .5));
-      for (const [x, y, z, f] of molde[v.tipo].rodas) { q.position.set(x, y, z); q.rotation.set(v.gira, f ? -v.dir : 0, 0); q.scale.set(molde[v.tipo].larg, molde[v.tipo].raio, molde[v.tipo].raio); q.updateMatrix(); if (mo) rm.multiplyMatrices(o.matrix, q.matrix); else { M.makeRotationY(v.a).setPosition(v.x, v.y, v.z); rm.multiplyMatrices(M, q.matrix); } rodas.setMatrixAt(nr++, rm); }
-      const [w, l] = v.t.meio; M.makeRotationY(v.a).setPosition(v.x, v.y + .035, v.z); rm.makeScale(w * 2.7, 1, l * 2.35); chao.setMatrixAt(nc++, M.multiply(rm)); if (ligado && nf < 30) farol.setMatrixAt(nf++, rm.makeRotationY(v.a).setPosition(v.x, v.y, v.z));
+      const i = n[molda]++, T = meshes[molda], ligado = v.rota || v === atual, mo = v.tipo === 'moto'; o.position.set(v.x, v.y + (v.sob || 0), v.z); T.a.geometry.attributes.sujo.array[i] = T.b.geometry.attributes.sujo.array[i] = v.sujo || 0; o.rotation.set(v.incl, v.a, mo && !ligado ? .16 : v.rola); o.updateMatrix(); T.a.setMatrixAt(i, o.matrix); T.b.setMatrixAt(i, o.matrix); T.l.setMatrixAt(i, o.matrix); T.a.setColorAt(i, v.cor); T.l.setColorAt(i, k.setScalar(pisca ? 7 : ligado ? (v === atual && v.freando ? 8 : 4.5) : .5));
+      for (const [x, y, z, f] of molde[v.tipo].rodas) { q.position.set(x, y, z); q.rotation.set(v.gira, f ? -v.dir : 0, 0); q.scale.set(molde[v.tipo].larg, molde[v.tipo].raio, molde[v.tipo].raio); q.updateMatrix(); if (mo) rm.multiplyMatrices(o.matrix, q.matrix); else { M.makeRotationY(v.a).setPosition(v.x, v.y, v.z); rm.multiplyMatrices(M, q.matrix); } rodas.geometry.attributes.sujo.array[nr] = (v.sujo || 0) * .6; rodas.setMatrixAt(nr++, rm); }
+      const [w, l] = v.t.meio; M.makeRotationY(v.a).setPosition(v.x, v.y + .035, v.z); rm.makeScale(w * 2.7, 1, l * 2.35); chao.setMatrixAt(nc++, M.multiply(rm)); if (ligado && !mo && nb < 24 && Math.abs(v.x - J.x) + Math.abs(v.z - J.z) < 95) facho.setMatrixAt(nb++, o.matrix); if (ligado && nf < 30) farol.setMatrixAt(nf++, rm.makeRotationY(v.a).setPosition(v.x, v.y, v.z));
     }
-    for (const t in meshes) for (const x of Object.values(meshes[t])) { x.count = n[t]; x.instanceMatrix.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; }
-    rodas.count = nr; chao.count = nc; farol.count = nf; for (const x of [rodas, chao, farol]) x.instanceMatrix.needsUpdate = true;
+    for (const t in meshes) for (const x of Object.values(meshes[t])) { x.count = n[t]; x.instanceMatrix.needsUpdate = true; if (x.geometry.attributes.sujo) x.geometry.attributes.sujo.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; }
+    rodas.count = nr; chao.count = nc; farol.count = nf; facho.count = nb; rodas.geometry.attributes.sujo.needsUpdate = true; for (const x of [rodas, chao, farol, facho]) x.instanceMatrix.needsUpdate = true;
   }
   // Fininho: passar raspando em alta velocidade rende dinheiro
   function fininho(v, t) { if (Math.hypot(v.vx, v.vz) < 19) return 0; for (const o of lista) { if (o === v || Math.abs(o.x - v.x) > 7 || Math.abs(o.z - v.z) > 7 || !(o.rota || o.solto)) continue; const dx = o.x - v.x, dz = o.z - v.z, f = Math.abs(dx * Math.sin(v.a) + dz * Math.cos(v.a)), l = Math.abs(dx * Math.cos(v.a) - dz * Math.sin(v.a)) - v.t.meio[0] - o.t.meio[0]; if (f < 1.6 && l > 0 && l < 1.1 && !(t - o.raspou < 4)) { o.raspou = t; return Math.max(.01, l); } } return 0; }
-  return { fininho, lista, transito, trafegar, dirigir, desenhar, soltar, ocultar: [chao, farol, marcas, fumaca] };
+  return { fininho, lista, transito, trafegar, dirigir, desenhar, soltar, ocultar: [chao, farol, facho, marcas, fumaca] };
 }

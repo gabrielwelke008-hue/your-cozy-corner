@@ -18,6 +18,34 @@ export function nevoaDourada(dir) {
     gl_FragColor.rgb = mix(gl_FragColor.rgb, cor, min(f, .96)); }\n#endif`;
 }
 
+// Mesmo ruído na placa de vídeo e aqui: assim o carro sabe onde a poça está de verdade.
+const RUIDO = `float hh(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.y); }
+      float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hh(i), hh(i+vec2(1,0)), f.x), mix(hh(i+vec2(0,1)), hh(i+vec2(1,1)), f.x), f.y); }`;
+const fr = v => v - Math.floor(v), hh = (x, y) => { x = fr(x * .1031); y = fr(y * .1030); const d = x * (y + 33.33) + y * (x + 33.33); x += d; y += d; return fr((x + y) * y); };
+export const ruido = (x, y) => { const a = Math.floor(x), b = Math.floor(y); let u = x - a, v = y - b; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (hh(a, b) * (1 - u) + hh(a + 1, b) * u) * (1 - v) + (hh(a, b + 1) * (1 - u) + hh(a + 1, b + 1) * u) * v; };
+export const pocaEm = (x, z) => ruido(x * .16 + 100, z * .16 + 100) * .62 + ruido(x * .55 + 40, z * .55 + 40) * .26 + ruido(x * 2.3, z * 2.3) * .12 > .575;
+
+// Gramado natural: manchas grandes e terra batida quebram a repetição da textura.
+export function gramado(m) {
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;').replace('#include <project_vertex>', '#include <project_vertex>\nvMundo = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;\n' + RUIDO).replace('#include <map_fragment>', `#include <map_fragment>
+      float g1 = rn(vMundo.xz * .045 + 7.), g2 = rn(vMundo.xz * .21 + 31.), g3 = rn(vMundo.xz * 1.7);
+      diffuseColor.rgb *= mix(vec3(.78, .86, .7), vec3(1.2, 1.08, .86), g1) * (.86 + .28 * g2);
+      float te = smoothstep(.6, .74, g1 * .45 + g2 * .4 + g3 * .15); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .125, .07) * (.7 + .6 * g3), te * .85);`);
+  };
+}
+// Sujeira na lataria: sobe da saia para cima, em manchas, conforme o carro roda na terra.
+export function sujar(m) {
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float sujo; varying float vSujo; varying vec3 vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSujo = sujo; vLoc = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSujo; varying vec3 vLoc;\n' + RUIDO).replace('#include <color_fragment>', `#include <color_fragment>
+      float lama = 0.; if (vSujo > .01) { vec2 q = vec2(vLoc.z + vLoc.x * .7, vLoc.y + vLoc.x * .4); float n = rn(q * 3.1 + 50.) * .5 + rn(q * 9. + 20.) * .32 + rn(q * 27.) * .18;
+        float alto = vSujo * 1.25 + .12 + smoothstep(-.6, -2.2, vLoc.z) * vSujo * .3; lama = smoothstep(.02, .16, n * .75 - .3 + (alto - vLoc.y) * .62) * min(1., vSujo * 3.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .125, .068) * (.65 + .7 * n), lama * .94); }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .97, lama);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - lama;');
+  };
+}
+
 // Asfalto com poças: escurece, alisa e reflete a rua de verdade (espelho) ou só o céu.
 export const espelho = { tex: { value: null }, mat: { value: new THREE.Matrix4() }, liga: { value: 0 } };
 export function molhar(m) {
@@ -26,8 +54,7 @@ export function molhar(m) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;').replace('#include <project_vertex>', '#include <project_vertex>\nvMundo = (modelMatrix * vec4(transformed, 1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vMundo; uniform sampler2D eT; uniform mat4 eM; uniform float eL; uniform float tempo;
-      float hh(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.y); }
-      float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hh(i), hh(i+vec2(1,0)), f.x), mix(hh(i+vec2(0,1)), hh(i+vec2(1,1)), f.x), f.y); }`)
+      ` + RUIDO)
       .replace('#include <map_fragment>', `#include <map_fragment>
       float nP = rn(vMundo.xz * .16 + 100.) * .62 + rn(vMundo.xz * .55 + 40.) * .26 + rn(vMundo.xz * 2.3) * .12;
       float umido = smoothstep(.44, .58, nP), poca = smoothstep(.565, .605, nP); diffuseColor.rgb *= mix(1., .55, umido) * mix(1., .55, poca);`)

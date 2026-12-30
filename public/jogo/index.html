@@ -16,7 +16,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d98a55;color:#fff8ea;
 #jogo{position:fixed;inset:0;touch-action:none}
 canvas{display:block}
 #jogo>canvas{width:100%;height:100%}
-#radar{position:fixed;left:16px;top:16px;width:104px;height:104px;border-radius:50%;border:3px solid #17120e;pointer-events:none}
+#radar{position:fixed;left:16px;top:16px;width:104px;height:104px;border-radius:50%;border:3px solid #17120e;cursor:pointer;touch-action:manipulation}
+#radar:focus-visible{outline:3px solid #fff}
 #base{position:fixed;width:124px;height:124px;margin:-62px;border-radius:50%;background:#17120e55;border:2px solid #fff8ea88;pointer-events:none;left:98px;top:calc(100% - 104px)}
 #pino{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff8eacc}
 .bt{position:fixed;border:2px solid #fff8ea99;border-radius:50%;background:#17120e77;color:#fff8ea;font:inherit;touch-action:none;padding:0}
@@ -52,6 +53,11 @@ canvas{display:block}
 #painel button{font:inherit;color:#fff8ea;border:0;border-radius:10px;min-height:44px;padding:0 12px;background:#e2502f;cursor:pointer}#painel button:disabled{background:#4a3e36;color:#c9bba8}#painel button:focus-visible{outline:3px solid #fff}#painel header button{background:#4a3e36}
 #itens{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 #itens section{display:flex;flex-direction:column;gap:6px;background:#3a2e26;border-radius:10px;padding:10px}#itens img{width:100%;height:66px;object-fit:contain}#itens h3{margin:0;font-size:17px;line-height:1.2}#itens p{margin:0 0 auto;font-size:14px;line-height:1.3;color:#dccdb8}
+#mapa{position:fixed;inset:0;background:#2f5568}#mapac{width:100%;height:100%;touch-action:none;cursor:grab}
+#mapa button{font:inherit;color:#fff8ea;border:0;border-radius:22px;min-height:44px;min-width:44px;padding:0 14px;background:#17120ed9;cursor:pointer}#mapa button:focus-visible{outline:3px solid #fff}
+#mfiltros{position:absolute;left:16px;top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}#mfiltros button{display:flex;align-items:center;gap:8px}#mfiltros i{width:14px;height:14px;border-radius:50%}#mfiltros [aria-pressed=false]{opacity:.55}#mfiltros [aria-pressed=false] i{background:none!important;border:2px solid #fff8ea}
+#mdir{position:absolute;right:16px;top:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#mdir button{pointer-events:auto}#mapa #mfecha{background:#e2502f}#mmais{margin-top:auto}#mmais,#mmenos{font-size:24px;line-height:1}
+#mdica{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:16px;background:#17120ed9;pointer-events:none;white-space:nowrap;font-size:14px}
 #dica{position:fixed;left:50%;top:18px;transform:translateX(-50%);max-width:calc(100% - 330px);text-align:center;text-shadow:0 1px 4px #000a;transition:opacity .8s;pointer-events:none}
 #capa{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#4d6f94,#e0a26c 62%,#d2693f);transition:opacity .6s}
 #capa h1{font:400 52px/1.05 Anton,Impact,sans-serif;margin:0}
@@ -65,7 +71,7 @@ canvas{display:block}
 <body>
 <div id="palco">
 <div id="jogo"></div>
-<canvas id="radar" width="208" height="208" aria-label="Radar"></canvas>
+<canvas id="radar" width="208" height="208" role="button" tabindex="0" aria-label="Abrir o mapa"></canvas>
 <div id="dica"></div>
 <div id="base"><div id="pino"></div></div>
 <button class="bt" id="som">Som</button>
@@ -84,6 +90,7 @@ canvas{display:block}
 <button class="bt" id="soco">Soco</button>
 <button class="bt" id="pular">Pular</button>
 <div id="fade"></div>
+<div id="mapa" hidden role="dialog" aria-label="Mapa da cidade"><canvas id="mapac"></canvas><div id="mfiltros"></div><div id="mdir"><button id="mfecha">Fechar</button><button id="mlimpa" hidden>Tirar destino</button><button id="mmais" aria-label="Aproximar">+</button><button id="mmenos" aria-label="Afastar">−</button></div><p id="mdica">Toque em um lugar para marcar o destino</p></div>
 <div id="painel" hidden><div role="dialog" aria-labelledby="ptit"><header><h2 id="ptit"></h2><span id="pdin"></span><button id="pfecha">Fechar</button></header><div id="itens"></div></div></div>
 <div id="capa"><h1>Jogo do bairro</h1><p id="msg">Carregando o bairro</p><div id="barra"><i></i></div></div>
 </div>

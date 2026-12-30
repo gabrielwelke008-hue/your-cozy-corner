@@ -20,7 +20,7 @@ export function criarMundo(cena, dirSol) {
   const lotes = {}, mats = {};
   const mat = (nome, p) => { mats[nome] = new THREE.MeshStandardMaterial({ roughness: .92, ...p }); };
   mat('asfalto', { map: T.asfalto(), normalMap: T.relevoAsfalto(), normalScale: new THREE.Vector2(.22, .22), envMapIntensity: 1.1 }); FX.molhar(mats.asfalto); mat('calcada', { map: T.calcada(), normalMap: T.relevoCalcada(), roughness: .8 });
-  mats.sombra = new THREE.MeshBasicMaterial({ map: T.degrade(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }); mat('grama', { map: T.grama() });
+  mats.sombra = new THREE.MeshBasicMaterial({ map: T.degrade(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }); mat('grama', { map: T.grama() }); FX.gramado(mats.grama);
   const COR = { laje: new THREE.Color('#98907f') }; mat('laje', {}); mat('guia', { color: 0xc9bca6 });
   mat('branco', { color: 0xe9e1cf, polygonOffset: true, polygonOffsetFactor: -2 }); mat('amarelo', { color: 0xd9a22e, polygonOffset: true, polygonOffsetFactor: -2 });
   mat('quadraEsporte', { color: 0x9c4a33, polygonOffset: true, polygonOffsetFactor: -1 });
@@ -54,14 +54,14 @@ export function criarMundo(cena, dirSol) {
   }
   const chao = (nome, x, z, w, d, y, m = 3) => face(nome, V(x - w / 2, y, z + d / 2), V(x + w / 2, y, z + d / 2), V(x + w / 2, y, z - d / 2), V(x - w / 2, y, z - d / 2), (x - w / 2) / m, -(z + d / 2) / m, (x + w / 2) / m, -(z - d / 2) / m);
 
-  let ultima = 0; const palmas = [], vagas = [], mapa = [], zonas = [];
+  let ultima = 0; const palmas = [], vagas = [], mapa = [], zonas = [], lojas = [];
 
   function predio(x, z, w, d, andares, frente, esp = -1) { // frente: +1 olha +z, -1 olha -z
     const e = Math.floor(R() * ESTILOS.length), P = 'par' + e, F = 'fach' + e, y = ALT, t = 4, H = andares * 3.2;
     caixa(P, x, y, z, w, t, d, 4, null);
     const n = esp >= 0 ? esp : ultima = (ultima + 1 + Math.floor(R() * (T.LOJAS.length - 2))) % T.LOJAS.length, zf = z + frente * (d / 2 + .03), lw = Math.min(w - .8, 8.4), NL = esp >= 0 ? 2 : 4, u = (n % 2) / 2, v = 1 - ((n >> 1) + 1) / NL, s = frente;
     face(esp >= 0 ? 'lojas2' : 'lojas', V(x - s * lw / 2, y, zf), V(x + s * lw / 2, y, zf), V(x + s * lw / 2, y + t - .15, zf), V(x - s * lw / 2, y + t - .15, zf), u + .002, v + .002, u + .498, v + 1 / NL - .002);
-    const ramo = esp === 0 ? 'armas' : esp === 1 || n >= 1 && n <= 3 ? 'conveniencia' : null; if (ramo) zonas.push({ tipo: ramo, nome: esp >= 0 ? T.LOJAS2[n][0] : T.LOJAS[n][0], x, z: zf + s * 1.6, s });
+    lojas.push({ nome: (esp >= 0 ? T.LOJAS2 : T.LOJAS)[n][0], x, z: zf + s * 1.6 }); const ramo = esp === 0 ? 'armas' : esp === 1 || n >= 1 && n <= 3 ? 'conveniencia' : null; if (ramo) zonas.push({ tipo: ramo, nome: esp >= 0 ? T.LOJAS2[n][0] : T.LOJAS[n][0], x, z: zf + s * 1.6, s });
     if (R() < .7) { const o = 'toldo' + Math.floor(R() * 4), y1 = y + 2.95, y0 = y + 2.45, zz = zf + s * 1.5; face(o, V(x - s * lw / 2, y0, zz), V(x + s * lw / 2, y0, zz), V(x + s * lw / 2, y1, zf), V(x - s * lw / 2, y1, zf), 0, 0, 1, 1); face(o, V(x - s * lw / 2, y0 - .22, zz), V(x + s * lw / 2, y0 - .22, zz), V(x + s * lw / 2, y0, zz), V(x - s * lw / 2, y0, zz), 0, 0, 1, 1); }
     caixa('guia', x, y + t, z, w + .3, .22, d + .3);
     if (andares) { // janelas sempre inteiras
@@ -157,7 +157,7 @@ export function criarMundo(cena, dirSol) {
   }
   setores.push(...plantar(cena, verdes, dirSol, solido)); setores.push(...palmeiras(cena, ficam, R, dirSol));
   const relva = FX.grama(cena, [[-10.2, -10.2, 16.4, 16.4], [-10.2, 10.2, 16.4, 16.4], [10.2, 10.2, 16.4, 16.4], [2.4, -10.2, .7, 16.4]]);
-  return { mapa, zonas, vagas, relva, longe(x, z) { for (const m of setores) { const c = m.boundingSphere || m.geometry.boundingSphere; m.visible = Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = Math.hypot(x, z) < 85; via.atualizar(x, z); } };
+  return { mapa, zonas, lojas, vagas, relva, longe(x, z) { for (const m of setores) { const c = m.boundingSphere || m.geometry.boundingSphere; m.visible = Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = Math.hypot(x, z) < 85; via.atualizar(x, z); } };
 }
 
 function palmeiras(cena, pos, R, dirSol) {

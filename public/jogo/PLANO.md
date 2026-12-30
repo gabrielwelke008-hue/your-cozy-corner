@@ -8,12 +8,14 @@
 - [x] Roubar: tirar motorista, arrombar carro trancado (com alarme), ligação direta. O dono vai pesquisar o estilo do GTA 6 para ajustar
 
 - [x] Carros com lataria curva, conta-giros, borrão de velocidade, fininho que rende dinheiro (referência: vídeo de corrida)
+- [x] Do vídeo de rally: terra e poça escorregam, suspensão com molas, lataria que suja (abastecer limpa), terra/água nas rodas, rastro na grama, facho do farol
 - [x] Rodovia expressa em anel, à beira-mar, com trânsito e 8 acessos
 
 ## Desempenho
 - [x] Meta: rodar liso em iPhone 14 Pro e em celulares mais simples; níveis leve, médio e alto
 
 ## Mapa
+- [x] Mapa grande ao tocar no radar: lojas com nome, filtros, destino
 - [x] Árvores de copa: oitis, ipês amarelos e rosas, arbustos, bosque entre a cidade e a rodovia
 - [x] 6 postos, cada um com conveniência (comida)
 - [x] 5 lojas de armas no mapa, com interior e compra no balcão
