@@ -6,7 +6,7 @@ import { bola } from './texturas.js';
 import { luzInterna, clima } from './efeitos.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), S = THREE.MathUtils.smoothstep, X = THREE.MathUtils.clamp, PI = Math.PI;
-const PRETO = 0x34363b, ACO = 0x565a62, CLARO = 0x9a9ea6, LUVA = 0x5b5140, LUVA2 = 0x2e2c28, PAU = 0x8a4f2b, BORR = 0x25262a;
+const PRETO = 0x34363b, ACO = 0x565a62, CLARO = 0x9a9ea6, MAO = 0xffffff, PAU = 0x8a4f2b, BORR = 0x25262a;
 const pinta = (g, c) => { g = g.index ? g.toNonIndexed() : g; if (g.attributes.uv) g.deleteAttribute('uv'); const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 // caixa com quinas chanfradas: a luz pega na borda e parece peça usinada
 function bx(w, h, d, x, y, z, c, rx = 0, b = Math.min(w, h, d) * .16) { const s = new THREE.Shape(), a = w / 2 - b, e = h / 2 - b; s.moveTo(-a, -h / 2); s.lineTo(a, -h / 2); s.lineTo(w / 2, -e); s.lineTo(w / 2, e); s.lineTo(a, h / 2); s.lineTo(-a, h / 2); s.lineTo(-w / 2, e); s.lineTo(-w / 2, -e); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: 0, bevelThickness: b, bevelSegments: 1, steps: 1 }).translate(0, 0, -(d - 2 * b) / 2); return pinta(g.rotateX(rx).translate(x, y, z), c); }
@@ -14,19 +14,20 @@ const cano = (r, l, x, y, z, c, r2 = r, n = 18) => pinta(new THREE.CylinderGeome
 const lado = (r, l, x, y, z, c) => pinta(new THREE.CylinderGeometry(r, r, l, 12).rotateZ(PI / 2).translate(x, y, z), c);
 function tubo(a, b, r1, r2, c, n = 12) { const A = V(...a), B = V(...b), d = B.clone().sub(A), l = d.length(), q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.divideScalar(l)); return pinta(new THREE.CylinderGeometry(r2, r1, l, n, 1).applyQuaternion(q).translate((A.x + B.x) / 2, (A.y + B.y) / 2, (A.z + B.z) / 2), c); }
 const bolinha = (r, p, c) => pinta(new THREE.SphereGeometry(r, 9, 7).translate(...p), c);
-// dedo de luva: segmentos com junta em cada ponto
-const dedo = (P, r, c = LUVA) => P.flatMap((p, i) => [bolinha(r * (i === P.length - 1 ? .95 : 1.06), p, c), ...(i ? [tubo(P[i - 1], p, r, r * .95, c, 9)] : [])]);
+// dedo: segmentos com junta em cada ponto
+const dedo = (P, r, c = MAO) => P.flatMap((p, i) => [bolinha(r * (i === P.length - 1 ? .95 : 1.0), p, c), ...(i ? [tubo(P[i - 1], p, r, r * .95, c, 9)] : [])]);
 const arco = (y, z0, R, a0, a1, s = 1, sob = 0) => [0, 1, 2, 3].map(i => { const a = a0 + (a1 - a0) * i / 3; return [s * -Math.cos(a) * R, y - sob * i, z0 + Math.sin(a) * R * 1.15]; });
+const palma = (a, b, c, x, y, z) => pinta(new THREE.SphereGeometry(1, 18, 12).scale(a, b, c).translate(x, y, z), MAO);
 // mão no punho; s = 1 direita, -1 esquerda por cima
 function maoPunho(s, R, y0, gatilho) {
-  const p = [bx(.034, .088, .062, s * -(R + .006), y0 - .022, -.012, LUVA, 0, .012), bx(.012, .05, .044, s * -(R + .024), y0 - .012, -.01, LUVA2, 0, .004)];
+  const p = [palma(.021, .05, .037, s * -(R + .004), y0 - .02, -.014)];
   for (let i = gatilho ? 1 : 0; i < 4; i++) p.push(...dedo(arco(y0 + .012 - i * .0225, .002 - i * .004, R + .006, .5, 3.0 - i * .08, s), .0108));
   if (gatilho) p.push(...dedo([[s * -(R + .004), y0 + .02, .03], [s * -(R - .002), y0 + .034, .062], [s * -.006, y0 + .032, .07]], .0102)); p.push(...dedo([[s * -(R * .4), y0 + .032, -.04], [s * R * .9, y0 + .034, -.012], [s * (R + .003), y0 + .036, .026]], .0122));
   return p;
 }
 // mão por baixo do guarda-mão
-function maoApoio(y, z, w) { const p = [bx(.066, .028, .088, .004, y - .03, z, LUVA, 0, .011), bx(.044, .01, .05, .004, y - .047, z, LUVA2, 0, .004)]; for (let i = 0; i < 4; i++) p.push(...dedo([[-w * .75, y - .024, z - .033 + i * .0225], [-w - .012, y - .004, z - .032 + i * .0225], [-w - .009, y + .022, z - .03 + i * .0225], [-w * .72, y + .036, z - .028 + i * .0225]], .0108)); p.push(...dedo([[w * .8, y - .022, z - .03], [w + .013, y + .004, z - .008], [w + .009, y + .024, z + .024]], .0125)); return p; }
-const braco = (a, b, pele) => { const m = i => a.map((q, k) => q + (b[k] - q) * i); return { luva: [tubo(a, m(.16), .031, .036, LUVA), tubo(m(.13), m(.19), .0385, .0385, LUVA2)], pele: [tubo(m(.17), m(.62), .033, .047, 0xffffff, 16), tubo(m(.62), b, .047, .044, 0xffffff, 16)] }; };
+function maoApoio(y, z, w) { const p = [palma(.037, .018, .05, .004, y - .028, z)]; for (let i = 0; i < 4; i++) p.push(...dedo([[-w * .75, y - .024, z - .033 + i * .0225], [-w - .012, y - .004, z - .032 + i * .0225], [-w - .009, y + .022, z - .03 + i * .0225], [-w * .72, y + .036, z - .028 + i * .0225]], .0108)); p.push(...dedo([[w * .8, y - .022, z - .03], [w + .013, y + .004, z - .008], [w + .009, y + .024, z + .024]], .0125)); return p; }
+const braco = (a, b, pele) => { const m = i => a.map((q, k) => q + (b[k] - q) * i); return { mao: [tubo(a, m(.18), .03, .034, MAO, 16)], pele: [tubo(m(.17), m(.62), .033, .047, 0xffffff, 16), tubo(m(.62), b, .047, .044, 0xffffff, 16)] }; };
 
 function pistola() {
   const f = [bx(.027, .024, .16, 0, .032, .066, PRETO), bx(.026, .012, .058, 0, .018, .122, PRETO), bx(.03, .112, .05, 0, -.026, -.01, BORR, .2, .009), bx(.032, .012, .056, 0, -.083, -.021, PRETO, .2), bx(.024, .01, .03, 0, .042, -.03, PRETO, .3), bx(.007, .022, .008, 0, .012, .044, ACO, .25, .002), bx(.01, .006, .052, 0, -.006, .055, PRETO), bx(.01, .03, .006, 0, .008, .083, PRETO)], a = [];
@@ -51,7 +52,7 @@ function doze() {
   return { fixo: f, anda: b, pente: [], brilho: [bolinha(.0032, [0, .0955, .728], 0xffb03a)], dir: maoPunho(1, .02, -.004, true), esq: maoApoio(.018, .37, .027), bd: braco([-.03, -.04, -.05], [-.15, -.24, -.42]), be: braco([.02, -.03, .33], [.2, -.27, -.04]), alt: .104, ponta: V(0, .07, .76), eject: V(-.03, .06, .1), ads: .4, quadril: [.075, -.15, .23], recuo: .07, bomba: true };
 }
 
-export function criarPrimeira({ cena, cam, frota, luzI, pele = 0x8a5f43, clarao }) {
+export function criarPrimeira({ cena, cam, frota, luzI, pele = 0xb98260, clarao }) {
   const g = new THREE.Group(), rig = new THREE.Group(); g.visible = false; g.add(rig); cena.add(g);
   // a arma ocupa só a fatia da frente da profundidade: nunca atravessa parede
   const frente = m => { const antes = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.z * .06 - gl_Position.w * .94;'); }; m.customProgramCacheKey = () => 'frente' + m.name; return m; };
@@ -61,11 +62,11 @@ export function criarPrimeira({ cena, cam, frota, luzI, pele = 0x8a5f43, clarao 
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 pO;\nfloat hO(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }\nfloat nO(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(hO(i), hO(i + vec3(1,0,0)), f.x), mix(hO(i + vec3(0,1,0)), hO(i + vec3(1,1,0)), f.x), f.y), mix(mix(hO(i + vec3(0,0,1)), hO(i + vec3(1,0,1)), f.x), mix(hO(i + vec3(0,1,1)), hO(i + vec3(1,1,1)), f.x), f.y), f.z); }')
       .replace('#include <color_fragment>', '#include <color_fragment>\nfloat risco = smoothstep(.8, .9, nO(vec3(pO.x * 260. + pO.z * 60., pO.y * 520. + pO.z * 25., pO.z * 26.))) * smoothstep(.42, .66, nO(pO * 34.)), manchaO = nO(pO * 95.) * .6 + nO(pO * 310.) * .4; diffuseColor.rgb = diffuseColor.rgb * (.78 + manchaO * .45) + vec3(.13, .125, .115) * risco;')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (manchaO - .5) * .35 - risco * .16, .12, 1.);'); }; }
-  const luva = std('luva', { vertexColors: true, roughness: .86, envMapIntensity: .6 }), carne = std('carne', { color: pele, roughness: .62, envMapIntensity: .8 }), aceso = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.6, 1.6, 1.6) }); luva.name = 'luva'; carne.name = 'carne'; aceso.name = 'aceso'; [met, luva, carne, aceso].forEach(frente);
+  const mao = std('mao', { color: pele, vertexColors: true, roughness: .62, envMapIntensity: .8 }), carne = std('carne', { color: pele, roughness: .62, envMapIntensity: .8 }), aceso = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.6, 1.6, 1.6) }); mao.name = 'mao'; carne.name = 'carne'; aceso.name = 'aceso'; [met, mao, carne, aceso].forEach(frente);
   const vidro = frente(Object.assign(new THREE.MeshBasicMaterial({ color: 0x6fa8c8, transparent: true, opacity: .07, depthWrite: false }), { name: 'vidro' })), ponto = frente(Object.assign(new THREE.MeshBasicMaterial({ map: bola('255,60,40'), color: new THREE.Color(7, .6, .35), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), { name: 'ponto' })), chama = frente(Object.assign(new THREE.MeshBasicMaterial({ map: bola('255,190,90'), color: new THREE.Color(7, 4.6, 2.2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), { name: 'chama' }));
   const pecas = { pistola: pistola(), doze: doze(), fuzil: fuzil() }, M = {};
   for (const id in pecas) { const p = pecas[id], G = new THREE.Group(), mk = (l, m) => { if (!l.length) return new THREE.Group(); const q = new THREE.Mesh(mergeGeometries(l.map(k => { k.computeVertexNormals(); return k; })), m); q.frustumCulled = false; q.receiveShadow = true; return q; }, liso = (l, m) => { const q = new THREE.Mesh(mergeGeometries(l), m); q.frustumCulled = false; q.receiveShadow = true; return q; };
-    const o = M[id] = { ...p, G, esqG: new THREE.Group() }; o.andaM = mk(p.anda, met); o.penteM = mk(p.pente, met); G.add(mk(p.fixo, met), o.andaM, o.penteM, liso([...p.dir, ...p.bd.luva], luva), liso(p.bd.pele, carne)); o.esqG.add(liso([...p.esq, ...p.be.luva], luva), liso(p.be.pele, carne)); G.add(o.esqG); if (p.brilho.length) G.add(liso(p.brilho, aceso));
+    const o = M[id] = { ...p, G, esqG: new THREE.Group() }; o.andaM = mk(p.anda, met); o.penteM = mk(p.pente, met); G.add(mk(p.fixo, met), o.andaM, o.penteM, liso([...p.dir, ...p.bd.mao], mao), liso(p.bd.pele, carne)); o.esqG.add(liso([...p.esq, ...p.be.mao], mao), liso(p.be.pele, carne)); G.add(o.esqG); if (p.brilho.length) G.add(liso(p.brilho, aceso));
     if (p.visor) { const v = new THREE.Mesh(new THREE.PlaneGeometry(.039, .038).rotateY(PI).translate(0, p.visor[0] - .001, p.visor[1] + .012), vidro), d = o.ponto = new THREE.Mesh(new THREE.PlaneGeometry(.0085, .0085).rotateY(PI).translate(0, p.visor[0], p.visor[1] + .01), ponto); d.renderOrder = 3; v.renderOrder = 2; G.add(v, d); } G.visible = false; rig.add(G); }
   const fogo = new THREE.Mesh(mergeGeometries([new THREE.PlaneGeometry(.3, .3), ...[0, 1, 2].map(i => new THREE.PlaneGeometry(.07, .46).rotateZ(i * PI / 3 + .3)), new THREE.PlaneGeometry(.12, .5).rotateX(PI / 2).translate(0, 0, .16), new THREE.PlaneGeometry(.12, .5).rotateX(PI / 2).rotateZ(PI / 2).translate(0, 0, .16)]), chama); fogo.visible = false; fogo.renderOrder = 4; fogo.frustumCulled = false; rig.add(fogo);
   // cápsulas de latão que saltam para a direita

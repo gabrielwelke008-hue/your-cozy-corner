@@ -171,7 +171,7 @@ export function criarMundo(cena, dirSol) {
       banco(X - 6, Z + 3); banco(X - 12, Z + 3); banco(X + 7, Z + 3); banco(X - 6, Z - 5);
       caixote(X - 5, Z + 9, .85); caixote(X - 5.95, Z + 9.1, .85); caixote(X - 5.4, Z + 9, .85, ALT + .85); caixote(X - 3.6, Z + 9.3, .6);
       for (const [a, b] of [[-14, -14], [-8, -11], [-14, 13], [13, 14], [5, 12], [-15, -4]]) palmas.push([X + a, Z + b, setor]);
-      vagas.push([X - 6, Z - MEIA - 1.35, -Math.PI / 2, 'sedan'], [X + 1.5, Z - MEIA - 1.35, -Math.PI / 2, 'esportivo'], [X + 7, Z - MEIA - 1.2, -Math.PI / 2, 'moto']);
+      vagas.push([X - 6, Z - MEIA - 1.35, Math.PI / 2, 'sedan'], [X + 1.5, Z - MEIA - 1.35, Math.PI / 2, 'esportivo'], [X + 7, Z - MEIA - 1.2, Math.PI / 2, 'moto']);
       mapa.push([X, Z, 37, 37, 1]);
     } else { const eCampo = i === M.campo[0] && j === M.campo[1], guarda = [vagas, mapa, zonas, lojas].map(l => l.length); const eDel = eh(M.delegacias, i, j), listas = [vagas, mapa, zonas, lojas]; if (eCampo) { semSolido = true; setor = 'descarta'; } for (const s of [-1, 1]) { const antesD = eDel && s > 0 && listas.map(l => l.length); if (antesD) { semSolido = true; setor = 'descarta'; } // duas fileiras de prédios e um beco no meio
       if (temPosto && s > 0) { posto(X, Z); continue; }
@@ -189,7 +189,7 @@ export function criarMundo(cena, dirSol) {
         else if (k === 5) { caixa('metal', x, ALT, z, .13, 6.2, .13); const dx = rx ? s * 1.1 : 0, dz = rx ? 0 : s * 1.1; caixa('metal', x + dx, ALT + 6.1, z + dz, rx ? 2.2 : .1, .1, rx ? .1 : 2.2); caixa('luz', x + 2 * dx, ALT + 6, z + 2 * dz, .45, .1, .45); postes.push({ x: x + 2 * dx, y: ALT + 6, z: z + 2 * dz, chao: ALT, r: 7 }); solido(x, z, .25, .25, 7); }
         else if (!fora && R() < .5) { caixa('toldo1', x, ALT, z, .5, .9, .5); caixa('metal', x, ALT + .9, z, .56, .08, .56); solido(x, z, .5, .5, ALT + .98); }
       }
-      if (!(temPosto && s > 0) && !(i === 0 && j === 0 && s < 0) && R() < .32) { const c = MEIA + 1.35, k2 = k + entre(-1, 1); if (R() < .5) { if (!(s > 0 && k2 > 2 && k2 < 18 && eh(M.delegacias, i, j))) vagas.push([X + k2, Z + s * c, s > 0 ? Math.PI / 2 : -Math.PI / 2]); } else vagas.push([X + s * c, Z + k2, s > 0 ? 0 : Math.PI]); }
+      if (!(temPosto && s > 0) && !(i === 0 && j === 0 && s < 0) && R() < .32) { const c = MEIA + 1.35, k2 = k + entre(-1, 1); if (R() < .5) { if (!(s > 0 && k2 > 2 && k2 < 18 && eh(M.delegacias, i, j))) vagas.push([X + k2, Z + s * c, s > 0 ? -Math.PI / 2 : Math.PI / 2]); } else vagas.push([X + s * c, Z + k2, s > 0 ? 0 : Math.PI]); }
     }
   }
   // Rede elétrica, bem cara de bairro

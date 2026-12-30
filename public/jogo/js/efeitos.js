@@ -24,7 +24,7 @@ const RUIDO = `float hh(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, 
       float rn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hh(i), hh(i+vec2(1,0)), f.x), mix(hh(i+vec2(0,1)), hh(i+vec2(1,1)), f.x), f.y); }`;
 const fr = v => v - Math.floor(v), hh = (x, y) => { x = fr(x * .1031); y = fr(y * .1030); const d = x * (y + 33.33) + y * (x + 33.33); x += d; y += d; return fr((x + y) * y); };
 export const ruido = (x, y) => { const a = Math.floor(x), b = Math.floor(y); let u = x - a, v = y - b; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (hh(a, b) * (1 - u) + hh(a + 1, b) * u) * (1 - v) + (hh(a, b + 1) * (1 - u) + hh(a + 1, b + 1) * u) * v; };
-export const pocaEm = (x, z) => ruido(x * .16 + 100, z * .16 + 100) * .62 + ruido(x * .55 + 40, z * .55 + 40) * .26 + ruido(x * 2.3, z * 2.3) * .12 > .575;
+export const pocaEm = (x, z) => ruido(x * .16 + 100, z * .16 + 100) * .62 + ruido(x * .55 + 40, z * .55 + 40) * .26 + ruido(x * 2.3, z * 2.3) * .12 > .62;
 
 // Gramado natural: manchas grandes e terra batida quebram a repetição da textura.
 export function gramado(m) {
@@ -36,14 +36,15 @@ export function gramado(m) {
       float te = smoothstep(.6, .74, g1 * .45 + g2 * .4 + g3 * .15); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .125, .07) * (.7 + .6 * g3), te * .85);`);
   };
 }
-// Batida: amassa = [frente, traseira, esquerda, direita], de 0 a 1. A lataria afunda e enruga no lado que bateu.
+// Batida: até 3 pontos de pancada por carro, cada um [x, z, força 0 a 1, rumo do empurrão]. A lataria só afunda e enruga em volta do ponto.
 const AMASSA = `
-attribute vec4 amassa; varying float vDan;
+attribute vec4 amassa, amassa2, amassa3; varying float vDan;
 float ha(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float na(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(ha(i), ha(i + vec3(1,0,0)), f.x), mix(ha(i + vec3(0,1,0)), ha(i + vec3(1,1,0)), f.x), f.y), mix(mix(ha(i + vec3(0,0,1)), ha(i + vec3(1,0,1)), f.x), mix(ha(i + vec3(0,1,1)), ha(i + vec3(1,1,1)), f.x), f.y), f.z); }
-vec4 zonaA(vec3 p){ return amassa * vec4(smoothstep(.5, 2.2, p.z), smoothstep(-.5, -2.2, p.z), smoothstep(.25, .92, p.x), smoothstep(-.25, -.92, p.x)); }
-vec3 entorta(vec3 p){ vec4 w = zonaA(p); vDan = clamp(w.x + w.y + w.z + w.w, 0., 1.); if (vDan < .005) return vec3(0.); float n = na(p * 3.3 + 7.), m = na(p * 7.1); return vec3((w.w - w.z) * (.1 + .3 * n) + (m - .5) * .16 * vDan, (w.x + w.y) * (n - .38) * .34 * smoothstep(.35, .8, p.y) - (w.x + w.y) * m * .07, (w.y - w.x) * (.16 + .5 * n)); }
-vec3 entortaN(vec3 p){ vec4 w = zonaA(p); float d = min(1., w.x + w.y + w.z + w.w); return d < .005 ? vec3(0.) : (vec3(na(p * 5.), na(p * 5. + 31.), na(p * 5. + 63.)) - .5) * d * 1.7; }
+vec3 zonaA(vec4 a, vec3 p){ if (a.z < .01) return vec3(0.); float r = .35 + .95 * a.z, w = a.z * (1. - smoothstep(r * .25, r, length(p.xz - a.xy))); return vec3(sin(a.w), cos(a.w), 1.) * w; }
+vec3 zonas(vec3 p){ return zonaA(amassa, p) + zonaA(amassa2, p) + zonaA(amassa3, p); }
+vec3 entorta(vec3 p){ vec3 w = zonas(p); vDan = clamp(w.z, 0., 1.); if (vDan < .005) return vec3(0.); float n = na(p * 3.3 + 7.), m = na(p * 7.1), f = .14 + .46 * n; vec2 e = clamp(w.xy, -1., 1.); return vec3(e.x * f * .75 + (m - .5) * .12 * vDan, vDan * (n - .38) * .3 * smoothstep(.35, .8, p.y) - vDan * m * .06, e.y * f); }
+vec3 entortaN(vec3 p){ float d = min(1., zonas(p).z); return d < .005 ? vec3(0.) : (vec3(na(p * 5.), na(p * 5. + 31.), na(p * 5. + 63.)) - .5) * d * 1.7; }
 `;
 export function entortar(m) { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>' + AMASSA).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += entorta(position);'); }; }
 // Sujeira na lataria: sobe da saia para cima, em manchas, conforme o carro roda na terra.
@@ -70,13 +71,13 @@ export function molhar(m) {
       ` + RUIDO)
       .replace('#include <map_fragment>', `#include <map_fragment>
       float nP = rn(vMundo.xz * .16 + 100.) * .62 + rn(vMundo.xz * .55 + 40.) * .26 + rn(vMundo.xz * 2.3) * .12;
-      float umido = smoothstep(.44 - noite * .14, .58 - noite * .1, nP), poca = smoothstep(.565, .605, nP); diffuseColor.rgb *= mix(1., .55, umido) * mix(1., .55, poca);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, .5, umido), .06, poca);')
+      float umido = smoothstep(.44 - noite * .14, .58 - noite * .1, nP), poca = smoothstep(.605, .65, nP); diffuseColor.rgb *= mix(1., .62, umido) * mix(1., .6, poca);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(mix(roughnessFactor, .55, umido), .2, poca);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, max(poca, umido * .5)));')
       .replace('#include <opaque_fragment>', `if (eL > .5 && umido > .01) {
         vec4 q = eM * vec4(vMundo, 1.); vec2 uvE = q.xy / q.w + (vec2(rn(vMundo.xz * 5. + tempo * .5), rn(vMundo.xz * 5. - tempo * .4)) - .5) * mix(.03, .006, poca);
         float fr = pow(1. - max(dot(normalize(cameraPosition - vMundo), vec3(0, 1, 0)), 0.), 3.); vec3 re = texture2D(eT, uvE).rgb;
-        outgoingLight = mix(outgoingLight, re, poca * (.22 + .72 * fr)); outgoingLight = mix(outgoingLight, re, umido * (1. - poca) * fr * .3); }
+        outgoingLight = mix(outgoingLight, re, poca * (.14 + .72 * fr) * (.55 + .45 * noite)); outgoingLight = mix(outgoingLight, re, umido * (1. - poca) * fr * .3); }
       #include <opaque_fragment>`);
   };
 }
