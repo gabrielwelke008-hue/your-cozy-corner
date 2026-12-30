@@ -6,7 +6,7 @@ const VEL = { anda: 1.65, corre: 4.5, dispara: 6.3, mira: 2.5, miraLado: 2.3, mi
 // parado e sem arma por um tempo, faz uma destas sequências, uma de cada vez: [animação, nome na tela]
 const OCIO = [[['inquieto', 'Inquieto']], [['triste', 'Triste'], ['chuta_chao', 'Triste'], ['triste', 'Triste']]], ESPERA = 5;
 export class Controle {
-  constructor(corpo, mundo, armas) { Object.assign(this, { c: corpo, m: mundo, armas }); this.p = new V(0, 0, 0); this.v = new V(); this.y = 0; this.vy = 0; this.a = 0; this.w = 0; this.chao = true; this.arma = 'nada'; this.mira = false; this.agachado = false; this.rapido = false; this.ac = null; this.rec = null; this.ar = null; this.joelho = 0; this.pesoMira = 0; this.lx = this.lz = 0; this.parado = 0; this.eventos = []; this.torce = 0; this.tempo = 0; this.vAnt = new V(); this.municao = { pistola: 12, rifle: 30 }; this.nome = ''; this.passoGiro = 0; this.miraAte = 0; this.oc = null; this.espera = this.vezOcio = this.voltando = 0; }
+  constructor(corpo, mundo, armas) { Object.assign(this, { c: corpo, m: mundo, armas }); this.p = new V(0, 0, 0); this.v = new V(); this.y = 0; this.vy = 0; this.a = 0; this.w = 0; this.chao = true; this.arma = 'nada'; this.mira = false; this.agachado = false; this.rapido = false; this.ac = null; this.rec = null; this.ar = null; this.joelho = 0; this.pesoMira = 0; this.lx = this.lz = 0; this.parado = 0; this.eventos = []; this.torce = 0; this.tempo = 0; this.vAnt = new V(); this.municao = { pistola: 12, rifle: 30 }; this.nome = ''; this.passoGiro = 0; this.miraAte = 0; this.bebado = false; this.bb = null; this.tonto = 0; this.oc = null; this.espera = this.vezOcio = this.voltando = 0; }
   get mirando() { return this.arma !== 'nada' && (this.mira || this.tempo < this.miraAte); }
   // animação que acontece uma vez e carrega o corpo junto
   agir(n, o = {}) { this.oc = null; this.espera = 0; const c = this.c.D.clipes[n]; this.ac = { n, t: (o.de || 0) / 30, fim: (o.ate || c.f - 1) / 30, p: this.p.clone(), y: this.y, a: this.a, r0: c.raiz ? c.raiz[o.de || 0] : [0, 0, 0, 0], esc: o.esc || 1, sai: o.sai, livre: o.livre || 1e9, ritmo: o.ritmo || 1, entra: o.entra ?? .15, teto: c.altura }; }
@@ -50,8 +50,9 @@ export class Controle {
     // --- velocidade
     let alvo = 0; if (L > .08) alvo = this.agachado ? VEL.agacha * Math.max(.6, L) : mirando ? (this.rapido || L > .97 && this.rapido ? VEL.miraCorre : VEL.mira) * Math.max(.45, L) : this.rapido ? VEL.dispara : L < .55 ? VEL.anda * lim(L / .5, .5, 1) : THREE.MathUtils.lerp(VEL.anda, VEL.corre, S(L, .55, .95)); if (this.levanta > .15) alvo = 0;
     const dir = L > .08 ? Math.atan2(mx, mz) : this.a, dv = volta(dir - this.a);
+    const beb = this.bebado && this.arma === 'nada' && this.chao && !this.ar && !this.agachado && !this.levanta; if (!beb) this.bb = null;
     if (this.chao) {
-      if (mirando) { if (L > .08) { const fr = Math.cos(dv); if (fr < .5) alvo = Math.min(alvo, fr < -.4 ? this.rapido && !this.agachado ? 3.2 : VEL.miraTras : VEL.miraLado); } const tx = L > .08 ? mx / L * alvo : 0, tz = L > .08 ? mz / L * alvo : 0, k = 1 - Math.exp(-dt * 8); this.v.x += (tx - this.v.x) * k; this.v.z += (tz - this.v.z) * k; }
+      if (beb) this.cambaleia(dt, L, dv); else if (mirando) { if (L > .08) { const fr = Math.cos(dv); if (fr < .5) alvo = Math.min(alvo, fr < -.4 ? this.rapido && !this.agachado ? 3.2 : VEL.miraTras : VEL.miraLado); } const tx = L > .08 ? mx / L * alvo : 0, tz = L > .08 ? mz / L * alvo : 0, k = 1 - Math.exp(-dt * 8); this.v.x += (tx - this.v.x) * k; this.v.z += (tz - this.v.z) * k; }
       else { // livre: anda para onde está virado; vira rápido devagar, e devagar quando corre
         const freia = Math.abs(dv) > 1.9 && v0 > 2.5 ? .25 : 1, w = L > .08 ? lim(dv * 9, -1, 1) * Math.min(Math.abs(dv) * 9, v0 < 1 ? 9 : 10 - v0 * .75) : 0; this.w += (w - this.w) * (1 - Math.exp(-dt * 14)); this.a = volta(this.a + this.w * dt);
         const q = alvo * freia * (L > .08 ? Math.max(.15, Math.cos(lim(dv, -1.45, 1.45))) : 1), ac = q > v0 ? 9 : 11, n = v0 + lim(q - v0, -ac * dt, ac * dt);
@@ -91,13 +92,14 @@ export class Controle {
       this.passosMira(bota, P, mv, co); passo = this.passoMira; if (pis) this.passosMira(bota, T, mv * .6, co);
       if (rif) { bota(T, 'rifle_mira', 1 - mv * .7, tt); bota(T, 'rifle_corre_mira', mv * .7); } else { bota(T, 'pistola_parado', (1 - mv * .6) / 2, tt); bota(T, 'pistola_joelho', (1 - mv * .6) / 2, tt); } if (v < .3 && gira) passo = 1.6;
     } else {
-      if (sobe) { bota(P, 'escada', 1); bota(T, rif ? 'rifle_parado' : 'escada', 1, rif ? tt : null); passo = .62; tempo = .2; this.nome = 'Subindo escada'; }
+      if (this.bb) { bota(P, this.bb.n, 1, this.bb.t); bota(T, this.bb.n, 1, this.bb.t); this.nome = 'Bêbado'; tempo = tempoT = .2; }
+      else if (sobe) { bota(P, 'escada', 1); bota(T, rif ? 'rifle_parado' : 'escada', 1, rif ? tt : null); passo = .62; tempo = .2; this.nome = 'Subindo escada'; }
       else { loco(P, 'anda', rif ? 'rifle_corre' : 'corre', 'dispara', rif ? 'rifle_parado' : 'parado', tt); if (rif) { const w = lim((v - 1.75) / 2.6, 0, 1); bota(T, 'rifle_parado', 1 - w, tt); bota(T, 'rifle_corre', w); } else loco(T, 'anda', 'corre', 'dispara', 'parado', tt); this.nome = v < .15 ? 'Parado' : v < 2.6 ? 'Andando' : v < 5.2 ? 'Correndo' : 'Corrida rápida'; }
-      if (!sobe) for (const n in P) { const w = P[n][0]; if (n !== 'parado' && n !== 'rifle_parado') passo += w * c.passo(n); } if (!sobe && v < 1.5) passo /= Math.max(.01, S(v, .05, 1.2)); if (this.w && v < .4 && L > .08) tempo = .12;
+      if (!sobe && !this.bb) for (const n in P) { const w = P[n][0]; if (n !== 'parado' && n !== 'rifle_parado') passo += w * c.passo(n); } if (!sobe && v < 1.5) passo /= Math.max(.01, S(v, .05, 1.2)); if (this.w && v < .4 && L > .08) tempo = .12;
     }
     this.guarda = (this.guarda || 0) + ((this.arma === 'nada' && !this.agachado && !this.ar && this.tempo < (this.guardaAte || 0) ? 1 : 0) - (this.guarda || 0)) * (1 - Math.exp(-dt * 7)); if (this.guarda > .02 && !this.agachado && !this.ar) for (const [o, B] of [[P, 'parado'], [T, 'parado']]) if (o[B]) { const w = o[B][0]; o[B][0] = w * (1 - this.guarda); bota(o, 'guarda', w * this.guarda, tt); } // fica em guarda um tempinho depois da briga
     // ocioso: qualquer comando interrompe na hora
-    if (L > .08 || v > .05 || this.arma !== 'nada' || this.agachado || this.ar || !this.chao || this.levanta || this.guarda > .02) { if (this.oc) this.vezOcio++; this.oc = null; this.espera = 0; }
+    if (this.bebado || L > .08 || v > .05 || this.arma !== 'nada' || this.agachado || this.ar || !this.chao || this.levanta || this.guarda > .02) { if (this.oc) this.vezOcio++; this.oc = null; this.espera = 0; }
     else if (!this.oc && (this.espera += dt) > ESPERA) this.oc = { l: OCIO[this.vezOcio % OCIO.length], i: 0, t: 0 };
     if (this.oc) { const q = this.oc; q.t += dt; if (q.t >= c.dur(q.l[q.i][0]) - (q.i === q.l.length - 1 ? .3 : 0)) { q.t -= c.dur(q.l[q.i][0]); q.i++; } if (q.i >= q.l.length) { this.oc = null; this.espera = 0; this.vezOcio++; this.voltando = .8; } else { const [n, nome] = q.l[q.i]; for (const o of [P, T]) { delete o.parado; bota(o, n, 1, q.t); } this.nome = nome; if (!q.i) tempo = tempoT = .45; } }
     if (this.voltando > 0) { this.voltando = L > .08 ? 0 : this.voltando - dt; tempo = tempoT = .45; }
@@ -107,6 +109,13 @@ export class Controle {
     // cadência: as pernas giram na velocidade exata do chão
     let den = 0, som = 0; for (const n in P) if (clip[n].fase !== undefined && P[n][1] === null) { den += P[n][0] / c.dur(n); som += P[n][0]; } const cad = som ? den / som : 0, vv = v < .3 && this.passoGiro ? Math.min(1.7, Math.abs(this.w) * .55) : v; if (cad && !(this.ar)) c.fase = (c.fase + dt * ritmo * cad * lim(vv / Math.max(.2, passo), .35, 1.7) + 1) % 1;
     c.solto = this.corta; c.pernas.pede(P, dt, this.corta ? 0 : tempo); c.tronco.pede(T, dt, this.corta ? 0 : !mirando && this.pesoMira > .02 ? Math.min(tempoT, .11) : tempoT); this.corta = false; this.torce += (torce - this.torce) * (1 - Math.exp(-dt * 9)); this.montar(dt, cam, this.chao && !(this.ar && !this.ar.cai), sobe);
+  }
+  // bêbado: o passo é irregular, então quem manda na velocidade e no desvio é a própria animação; o jogador só puxa o rumo aos poucos
+  cambaleia(dt, L, dv) {
+    this.w = 0; if (L <= .08) { this.bb = null; this.v.multiplyScalar(Math.exp(-dt * 9)); return; }
+    const b = this.bb || (this.bb = { n: 'bebado', t: 0, w: 0 }), C = this.c.D.clipes, ritmo = this.rapido ? 1.3 : .85 + .25 * L; b.w = Math.min(1, b.w + dt * 4); b.t += dt * ritmo; const d = this.c.dur(b.n);
+    if (b.t >= d) { b.t -= d; const x = Math.random(); b.n = dv > .5 || b.n !== 'bebado_curva' && x < .25 ? 'bebado_curva' : b.n === 'bebado' && x < .75 ? 'bebado_torto' : 'bebado'; } // todas começam e acabam com o mesmo pé no chão
+    const R = C[b.n].raiz, i = Math.min(R.length - 2, Math.floor(b.t * 30)), q = R[i], p = R[i + 1], k = 30 * ritmo * b.w, dx = (p[0] - q[0]) * k, dz = (p[2] - q[2]) * k, h = this.a - q[3], s = Math.sin(h), o = Math.cos(h); this.v.set(dx * o + dz * s, 0, -dx * s + dz * o); this.a = volta(this.a + (p[3] - q[3]) * k * dt + lim(dv * 2.4, -1.7, 1.7) * (b.n === 'bebado_curva' && Math.abs(dv) < .7 ? .35 : 1) * dt);
   }
   passosMira(bota, P, p, co) { // passos de quem anda mirando, para qualquer lado
     const rif = this.arma === 'rifle', fr = Math.max(0, this.lz) ** 2, tr = Math.max(0, -this.lz) ** 2, es = Math.max(0, this.lx) ** 2, di = Math.max(0, -this.lx) ** 2, so = fr + tr + es + di || 1; this.passoMira = 0;
@@ -127,7 +136,7 @@ export class Controle {
   // junta tudo: pose, inclinação, pés, mira, mãos
   montar(dt, cam, pisa, sobe) {
     const c = this.c, g = c.g; g.position.set(this.p.x, this.y + (this.extra || 0), this.p.z); g.rotation.set(0, this.a, 0); const v = Math.hypot(this.v.x, this.v.z);
-    const af = lim(((this.v.x - this.vAnt.x) * Math.sin(this.a) + (this.v.z - this.vAnt.z) * Math.cos(this.a)) / Math.max(dt, 1e-3), -12, 12), k = 1 - Math.exp(-dt * 7), sol = pisa && !this.ac ? 1 : 0; this.vAnt.copy(this.v); this.inX = (this.inX || 0) + ((af * .011 * sol * (this.pesoMira > .5 ? .4 : 1)) - (this.inX || 0)) * k; this.inZ = (this.inZ || 0) + (lim(-this.w * v * .011, -.24, .24) * sol * (1 - this.pesoMira) - (this.inZ || 0)) * k; c.inc.rotation.set(this.inX, 0, this.inZ);
+    const af = lim(((this.v.x - this.vAnt.x) * Math.sin(this.a) + (this.v.z - this.vAnt.z) * Math.cos(this.a)) / Math.max(dt, 1e-3), -12, 12), k = 1 - Math.exp(-dt * 7), sol = pisa && !this.ac ? 1 : 0; this.vAnt.copy(this.v); this.inX = (this.inX || 0) + ((af * .011 * sol * (this.pesoMira > .5 ? .4 : 1)) - (this.inX || 0)) * k; this.inZ = (this.inZ || 0) + (lim(-this.w * v * .011, -.24, .24) * sol * (1 - this.pesoMira) - (this.inZ || 0)) * k; this.tonto += ((this.bebado && !this.ac && !this.bb && this.arma === 'nada' && this.chao ? 1 : 0) - this.tonto) * (1 - Math.exp(-dt * 3)); c.inc.rotation.set(this.inX + this.tonto * Math.sin(this.tempo * 1.3) * .045, 0, this.inZ + this.tonto * Math.sin(this.tempo * .9 + 1) * .06); // bêbado parado balança
     c.posar(this.torce); const o = c.o;
     if (!this.ac && this.arma === 'nada' && !this.ar) { const r = Math.sin(this.tempo * 1.7) * .012 * (this.agachado ? 1.6 : 0); o.Spine2.rotateX(r); o.LeftShoulder.rotateX(r); o.RightShoulder.rotateX(r); } // respira também agachado
     c.mundo(); c.pisar((x, z, t) => this.m.chao(x, z, t), this.y, dt, pisa && !sobe && (!this.ac || this.ac.n !== 'desliza'), (this.baixo || 0) * .27);
