@@ -1,4 +1,4 @@
-// Toque: metade esquerda = joystick, metade direita = câmera. PC: WASD, Shift, Espaço, F, mouse.
+// Toque: metade esquerda = joystick, metade direita = câmera. PC: WASD, Shift, Espaço, F, E, mouse.
 import { CONFIG } from './config.js';
 // Com o palco girado, converte o ponto da tela para o ponto do jogo.
 const palco = document.getElementById('palco');
@@ -20,10 +20,14 @@ export function criarControles(area) {
   });
   for (const n of ['pointerup', 'pointercancel']) area.addEventListener(n, p => { if (joy?.id === p.pointerId) zera(); if (cam?.id === p.pointerId) cam = null; });
   const botao = (id, f) => { const b = $(id); b.addEventListener('pointerdown', p => { p.preventDefault(); b.classList.add('on'); f(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('on')); };
+  e.gas = e.freio = e.mao = false; for (const [id, k] of [['gas', 'gas'], ['freio', 'freio'], ['mao', 'mao']]) { const b = $(id), v = q => { e['b' + k] = q; b.classList.toggle('on', q); }; b.addEventListener('pointerdown', p => { p.preventDefault(); try { b.setPointerCapture(p.pointerId); } catch {} v(true); e.mexeu = true; }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => v(false)); }
+  e.soltar = () => { for (const k of ['gas', 'freio', 'mao']) { e['b' + k] = false; $(k).classList.remove('on'); } };
+  botao('acao', () => e.acao = true);
   botao('pular', () => e.pulo = .14); botao('soco', () => e.soco = true);
-  addEventListener('keydown', k => { if (/^(Arrow|Space)/.test(k.code)) k.preventDefault(); if (k.repeat) return; tecla[k.code] = 1; if (k.code === 'Space') e.pulo = .14; if (k.code === 'KeyF') e.soco = true; });
+  addEventListener('keydown', k => { if (/^(Arrow|Space)/.test(k.code)) k.preventDefault(); if (k.repeat) return; tecla[k.code] = 1; if (k.code === 'Space') e.pulo = .14; if (k.code === 'KeyF') e.soco = true; if (k.code === 'KeyE') e.acao = true; });
   addEventListener('keyup', k => { tecla[k.code] = 0; }); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0; zera(); cam = null; }); addEventListener('contextmenu', k => k.preventDefault());
   e.ler = () => {
+    e.gas = !!(e.bgas || tecla.KeyW || tecla.ArrowUp); e.freio = !!(e.bfreio || tecla.KeyS || tecla.ArrowDown); e.mao = !!(e.bmao || tecla.Space); e.vira = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0) || (Math.abs(e.jx) < .1 ? 0 : Math.sign(e.jx) * Math.pow(Math.abs(e.jx), 1.3));
     let x = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0), y = (tecla.KeyS || tecla.ArrowDown ? 1 : 0) - (tecla.KeyW || tecla.ArrowUp ? 1 : 0), l = Math.hypot(x, y);
     if (l) { x /= l; y /= l; e.mexeu = true; e.x = x; e.y = y; e.forca = 1; e.corre = !!(tecla.ShiftLeft || tecla.ShiftRight); return; }
     l = Math.hypot(e.jx, e.jy); if (l < .14) { e.x = e.y = e.forca = 0; return; } e.x = e.jx / l; e.y = e.jy / l; e.corre = l > .82; e.forca = e.corre ? 1 : Math.max(.45, Math.min(1, l / .7));

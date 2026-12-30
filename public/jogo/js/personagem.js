@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { CONFIG } from './config.js';
-import { volta } from './mundo.js';
+import { volta, chaoEm } from './mundo.js';
 
 const carregador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export const carregar = url => carregador.loadAsync(url);
@@ -17,10 +17,23 @@ export function pintar(raiz, cores) {
   raiz.traverse(m => { if (!m.isMesh) return; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.material = m.material.clone(); m.material.metalness = 0; m.material.roughness = /Hair|Skin/.test(m.material.name) ? .6 : .85; const c = cores[m.material.name]; if (c !== undefined) m.material.color.set(c); });
 }
 
+// Junta todas as partes do boneco em uma malha só (cor em cada vértice): 1 desenho no lugar de 5 a 15.
+export function unir(raiz) {
+  const ms = []; raiz.updateMatrixWorld(true); const fora = []; raiz.traverse(m => { if (m.isMesh) (m.isSkinnedMesh && m.visible ? ms : fora).push(m); }); fora.forEach(m => m.removeFromParent()); const ref = ms[0], B = [...ref.skeleton.bones], BI = ref.skeleton.boneInverses.map(x => x.clone()), P = [], N = [], K = [], I = [], W = [], X = [], v = new THREE.Vector3(), q = new THREE.Vector4();
+  for (const m of ms) {
+    const g = m.geometry, mapa = m.skeleton.bones.map(b => B.indexOf(b)), j = mapa.findIndex(x => x >= 0), M = ref.skeleton.boneInverses[mapa[j]].clone().invert().multiply(m.skeleton.boneInverses[j]).multiply(m.bindMatrix).premultiply(ref.bindMatrix.clone().invert()), volta0 = m.bindMatrix.clone().multiply(M.clone().invert()).multiply(ref.bindMatrix.clone().invert()), Nm = new THREE.Matrix3().getNormalMatrix(M), b0 = P.length / 3, c = m.material.color;
+    mapa.forEach((x, i) => { if (x < 0) { mapa[i] = B.push(m.skeleton.bones[i]) - 1; BI.push(m.skeleton.boneInverses[i].clone().multiply(volta0)); } }); // osso que só esta peça usa
+    for (let i = 0; i < g.attributes.position.count; i++) { v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(M); P.push(v.x, v.y, v.z); v.fromBufferAttribute(g.attributes.normal, i).applyMatrix3(Nm).normalize(); N.push(v.x, v.y, v.z); K.push(c.r, c.g, c.b); q.fromBufferAttribute(g.attributes.skinIndex, i); I.push(mapa[q.x], mapa[q.y], mapa[q.z], mapa[q.w]); q.fromBufferAttribute(g.attributes.skinWeight, i); W.push(q.x, q.y, q.z, q.w); }
+    for (let i = 0; i < g.index.count; i++) X.push(b0 + g.index.getX(i));
+  }
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); G.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(I.map(x => Math.max(0, x)), 4)); G.setAttribute('skinWeight', new THREE.Float32BufferAttribute(W, 4)); G.setIndex(X);
+  const u = new THREE.SkinnedMesh(G, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78 })); ref.parent.add(u); u.position.copy(ref.position); u.quaternion.copy(ref.quaternion); u.scale.copy(ref.scale); u.bind(new THREE.Skeleton(B, BI), ref.bindMatrix); u.castShadow = u.receiveShadow = true; u.frustumCulled = false; for (const m of ms) m.removeFromParent(); raiz.updateMatrixWorld(true); return u;
+}
+
 export class Personagem {
   constructor(gltf) {
-    const C = CONFIG.jogador; this.grupo = new THREE.Group(); this.modelo = gltf.scene; this.grupo.add(this.modelo);
-    pintar(this.modelo, C.cores); this.modelo.traverse(m => { if (m.isMesh && C.esconder.test(m.name)) m.visible = false; });
+    const C = CONFIG.jogador; this.grupo = new THREE.Group(); this.grupo.rotation.order = 'YXZ'; this.modelo = gltf.scene; this.grupo.add(this.modelo);
+    pintar(this.modelo, C.cores); this.modelo.traverse(m => { if (m.isMesh && C.esconder.test(m.name)) m.visible = false; }); unir(this.modelo);
     const cx = new THREE.Box3().setFromObject(this.modelo, true); this.modelo.scale.multiplyScalar(C.altura / (cx.max.y - cx.min.y));
     this.mixer = new THREE.AnimationMixer(this.modelo);
     const acao = n => this.mixer.clipAction(gltf.animations.find(a => a.name.endsWith('|' + n)));
@@ -37,6 +50,14 @@ export class Personagem {
   dobra(nome, ang, eixo = this.eixoX) {
     const o = this.osso[nome]; if (!o || Math.abs(ang) < 1e-4) return; o.parent.getWorldQuaternion(q1); q2.setFromAxisAngle(eixo, ang);
     o.quaternion.premultiply(q1).premultiply(q2).premultiply(q1.invert()); o.updateMatrixWorld(true);
+  }
+  // Sentado na moto: quadril no banco, joelho dobrado, mãos no guidão
+  pilotar(dt) {
+    for (const [o, q, v] of this.limpa) { o.quaternion.copy(q); o.position.copy(v); } this.a.parado.setEffectiveWeight(1); this.a.andar.setEffectiveWeight(0); this.a.correr.setEffectiveWeight(0); this.peso.andar = this.peso.correr = this.ar = this.pouso = 0; this.mixer.update(dt); for (const [o, q, v] of this.limpa) { q.copy(o.quaternion); v.copy(o.position); }
+    this.modelo.position.y = 0; this.grupo.updateMatrixWorld(true); this.eixoX.set(1, 0, 0).transformDirection(this.grupo.matrixWorld); eixoZ.set(0, 0, 1).transformDirection(this.grupo.matrixWorld);
+    const pe = {}; for (const s of 'LR') pe[s] = m1.copy(this.osso['LowerLeg' + s].matrixWorld).invert().multiply(this.osso['Foot' + s].matrixWorld).clone();
+    for (const s of 'LR') { const l = s === 'L' ? 1 : -1; this.dobra('UpperLeg' + s, -1.12); this.dobra('UpperLeg' + s, l * .2, eixoZ); this.dobra('LowerLeg' + s, 1.55); const f = this.osso['Foot' + s]; m1.copy(f.parent.matrixWorld).invert().multiply(this.osso['LowerLeg' + s].matrixWorld).multiply(pe[s]).decompose(f.position, f.quaternion, f.scale); f.updateMatrixWorld(true); this.dobra('Foot' + s, -.35); }
+    this.dobra('Abdomen', .42); this.dobra('Neck', -.35); for (const s of 'LR') { this.dobra('UpperArm' + s, -1.15); this.dobra('LowerArm' + s, -.25); }
   }
   atualizar(dt, vel, noChao, vy, giro) {
     const C = CONFIG.jogador, w = this.peso, meio = C.andar * 1.25;
@@ -72,18 +93,23 @@ export class Personagem {
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), m1 = new THREE.Matrix4(), eixoZ = new THREE.Vector3();
 
 export function criarPedestres(cena, gltf) {
-  const n = CONFIG.pedestres, P = CONFIG.mundo.passo, lista = [], roupas = [0x9c3a2c, 0x35557a, 0xd8c79e, 0x4d6b4c, 0x2e2c30, 0xc78338, 0x7a4562], pele = [0x6e4630, 0x9a6a48, 0xc79874, 0x553524], calca = [0x2d3a55, 0x4a4036, 0x24242a, 0x7a6a52];
+  const n = CONFIG.pedestres, P = CONFIG.mundo.passo, NQ = CONFIG.mundo.raioQuadras, lista = [], cai = gltf.animations.find(a => /Man_Death$/.test(a.name)), lim = v => Math.max(-NQ, Math.min(NQ, v)), roupas = [0x9c3a2c, 0x35557a, 0xd8c79e, 0x4d6b4c, 0x2e2c30, 0xc78338, 0x7a4562], pele = [0x6e4630, 0x9a6a48, 0xc79874, 0x553524], calca = [0x2d3a55, 0x4a4036, 0x24242a, 0x7a6a52];
   const anda = gltf.animations.find(a => /Man_Walk$/.test(a.name)), Q = [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]];
   for (let i = 0; i < n; i++) {
-    const m = clone(gltf.scene), g = new THREE.Group(); g.add(m); pintar(m, { Shirt: roupas[i % 7], Skin: pele[i % 4], Pants: calca[i % 4], Hair: i % 3 ? 0x1a120d : 0x4d3018 });
-    m.scale.multiplyScalar((1.68 + (i * 37 % 10) / 60) / 4.83); const mix = new THREE.AnimationMixer(m); mix.clipAction(anda).play(); mix.update(i * .37); cena.add(g);
-    const [a, b] = Q[i % 5]; lista.push({ g, mix, cx: a * P, cz: b * P, s: i * 47, d: i % 2 ? 1 : -1, v: 1.25 + (i % 4) * .1 });
+    const m = clone(gltf.scene), g = new THREE.Group(); g.add(m); pintar(m, { Shirt: roupas[i % 7], Skin: pele[i % 4], Pants: calca[i % 4], Hair: i % 3 ? 0x1a120d : 0x4d3018 }); const malha = unir(m);
+    m.scale.multiplyScalar((1.68 + (i * 37 % 10) / 60) / 4.83); const mix = new THREE.AnimationMixer(m); const aa = mix.clipAction(anda), ac = mix.clipAction(cai); ac.setLoop(THREE.LoopOnce); ac.clampWhenFinished = true; aa.play(); mix.update(i * .37); cena.add(g);
+    const [a, b] = Q[i % 5]; lista.push({ malha, aa, ac, g, mix, cx: a * P, cz: b * P, s: i * 47, d: i % 2 ? 1 : -1, v: 1.25 + (i % 4) * .1 });
   }
-  return { lista, atualizar(dt, j) {
+  return { lista, expulsar(x, z, a, j) { const p = lista.filter(p => !p.fuga).sort((a, b) => Math.hypot(b.x - j.x, b.z - j.z) - Math.hypot(a.x - j.x, a.z - j.z))[0]; if (!p) return; p.chao = 0; p.fuga = { a }; p.x = x; p.z = z; p.g.visible = true; p.g.position.set(x, chaoEm(x, z), z); p.g.rotation.y = a; this.derrubar(p); p.chao = 1.6; }, derrubar(p) { if (p.chao > 0) return; p.chao = 6; p.ac.reset().play(); p.aa.crossFadeTo(p.ac, .12); }, atualizar(dt, j) {
     for (const p of lista) {
+      if (p.x !== undefined && Math.hypot(p.x - j.x, p.z - j.z) > 120) { p.cx = lim(Math.round(j.x / P) + Math.floor(Math.random() * 3) - 1) * P; p.cz = lim(Math.round(j.z / P) + Math.floor(Math.random() * 3) - 1) * P; p.s = Math.random() * 170; const q = volta(p.cx, p.cz, 20, 1.2, p.s, p.d); if (Math.hypot(q.x - j.x, q.z - j.z) < 35) p.s += 85; }
+      if (p.fuga) { p.g.visible = true; // motorista tirado do carro: levanta e corre para longe
+        if (p.chao > 0) { p.chao -= dt; p.mix.update(dt); if (p.chao <= 0) { p.aa.reset().play(); p.ac.crossFadeTo(p.aa, .3); } continue; }
+        p.x += Math.sin(p.fuga.a) * 4.3 * dt; p.z += Math.cos(p.fuga.a) * 4.3 * dt; p.g.position.set(p.x, chaoEm(p.x, p.z), p.z); p.g.rotation.y = p.fuga.a; p.mix.update(dt * 2.6); if (Math.hypot(p.x - j.x, p.z - j.z) > 75) { p.fuga = null; p.x = 1e4; } continue; }
+      if (p.chao > 0) { p.chao -= dt; p.mix.update(dt); if (p.chao <= 0) { p.aa.reset().play(); p.ac.crossFadeTo(p.aa, .4); } continue; }
       const q = volta(p.cx, p.cz, CONFIG.mundo.quadra / 2 - 2.1 - (p.d > 0 ? .8 : 0), 1.2, p.s, p.d), dx = j.x - q.x, dz = j.z - q.z, d2 = dx * dx + dz * dz;
       const para = d2 < 1.4 && dx * Math.sin(q.a) + dz * Math.cos(q.a) > 0; if (!para) p.s += p.v * dt;
-      p.g.position.set(q.x, .16, q.z); p.g.rotation.y = q.a; p.x = q.x; p.z = q.z; p.g.visible = d2 < 110 * 110; if (p.g.visible && !para) p.mix.update(dt * p.v / 1.3);
+      p.g.position.set(q.x, .16, q.z); p.g.rotation.y = q.a; p.x = q.x; p.z = q.z; p.g.visible = d2 < 75 * 75; p.malha.castShadow = d2 < 26 * 26; if (p.g.visible && !para) p.mix.update(dt * p.v / 1.3);
     }
   } };
 }

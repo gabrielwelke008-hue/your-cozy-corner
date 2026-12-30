@@ -105,8 +105,9 @@ export function fachada(cor, estilo) {
 
 // Atlas de lojas: 8 frentes, 2 colunas x 4 linhas.
 export const LOJAS = [['BARBEARIA', '#1d2b45', '#f3e9d6'], ['PADARIA', '#d9a441', '#3a2010'], ['MERCADINHO', '#2f6b45', '#f8f0da'], ['LANCHES', '#c23b26', '#ffe9b8'], ['OFICINA', '#4a4a4c', '#ffcf5a'], ['DISCOS', '#7a2f5c', '#ffe0ee'], ['FARMÁCIA', '#efe9dc', '#b32626'], ['TÊNIS', '#e36b2c', '#fff5e2']];
-export const lojas = () => tela(2048, 2048, (g) => {
-  LOJAS.forEach(([nome, fundo, letra], n) => {
+export const LOJAS2 = [['ARMAS', '#23262b', '#ff6a3c'], ['CONVENIÊNCIA', '#b8281c', '#fff3dc'], ['POSTO BAIRRO', '#f0e8d8', '#b8281c']];
+export const lojas = (lista = LOJAS, linhas = 4) => tela(2048, linhas * 512, (g) => {
+  lista.forEach(([nome, fundo, letra], n) => {
     const X = (n % 2) * 1024, Y = (n >> 1) * 512; g.save(); g.translate(X, Y); g.beginPath(); g.rect(0, 0, 1024, 512); g.clip();
     g.fillStyle = '#5d5047'; g.fillRect(0, 0, 1024, 512); granulado2(g, X, Y);
     g.fillStyle = fundo; g.fillRect(20, 14, 984, 116); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(20, 130, 984, 14);
@@ -124,7 +125,7 @@ export const lojas = () => tela(2048, 2048, (g) => {
   function porta(g, x) { g.fillStyle = '#2e241c'; g.fillRect(x, 164, 204, 348); g.fillStyle = '#54666e'; g.fillRect(x + 22, 186, 160, 220); g.fillStyle = '#d6b46a'; g.fillRect(x + 164, 420, 12, 40); }
 });
 
-export const lojasAcesas = () => tela(1024, 1024, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); LOJAS.forEach(([nome, , letra], n) => { g.save(); g.translate((n % 2) * 512, (n >> 1) * 256); g.fillStyle = letra; g.globalAlpha = .55; g.font = '46px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nome, 256, 37.5); g.globalAlpha = 1; if (nome !== 'OFICINA') for (const x of [26, 333]) { const q = g.createLinearGradient(0, 88, 0, 221); q.addColorStop(0, '#ffcf85'); q.addColorStop(1, '#6b3a14'); g.fillStyle = q; g.fillRect(x, 88, 153, 133); g.fillStyle = 'rgba(20,8,0,.7)'; for (let i = 0; i < 9; i++) { const b = 14 + (i * 37 + n * 13) % 34; g.fillRect(x + 7 + i * 16, 221 - b, 12, b); } } g.restore(); }); });
+export const lojasAcesas = (lista = LOJAS, linhas = 4) => tela(1024, linhas * 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); lista.forEach(([nome, , letra], n) => { g.save(); g.translate((n % 2) * 512, (n >> 1) * 256); g.fillStyle = letra; g.globalAlpha = .55; g.font = '46px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nome, 256, 37.5); g.globalAlpha = 1; if (nome !== 'OFICINA') for (const x of [26, 333]) { const q = g.createLinearGradient(0, 88, 0, 221); q.addColorStop(0, '#ffcf85'); q.addColorStop(1, '#6b3a14'); g.fillStyle = q; g.fillRect(x, 88, 153, 133); g.fillStyle = 'rgba(20,8,0,.7)'; for (let i = 0; i < 9; i++) { const b = 14 + (i * 37 + n * 13) % 34; g.fillRect(x + 7 + i * 16, 221 - b, 12, b); } } g.restore(); }); });
 
 export const folha = () => tela(128, 512, (g, w, h) => {
   g.clearRect(0, 0, w, h);

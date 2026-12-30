@@ -76,7 +76,7 @@ export function ar(cena) { // poeira dourada + pássaros
 // Pós-processamento próprio e enxuto. nivel 2 = tudo; 1 = sem espelho; 0 = imagem direta.
 export function criarImagem(r, cena, cam, dirSol, ocultar) {
   const alvo = (s, amostras = 0) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: amostras, depthBuffer: s });
-  const A = alvo(true, 4), E = alvo(true), B = [alvo(false), alvo(false), alvo(false)], quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false;
+  const A = alvo(true, C.qualidade.amostras), E = alvo(true), B = [alvo(false), alvo(false), alvo(false)], quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false;
   const vs = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', mat = (fs, un) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 u; uniform sampler2D t;' + fs, uniforms: { t: { value: null }, ...un }, depthTest: false, depthWrite: false });
   const claro = mat('uniform vec2 p; void main(){ vec3 c = vec3(0.); for (int i = 0; i < 4; i++) c += min(texture2D(t, u + p * (vec2(i & 1, i >> 1) * 2. - 1.)).rgb, vec3(6.)); c *= .25; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(.85, 1.7, l), 1.); }', { p: { value: new THREE.Vector2() } });
   const borra = mat('uniform vec2 p; void main(){ vec3 c = texture2D(t, u).rgb * .2; c += (texture2D(t, u + p * 1.4).rgb + texture2D(t, u - p * 1.4).rgb) * .22; c += (texture2D(t, u + p * 3.4).rgb + texture2D(t, u - p * 3.4).rgb) * .13; c += (texture2D(t, u + p * 6.).rgb + texture2D(t, u - p * 6.).rgb) * .05; gl_FragColor = vec4(c, 1.); }', { p: { value: new THREE.Vector2() } });
@@ -87,11 +87,11 @@ export function criarImagem(r, cena, cam, dirSol, ocultar) {
       vec3 k = gl_FragColor.rgb; float l = dot(k, vec3(.3, .59, .11)); k = mix(vec3(l), k, ${C.imagem.saturacao.toFixed(2)}); k = mix(k, k * k * (3. - 2. * k), .28);
       k += mix(vec3(-.004, .006, .022), vec3(.03, .012, -.022), smoothstep(.1, .8, l)); vec2 e = u - .5; k *= 1. - dot(e, e) * .55; gl_FragColor.rgb = k; }`, { b: { value: null }, g: { value: null }, fr: { value: 0 } });
   const pinta = (m, tex, dest) => { quad.material = m; m.uniforms.t.value = tex; r.setRenderTarget(dest); r.render(quad, qc); };
-  const rc = new THREE.PerspectiveCamera(), d = new THREE.Vector3(), sp = new THREE.Vector3(), viés = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); let w4 = 1, h4 = 1, quadro = 0;
+  const rc = new THREE.PerspectiveCamera(), d = new THREE.Vector3(), sp = new THREE.Vector3(), viés = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); let w4 = 1, h4 = 1, quadro = 0, conta = 1;
   const o = { nivel: C.qualidade.nivel,
     tamanho() { const q = r.getDrawingBufferSize(new THREE.Vector2()); A.setSize(q.x, q.y); w4 = Math.max(1, q.x >> 2); h4 = Math.max(1, q.y >> 2); B.forEach(x => x.setSize(w4, h4)); E.setSize(Math.max(1, Math.round(q.x * .4)), Math.max(1, Math.round(q.y * .4))); quadro = 0; },
     desenhar() {
-      const usa = o.nivel > 1; espelho.liga.value = 0;
+      const usa = o.nivel > 1; espelho.liga.value = 0; r.shadowMap.autoUpdate = false; if (usa || (conta = (conta + 1) % 2) === 0) r.shadowMap.needsUpdate = true; // sombra a cada 2 quadros nos níveis leves
       if (usa && quadro++ % 2 === 0) { // espelho das poças, dia sim dia não
         cam.updateMatrixWorld(); cam.getWorldDirection(d); rc.position.set(cam.position.x, -cam.position.y, cam.position.z); rc.up.set(0, -1, 0); rc.lookAt(rc.position.x + d.x, rc.position.y - d.y, rc.position.z + d.z); rc.projectionMatrix.copy(cam.projectionMatrix); rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); rc.updateMatrixWorld();
         const viu = ocultar.map(x => x.visible); ocultar.forEach(x => x.visible = false); const s = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; espelho.tex.value = null; r.setRenderTarget(E); r.render(cena, rc); r.shadowMap.autoUpdate = s; ocultar.forEach((x, i) => x.visible = viu[i]);
