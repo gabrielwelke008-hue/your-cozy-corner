@@ -51,7 +51,7 @@ function doze() {
   return { fixo: f, anda: b, pente: [], brilho: [bolinha(.0032, [0, .0955, .728], 0xffb03a)], dir: maoPunho(1, .02, -.004, true), esq: maoApoio(.018, .37, .027), bd: braco([-.03, -.04, -.05], [-.15, -.24, -.42]), be: braco([.02, -.03, .33], [.2, -.27, -.04]), alt: .104, ponta: V(0, .07, .76), eject: V(-.03, .06, .1), ads: .4, quadril: [.075, -.15, .23], recuo: .07, bomba: true };
 }
 
-export function criarPrimeira({ cena, cam, frota, luzI, pele = 0xa8734c, clarao }) {
+export function criarPrimeira({ cena, cam, frota, luzI, pele = 0x8a5f43, clarao }) {
   const g = new THREE.Group(), rig = new THREE.Group(); g.visible = false; g.add(rig); cena.add(g);
   // a arma ocupa só a fatia da frente da profundidade: nunca atravessa parede
   const frente = m => { const antes = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.z * .06 - gl_Position.w * .94;'); }; m.customProgramCacheKey = () => 'frente' + m.name; return m; };

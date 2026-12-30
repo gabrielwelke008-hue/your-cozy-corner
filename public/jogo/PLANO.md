@@ -61,6 +61,9 @@ Etapa 2, falta:
 Etapa 3, falta:
 - [ ] Semáforos, engarrafamento, acidentes entre carros, motoristas com personalidade, pedestre atravessando
 Etapa 4, falta:
-- [ ] Mais animações (sentar, conversar, gesticular), corpos e cabelos variados, acessórios
+- [x] Corpos e rostos realistas (jogador, 7 pedestres, policial), queda com física, levantar, escalada em beiradas e telhados, peso ao andar
+- [ ] Mais animações (sentar, conversar, gesticular), acessórios; piscar e expressão no rosto
+Próximo do mapa:
+- [ ] Ladeiras e ruas curvas na cidade
 - [ ] Câmeras de banco e estacionamento (esses lugares ainda não existem no mapa)
 - [ ] Reconhecimento por passageiros, cabelo e acessórios

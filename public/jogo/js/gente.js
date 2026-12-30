@@ -3,12 +3,13 @@ import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { CONFIG } from './config.js';
 import { volta, chaoEm, perto, moveis } from './mundo.js';
-import { pintar, unir, apontar } from './personagem.js';
+import { apontar, preparar } from './personagem.js';
+import { foto, misturar, Queda } from './queda.js';
 import { sorteio } from './texturas.js';
 import { GEO } from './armas.js';
 import { angulo, enxerga, linhaLivre, observar } from './sentidos.js';
 
-const ROUPAS = [0x9c3a2c, 0x35557a, 0xd8c79e, 0x4d6b4c, 0x2e2c30, 0xc78338, 0x7a4562], PELE = [0x6e4630, 0x9a6a48, 0xc79874, 0x553524], CALCA = [0x2d3a55, 0x4a4036, 0x24242a, 0x7a6a52];
+const ROUPAS = [0xb8432f, 0x3f6a9c, 0xe6d6ae, 0x5c8a5a, 0x3a383e, 0xd9913f, 0x93506f, 0xf0f0ea], CALCA = [0x7389ab, 0x6a5c4c, 0x3c3c44, 0x9c8a6a], CORPOS = ['h1', 'm1', 'h2', 'm3', 'h4', 'm2', 'h3'];
 const TRACOS = ['agressividade', 'medo', 'curiosidade', 'paciencia', 'sociabilidade', 'confianca', 'impulsividade', 'atencao', 'coragem', 'hostilidade', 'inteligencia'];
 const NOMES = ['Rafa', 'Bia', 'Tonho', 'Duda', 'Léo', 'Nanda', 'Caio', 'Jô', 'Beto', 'Lu', 'Guto', 'Tati', 'Zeca', 'Mari', 'Ivo', 'Cris'];
 // Direção de cada braço: [para o lado, para cima, para a frente], do ombro e do antebraço
@@ -18,15 +19,12 @@ const POSES = {
 };
 const SEM_PERIGO = new Set(['discussao', 'batida', 'grito', 'sirene']);
 
-// O modelo vem de bermuda: pinta as pernas da cor da calça
-function calcaComprida(m, cor) { const g = m.geometry, I = g.attributes.skinIndex, W = g.attributes.skinWeight, C = g.attributes.color, k = new THREE.Color(cor), nome = m.skeleton.bones.map(b => /Leg/.test(b.name)); for (const [n, a, f] of m.userData.partes) if (n === 'Skin') for (let i = a; i < f; i++) { let p = 0; for (let j = 0; j < 4; j++) if (nome[I.getComponent(i, j)]) p += W.getComponent(i, j); if (p > .5) C.setXYZ(i, k.r, k.g, k.b); } }
-
 export function criarGente(cena, gltf, { eventos, central, falas, som, descrever, guarda }) {
   const nCiv = CONFIG.pedestres, nPol = CONFIG.policiais, P = CONFIG.mundo.passo, NQ = CONFIG.mundo.raioQuadras, R = Math.random, lista = [], lim = v => Math.max(-NQ, Math.min(NQ, v)), clip = n => gltf.animations.find(a => a.name.endsWith('Man_' + n)), sr = sorteio(77), Q = [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]]; let t = 0, J = null;
   let salvos = {}; try { salvos = JSON.parse(guarda('jogo-gente') || '{}'); } catch {}
   for (let i = 0; i < nCiv + nPol; i++) {
-    const cop = i >= nCiv, tat = cop && i >= nCiv + nPol - 2, m = clone(gltf.scene), g = new THREE.Group(); g.add(m); pintar(m, cop ? { Shirt: tat ? 0x15171a : 0x24406e, Skin: PELE[i % 4], Pants: tat ? 0x15171a : 0x161c2a, Hair: tat ? 0x101114 : 0x16223a, Socks: 0x101010 } : { Shirt: ROUPAS[i % 7], Skin: PELE[i % 4], Pants: CALCA[i % 4], Hair: i % 3 ? 0x1a120d : 0x4d3018 });
-    const malha = unir(m); if (cop || i % 5 > 1) calcaComprida(malha, cop ? tat ? 0x15171a : 0x161c2a : CALCA[i % 4]); m.scale.multiplyScalar(((cop ? 1.78 : 1.68) + (i * 37 % 10) / 60) / 4.83); const mix = new THREE.AnimationMixer(m), ac = {}; for (const [k, n] of [['anda', 'Walk'], ['corre', 'Run'], ['parado', 'Idle'], ['soco', 'Punch'], ['cai', 'Death']]) ac[k] = mix.clipAction(clip(n)); for (const k of ['soco', 'cai']) { ac[k].setLoop(THREE.LoopOnce); ac[k].clampWhenFinished = true; } ac.anda.play(); mix.update(i * .37); cena.add(g);
+    const cop = i >= nCiv, tat = cop && i >= nCiv + nPol - 2, m = clone(gltf.scene), g = new THREE.Group(), corpo = cop ? 'policial' : CORPOS[i % 7]; g.add(m); // corpo, roupa e cabelo variam
+    const malha = preparar(m, corpo, cop ? tat ? { camisa: 0x23252a, calca: 0x1c1d21, bone: 0x141518 } : {} : { ...(corpo === 'h4' ? {} : { camisa: ROUPAS[(i * 3 + (i / 7 | 0)) % 8] }), ...(/h4|m3/.test(corpo) ? {} : { calca: CALCA[(i + (i / 7 | 0)) % 4] }), ...(i % 3 === 1 ? { cabelo: 0xb09a86 } : {}) }); m.scale.multiplyScalar((cop ? 1.02 : corpo[0] === 'm' ? .94 : .97) + (i * 37 % 10) / 120); const mix = new THREE.AnimationMixer(m), ac = {}; for (const [k, n] of [['anda', 'Walk'], ['corre', 'Run'], ['parado', 'Idle'], ['soco', 'Punch'], ['cai', 'Death']]) ac[k] = mix.clipAction(clip(n)); for (const k of ['soco', 'cai']) { ac[k].setLoop(THREE.LoopOnce); ac[k].clampWhenFinished = true; } ac.anda.play(); mix.update(i * .37); cena.add(g);
     const o = {}; m.traverse(b => { if (b.isBone) o[b.name] = b; }); const [a, b] = Q[i % 5], per = {}; for (const k of TRACOS) per[k] = Math.max(.02, Math.min(.98, sr() * .5 + sr() * .5)); if (i % 5 === 0) { per.agressividade = Math.max(per.agressividade, .72); per.coragem = Math.max(per.coragem, .65); per.medo *= .5; } if (i % 5 === 1) { per.medo = Math.max(per.medo, .75); per.coragem *= .5; }
     if (i % 5 === 2) { per.curiosidade = Math.max(per.curiosidade, .8); per.medo *= .6; } if (i % 5 === 3) { per.inteligencia = Math.max(per.inteligencia, .75); per.confianca = Math.max(per.confianca, .75); per.atencao = Math.max(per.atencao, .7); }
     lista.push({ i, cop, tatico: tat, livre: cop, nome: NOMES[i % 16], per, rel: cop ? 0 : salvos[i] || 0, curta: [], fatos: [], malha, ac, clipe: 'anda', g, mix, o, bracos: ['UpperArmL', 'LowerArmL', 'UpperArmR', 'LowerArmR'].map(n => [o[n], o[n].quaternion.clone()]), pk: 0, vida: 100, chao: 0, cx: a * P, cz: b * P, s: i * 47, d: i % 2 ? 1 : -1, v: 1.25 + (i % 4) * .1, pensa: R() * .4, x: cop ? 1e4 : undefined, z: cop ? 1e4 : undefined, a: 0, perto: 0, seg: 0 });
@@ -37,9 +35,16 @@ export function criarGente(cena, gltf, { eventos, central, falas, som, descrever
   const inst = (g, m) => { const i = new THREE.InstancedMesh(g, m, lista.length); i.count = 0; i.frustumCulled = false; cena.add(i); return i; }, fones = inst(new THREE.BoxGeometry(.075, .15, .012), new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: .3, emissive: 0x9fc4ff, emissiveIntensity: .25 })), pistolas = inst(GEO.pistola, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 })), O = new THREE.Object3D(), va = new THREE.Vector3(), vb = new THREE.Vector3(), dir = new THREE.Vector3(); let nf = 0, nArma = 0;
 
   // ---- Corpo
-  function toca(p, n, escala = 1) { const a = p.ac[n]; a.timeScale = escala; if (p.clipe === n) return; const b = p.ac[p.clipe]; a.reset().play(); a.timeScale = escala; b.crossFadeTo(a, n === 'cai' ? .12 : .22); p.clipe = n; }
+  // Fim da queda: congela a pose e escorrega para a animação de novo
+  function levantou(p) { if (!p.queda) return; p.antes = foto(p.o); p.queda.devolve(); p.base = foto(p.o); p.queda = null; p.mist = .3; const b = p.ac[p.clipe]; if (p.clipe !== 'parado') { b.stop(); p.ac.parado.reset().setEffectiveWeight(1).play(); p.clipe = 'parado'; } }
+  function toca(p, n, escala = 1) { if (p.queda && !p.morto) levantou(p); const a = p.ac[n]; a.timeScale = escala; if (p.clipe === n) return; const b = p.ac[p.clipe]; a.reset().play(); a.timeScale = escala; b.crossFadeTo(a, n === 'cai' ? .12 : .22); p.clipe = n; }
   function animar(p, dt) {
-    if (p.batendo > 0 && (p.batendo -= dt) <= 0 && p.clipe === 'soco') toca(p, 'parado'); for (const [b, q] of p.bracos) b.quaternion.copy(q); p.mix.update(dt); for (const [b, q] of p.bracos) q.copy(b.quaternion);
+    const longe = J ? Math.hypot(p.g.position.x - J.x, p.g.position.z - J.z) : 0, perto_ = longe < 17; p.malha.visible = perto_; p.malha.userData.longe.visible = !perto_;
+    if (p.queda) { // no chão, com física
+      const Q = p.queda; if (p.chao <= 1.8 && !p.morto && Q.fase !== 'fim') Q.levanta(); if (Q.fase !== 'parado') { const f = Q.passo(Math.min(dt, .05), p.morto || p.vida <= 0); p.x = p.g.position.x; p.z = p.g.position.z; p.a = p.g.rotation.y; if (Q.batida > 2.5) { if (longe < 25) som.pouso(Math.min(1, Q.batida / 9)); Q.batida = -20; } if (f === 'fim') levantou(p); } return;
+    }
+    if (p.batendo > 0 && (p.batendo -= dt) <= 0 && p.clipe === 'soco') toca(p, 'parado'); for (const [b, q] of p.bracos) b.quaternion.copy(q); if (p.mist > 0) for (const [o, q, v] of p.base) { o.quaternion.copy(q); o.position.copy(v); } p.mix.update(dt); for (const [b, q] of p.bracos) q.copy(b.quaternion);
+    if (p.mist > 0) { p.base = foto(p.o); p.mist -= dt; const k = Math.max(0, p.mist / .3); misturar(p.antes, k * k * (3 - 2 * k)); if (p.mist <= 0) for (const [o, q, v] of p.base) { o.quaternion.copy(q); o.position.copy(v); } }
     if (p.pose) p.poseV = p.pose; p.pk += ((p.pose && !(p.chao > 0) ? 1 : 0) - p.pk) * (1 - Math.exp(-9 * dt)); if (p.pk < .03 || !p.poseV) return; p.g.updateMatrixWorld(true); const c = Math.cos(p.a), s = Math.sin(p.a), D = POSES[p.poseV], ba = p.poseV === 'grita' ? Math.sin(t * 9 + p.i) * .25 : 0;
     for (const l in D) { const sg = l === 'L' ? 1 : -1; [['UpperArm', 'LowerArm'], ['LowerArm', 'Palm']].forEach(([n, f], k) => { const [x, y, z] = D[l][k]; p.o[n + l].getWorldPosition(va); p.o[f + l].getWorldPosition(vb); vb.sub(va).normalize(); dir.set(c * sg * x + s * z, y + ba * k, -s * sg * x + c * z).normalize().lerp(vb, 1 - p.pk).normalize(); apontar(p.o[n + l], p.o[f + l], dir.clone()); }); }
     if (p.pk < .5) return; const M = p.poseV === 'arma' ? pistolas : /fone|grava/.test(p.poseV) ? fones : null; if (!M) return; p.o.PalmR.getWorldPosition(O.position); if (M === pistolas) { O.position.x += s * .07; O.position.z += c * .07; O.position.y += .02; O.rotation.set(0, p.a, 0); M.setMatrixAt(nArma++, O.updateMatrix() || O.matrix); } else { O.position.y += .07; O.position.x += s * .03; O.position.z += c * .03; O.rotation.set(0, p.a, 0); M.setMatrixAt(nf++, O.updateMatrix() || O.matrix); }
@@ -54,7 +59,11 @@ export function criarGente(cena, gltf, { eventos, central, falas, som, descrever
     if (g === null) { if (ocupado(p.x, p.z, .1)) { p.x += Math.sin(rumo) * vel * dt; p.z += Math.cos(rumo) * vel * dt; } toca(p, 'parado'); poe(p); return d; }
     p.a += angulo(g - p.a) * (1 - Math.exp(-10 * dt)); p.x += Math.sin(g) * Math.min(vel * dt, d); p.z += Math.cos(g) * Math.min(vel * dt, d); if (vel > 2.6) toca(p, 'corre', vel / 4.4); else toca(p, 'anda', vel / 1.3); poe(p); return d;
   }
-  function derrubar(p, tempo = 6) { if (p.chao > 0) return; p.chao = tempo; p.pose = null; p.plano = p.cop ? p.plano : null; toca(p, 'cai'); }
+  // empurrao = [vx, vy, vz] de quem bateu; sem ele, cai para trás. Longe ou com muita gente no chão, usa a animação simples.
+  function derrubar(p, tempo = 6, empurrao = p.empurrao, giro = 0) {
+    if (p.chao > 0) return; p.chao = Math.max(2.8, tempo); p.pose = null; p.plano = p.cop ? p.plano : null; p.empurrao = null; p.batendo = 0; const d = J && p.x !== undefined ? Math.hypot(p.x - J.x, p.z - J.z) : 99, n = lista.filter(q => q.queda && q.queda.fase !== 'parado').length;
+    if (d < 55 && n < 5) { p.mist = 0; const e = empurrao || [-Math.sin(p.a) * 1.7, .6, -Math.cos(p.a) * 1.7]; p.queda = new Queda(p.o, p.g, e, giro || (e[0] * Math.sin(p.a) + e[2] * Math.cos(p.a)) * .6, p.a); } else toca(p, 'cai');
+  }
 
   // ---- Memória em três camadas: curta (90 s), fatos marcantes e relação que fica guardada
   function lembrar(p, tipo, peso = 0) { p.curta.push({ tipo, t }); while (p.curta.length > 6 || p.curta[0] && t - p.curta[0].t > 90) p.curta.shift(); if (Math.abs(peso) >= .15) { p.fatos.push({ tipo, t, peso }); if (p.fatos.length > 8) p.fatos.shift(); } if (peso) { p.rel = Math.max(-1, Math.min(1, p.rel + peso)); salvos[p.i] = +p.rel.toFixed(2); guarda('jogo-gente', JSON.stringify(salvos)); } }
@@ -130,7 +139,7 @@ export function criarGente(cena, gltf, { eventos, central, falas, som, descrever
   const api = { observadores: 0, lista, civis, policiais, fones, pistolas, toca, animar, mover, vira, poe, derrubar, ocupado, lembrar, planejar, falar, contar, pesar, set aoBater(f) { aoBater = f; }, tempo: () => t,
     // motorista tirado do carro: cai, levanta, foge e quase sempre liga
     expulsar(x, z, a, j) { const p = civis.filter(p => !p.plano && !p.morto && !(p.chao > 0)).sort((a, b) => Math.hypot((b.x ?? 0) - j.x, (b.z ?? 0) - j.z) - Math.hypot((a.x ?? 0) - j.x, (a.z ?? 0) - j.z))[0]; if (!p) return null; p.x = x; p.z = z; p.a = a; p.g.visible = true; poe(p); p.vida = 100; derrubar(p, 1.6); lembrar(p, 'roubado', -.8); p.aoLevantar = () => { planejar(p, 'fugir', { x: j.x, z: j.z, depois: R() < .85 ? 'ligar' : null }); falar(p, ['Meu carro!', 'Ladrão!', 'Pega ele!']); }; return p; },
-    ferir(p, dano, j, desmaia = false) { if (p.morto) return; p.vida -= dano; if (!p.cop) lembrar(p, 'agredido', -.6); if (p.vida <= 0) { derrubar(p, desmaia ? 12 : 16); if (desmaia) { p.vida = 60; if (!p.cop) p.aoLevantar = () => planejar(p, 'fugir', { x: j.x, z: j.z, depois: 'ligar' }); } else p.morto = true; return; } if (p.cop) return; if (desmaia && p.per.agressividade + p.per.coragem > 1.05 && p.vida > 45) { planejar(p, 'brigar'); falar(p, ['Vai apanhar!', 'Agora você vai ver!']); } else planejar(p, 'fugir', { x: j.x, z: j.z, depois: p.per.confianca > .3 ? 'ligar' : null }); },
+    ferir(p, dano, j, desmaia = false) { if (p.morto) return; p.vida -= dano; if (!p.cop) lembrar(p, 'agredido', -.6); if (!p.empurrao && j) { const dx = p.x - j.x, dz = p.z - j.z, d = Math.hypot(dx, dz) || 1, k = j.naMao ? 2.6 : 2.2; p.empurrao = [dx / d * k, .8, dz / d * k]; } if (p.vida <= 0) { derrubar(p, desmaia ? 12 : 16); if (desmaia) { p.vida = 60; if (!p.cop) p.aoLevantar = () => planejar(p, 'fugir', { x: j.x, z: j.z, depois: 'ligar' }); } else p.morto = true; return; } if (p.cop) return; if (desmaia && p.per.agressividade + p.per.coragem > 1.05 && p.vida > 45) { planejar(p, 'brigar'); falar(p, ['Vai apanhar!', 'Agora você vai ver!']); } else planejar(p, 'fugir', { x: j.x, z: j.z, depois: p.per.confianca > .3 ? 'ligar' : null }); },
     conversar(p, modo) { const q = p.per; planejar(p, 'encarar', { dura: 2.6 }); p.tFala = -9; if (modo === 'oi') { const boa = p.rel > -.3; if (boa && !recente(p, 'conversou', 40)) lembrar(p, 'conversou', .12); falar(p, !boa ? 'Não quero papo com você.' : q.sociabilidade > .5 ? ['E aí! Tudo certo?', 'Opa, bom te ver!'] : ['Oi.', 'Hum. Oi.']); } else if (modo === 'desculpa') { const aceita = q.confianca + q.paciencia > .85; if (p.rel < 0 && !recente(p, 'desculpou', 40)) lembrar(p, 'desculpou', aceita ? .35 : .08); falar(p, p.rel >= 0 && !p.fatos.length ? 'Desculpa pelo quê?' : aceita ? 'Tá bom, deixa pra lá.' : 'Desculpa não resolve.'); }
       else { lembrar(p, 'discussao', -.4); eventos.emitir({ tipo: 'discussao', x: p.x, z: p.z, som: 16, visao: 18, perigo: .1, grave: .15, autor: 'jogador', vitima: p }); if (q.agressividade + q.impulsividade > 1.05) { planejar(p, 'brigar'); falar(p, ['Repete se for homem!', 'Tá me chamando de quê?']); } else if (q.medo > .55) { planejar(p, 'fugir', { x: J.x, z: J.z, dura: 4 }); falar(p, 'Eu não quero confusão!'); } else falar(p, ['Vai procurar o que fazer.', 'Que falta de educação!']); } },
     atualizar(dt, j) {

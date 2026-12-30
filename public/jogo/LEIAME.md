@@ -31,8 +31,10 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/controles.js` | joystick, botões, teclado |
 | `js/efeitos.js` | névoa, poças com reflexo, brilho, raios de sol, cor, grama, poeira |
 | `js/som.js` | vento, passos e motor, feitos por código |
+| `js/queda.js` | queda com física, proteção da cabeça e levantar |
+| `js/escalada.js` | agarrar beirada, andar pendurado, saltar entre beiradas e subir |
 | `js/main.js` | junta tudo: câmera, colisão, radar |
 | `js/lib/` | Three.js r170 (MIT), não mexer |
 | `modelos/` | bonecos 3D (.glb) |
 
-Modelos: Quaternius (https://quaternius.com), CC0 1.0, uso comercial livre.
+Corpos, rostos, cabelos e roupas: dados do MakeHuman, CC0 1.0, montados por `ferramentas/boneco.py` e comprimidos por `ferramentas/apertar.mjs`. Animações: Quaternius (https://quaternius.com), CC0 1.0. Uso comercial livre.

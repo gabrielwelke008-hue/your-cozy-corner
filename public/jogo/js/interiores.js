@@ -51,7 +51,7 @@ export function criarInteriores(cena, gltf, zonas) {
       quadro(cartaz.armas, 3, .75, 0, 2.95 - .1, -D / 2 + .12, 0).scale.set(.8, .55, 1); s.camisa = 0x3f4a38;
     }),
   };
-  for (const n in salas) { const s = salas[n], a = s.gente = criarAtendente(gltf, s.camisa), [x, z, r] = PLANTAS[n].alto; luzInterna(a.malha.material); a.g.position.set(x, 0, z); a.g.rotation.y = r; s.g.add(a.g); }
+  for (const n in salas) { const s = salas[n], a = s.gente = criarAtendente(gltf, s.camisa, n === 'armas' ? 'h3' : 'm1'), [x, z, r] = PLANTAS[n].alto; luzInterna(a.malha.material); a.g.position.set(x, 0, z); a.g.rotation.y = r; s.g.add(a.g); }
   // Portas de todas as lojas: uma malha só, cada uma com o seu ângulo
   const P = [], L = PORTA.larg - .04, A = PORTA.alt - .03, pc = (w, h, d, x, y, z, c) => P.push(pinta(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c)); for (const x of [.06, L - .06]) pc(.12, A, .06, x, A / 2, 0, 0x2e241c); for (const [y, h] of [[.16, .32], [A - .07, .14], [1.02, .1]]) pc(L, h, .06, L / 2, y, 0, 0x2e241c); pc(L - .2, A - .4, .02, L / 2, A / 2 + .1, 0, 0x33434b); for (const q of [-1, 1]) { pc(.035, .34, .035, L - .15, 1.12, q * .075, 0xd6b46a); pc(.03, .03, .06, L - .15, .98, q * .05, 0xd6b46a); pc(.03, .03, .06, L - .15, 1.26, q * .05, 0xd6b46a); }
   const portas = zonas.filter(z => z.porta), M = new THREE.InstancedMesh(mergeGeometries(P), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .15, envMapIntensity: 1.2 }), portas.length), O = new THREE.Object3D(); M.castShadow = M.receiveShadow = true; M.frustumCulled = false; cena.add(M);

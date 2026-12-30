@@ -14,6 +14,12 @@ const CEL = 24, grade = new Map(), VAZIO = [], chave = (a, b) => a * 1000 + b;
 export const moveis = [];
 export const perto = (x, z) => grade.get(chave(Math.floor(x / CEL), Math.floor(z / CEL))) || VAZIO;
 export function solido(x, z, w, d, y) { const c = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, y }, m = 8; for (let a = Math.floor((c.x0 - m) / CEL); a <= Math.floor((c.x1 + m) / CEL); a++) for (let b = Math.floor((c.z0 - m) / CEL); b <= Math.floor((c.z1 + m) / CEL); b++) { const k = chave(a, b); if (!grade.has(k)) grade.set(k, []); grade.get(k).push(c); } return c; }
+// Beiradas de agarrar que não são caixas: { x, z, nx, nz (para fora da parede), l (meia largura), y (topo), topo (dá para subir) }
+const gradeB = new Map();
+export const beiradas = (x, z) => gradeB.get(chave(Math.floor(x / CEL), Math.floor(z / CEL))) || VAZIO;
+function beirada(x, z, nx, nz, l, y, topo = false) { const b = { x, z, nx, nz, l, y, topo }; for (let i = Math.floor((x - l - 4) / CEL); i <= Math.floor((x + l + 4) / CEL); i++) for (let j = Math.floor((z - l - 4) / CEL); j <= Math.floor((z + l + 4) / CEL); j++) { const k = chave(i, j); if (!gradeB.has(k)) gradeB.set(k, []); gradeB.get(k).push(b); } }
+// Altura da caixa neste ponto: no telhado dos prédios o piso fica abaixo da mureta
+export const alturaDe = (b, x, z) => { const l = b.laje; return l && x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1 ? l.y : b.y; };
 export const chaoEm = (x, z) => { const f = v => Math.abs(v - Math.round(v / M.passo) * M.passo) < MEIA; const L = (M.raioQuadras + .5) * M.passo; return Math.abs(x) < L && Math.abs(z) < L && f(x) && f(z) ? ALT : pisoVia(x, z); };
 
 export function criarMundo(cena, dirSol) {
@@ -75,15 +81,22 @@ export function criarMundo(cena, dirSol) {
       face(F, V(a, y0, f), V(b, y0, f), V(b, y1, f), V(a, y1, f), o, V0, o + nx, nv); face(F, V(b, y0, c), V(a, y0, c), V(a, y1, c), V(b, y1, c), o, V0, o + nx, nv);
       face(F, V(b, y0, f), V(b, y0, c), V(b, y1, c), V(b, y1, f), o, V0, o + nz, nv); face(F, V(a, y0, c), V(a, y0, f), V(a, y1, f), V(a, y1, c), o, V0, o + nz, nv);
     }
-    const T0 = y + t + .22 + H; caixa('guia', x, T0, z, w + .36, .3, d + .36, 3, 'laje');
+    const T0 = y + t + .22 + H, y0b = y + t + .22; caixa('guia', x, T0, z, w + .36, .3, d + .36, 3, 'laje');
     for (const [px, pz, pw, pd] of [[0, d / 2, w + .36, .25], [0, -d / 2, w + .36, .25], [w / 2, 0, .25, d], [-w / 2, 0, .25, d]]) caixa(P, x + px, T0 + .3, z + pz, pw, .7, pd, 4, 'guia');
     if (R() < .7) caixa('metal', x + entre(-w / 4, w / 4), T0 + .3, z + entre(-d / 4, d / 4), 1.8, 1.2, 1.4);
     // cantinhos escuros: parede perto do chão e chão perto da parede
     for (const q of [1, -1]) { const zz = z + q * (d / 2 + .045), xx = x + q * (w / 2 + .02), g = ALT + .012;
       face('sombra', V(x - q * w / 2, y, zz), V(x + q * w / 2, y, zz), V(x + q * w / 2, y + 1.3, zz), V(x - q * w / 2, y + 1.3, zz), 0, 0, 1, 1); face('sombra', V(xx, y, z + q * d / 2), V(xx, y, z - q * d / 2), V(xx, y + 1.3, z - q * d / 2), V(xx, y + 1.3, z + q * d / 2), 0, 0, 1, 1);
       const A = V(x - q * w / 2, g, z + q * d / 2), B = V(x + q * w / 2, g, z + q * d / 2), n = q * 1.3; face('sombra', B, A, V(A.x, g, A.z + n), V(B.x, g, B.z + n), 0, 0, 1, 1); L180('sombra'); }
-    if (!planta) solido(x, z, w, d, T0 + 1); else { // paredes em volta da sala, porta e móveis
-      const f = z + s * d / 2, sol = (x0, x1, a, b, y) => solido((x0 + x1) / 2, f - s * (a + b) / 2, x1 - x0, b - a, y), W = planta.W / 2, m = PORTA.larg / 2, Y = T0 + 1; sol(x - w / 2, x - W, 0, d, Y); sol(x + W, x + w / 2, 0, d, Y); sol(x - W, x + W, .3 + planta.D, d, Y); sol(x - W, x - m, 0, .3, Y); sol(x + m, x + W, 0, .3, Y); sol(x - m, x + m, .06, .24, Y).porta = porta;
+    const laje = { y: T0 + .3, x0: x - w / 2 + .2, x1: x + w / 2 - .2, z0: z - d / 2 + .2, z1: z + d / 2 - .2 };
+    // caminho de escalada: peitoris nas laterais, um acima do outro, da calçada até a mureta do telhado
+    for (const [nx, nz, meia, L] of [[1, 0, w / 2, d], [-1, 0, w / 2, d], [0, -s, d / 2, w]]) {
+      const px = x + nx * meia, pz = z + nz * meia, l = Math.min(L / 2 - .3, 2.1), alto = [y + 2.35]; for (let h = y0b; h < T0 - .5; h += 3.2) alto.push(h + .6, h + 2.45); // embaixo e em cima das janelas
+      for (const h of alto) { caixa('guia', px + nx * .09, h - .14, pz + nz * .09, nx ? .18 : l * 2, .14, nx ? l * 2 : .18); beirada(px + nx * .18, pz + nz * .18, nx, nz, l, h); }
+      beirada(px + nx * .15, pz + nz * .15, nx, nz, L / 2 + .1, y + t + .22); if (andares) beirada(px + nx * .18, pz + nz * .18, nx, nz, L / 2, T0 + .3); beirada(px + nx * .15, pz + nz * .15, nx, nz, L / 2, T0 + 1, true);
+    }
+    if (!planta) solido(x, z, w, d, T0 + 1).laje = laje; else { // paredes em volta da sala, porta e móveis
+      const f = z + s * d / 2, sol = (x0, x1, a, b, y) => { const c = solido((x0 + x1) / 2, f - s * (a + b) / 2, x1 - x0, b - a, y); c.laje = laje; return c; }, W = planta.W / 2, m = PORTA.larg / 2, Y = T0 + 1; sol(x - w / 2, x - W, 0, d, Y); sol(x + W, x + w / 2, 0, d, Y); sol(x - W, x + W, .3 + planta.D, d, Y); sol(x - W, x - m, 0, .3, Y); sol(x + m, x + W, 0, .3, Y); sol(x - m, x + m, .06, .24, Y).porta = porta;
       for (const [bx, bz, bw, bd, h] of planta.blocos) solido(x + s * bx, f - s * (.3 + planta.D / 2) + s * bz, bw, bd, ALT + h);
     }
     mapa.push([x, z, w, d]);
