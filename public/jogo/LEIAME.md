@@ -15,7 +15,15 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/arvores.js` | oitis, ipês, arbustos |
 | `js/rodovia.js` | via expressa, muretas, placas e mar |
 | `js/lataria.js` | forma curva dos carros |
-| `js/personagem.js` | boneco, animações, pulo, pedestres |
+| `js/personagem.js` | boneco, animações, pulo, roupa |
+| `js/eventos.js` | tipos de crime e gravidade, aviso de acontecimentos |
+| `js/sentidos.js` | visão, paredes, o que dá para notar de alguém |
+| `js/central.js` | central da polícia: ocorrências, ficha, níveis, regiões quentes |
+| `js/policia.js` | viaturas, policiais, bloqueio, abordagem, prisão |
+| `js/rede.js` | ruas por onde a polícia anda |
+| `js/cameras.js` | câmeras de segurança |
+| `js/gente.js` | pessoas: personalidade, memória, reações |
+| `js/falas.js` | balões de fala |
 | `js/controles.js` | joystick, botões, teclado |
 | `js/efeitos.js` | névoa, poças com reflexo, brilho, raios de sol, cor, grama, poeira |
 | `js/som.js` | vento, passos e motor, feitos por código |

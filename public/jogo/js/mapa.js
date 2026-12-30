@@ -1,13 +1,13 @@
 // Mapa grande: abre tocando no radar (ou tecla M). Arrasta, aproxima, filtra por tipo e marca destino.
 export const TIPOS = {
-  posto: ['Posto', 'P', '#f0b13c'], armas: ['Armas', 'A', '#e2502f'], comida: ['Lanche', 'L', '#5cc27a'], farmacia: ['Farmácia', 'F', '#f3ede0'], outras: ['Outras lojas', 'O', '#b79be0'],
+  posto: ['Posto', 'P', '#f0b13c'], armas: ['Armas', 'A', '#e2502f'], comida: ['Lanche', 'L', '#5cc27a'], farmacia: ['Farmácia', 'F', '#f3ede0'], roupas: ['Roupas', 'R', '#6aa9e8'], outras: ['Outras lojas', 'O', '#b79be0'],
 };
-export const tipoDe = (n, entra) => n === 'ARMAS' ? 'armas' : n === 'FARMÁCIA' ? 'farmacia' : entra ? 'comida' : 'outras';
+export const tipoDe = (n, entra) => n === 'ARMAS' ? 'armas' : n === 'FARMÁCIA' ? 'farmacia' : n === 'ROUPAS' ? 'roupas' : entra ? 'comida' : 'outras';
 const nomeBonito = n => n[0] + n.slice(1).toLowerCase();
 
 // fundo: desenho pronto da cidade (lado = metros que ele cobre). onde(): posição do jogador.
-export function criarMapa({ fundo, lado, lugares, onde, carros, aoFechar }) {
-  const $ = i => document.getElementById(i), palco = $('palco'), caixa = $('mapa'), tela = $('mapac'), g = tela.getContext('2d'), liga = { posto: true, armas: true, comida: true, farmacia: true, outras: false }, o = { aberto: false, destino: null }; let cx = 0, cz = 0, z = 1, W = 1, H = 1, rel = null;
+export function criarMapa({ fundo, lado, lugares, onde, carros, policia, aoFechar }) {
+  const $ = i => document.getElementById(i), palco = $('palco'), caixa = $('mapa'), tela = $('mapac'), g = tela.getContext('2d'), liga = { posto: true, armas: true, comida: true, farmacia: true, roupas: true, outras: false }, o = { aberto: false, destino: null }; let cx = 0, cz = 0, z = 1, W = 1, H = 1, rel = null;
   const ponto = p => palco.classList.contains('virado') ? { x: p.clientY, y: innerWidth - p.clientX } : { x: p.clientX, y: p.clientY }, minZ = () => Math.max(.4, Math.min(W, H) / (lado * 1.0)), limita = () => { z = Math.max(minZ(), Math.min(4, z)); const m = lado / 2 - 20; cx = Math.max(-m, Math.min(m, cx)); cz = Math.max(-m, Math.min(m, cz)); };
   const J = () => onde(), dist = l => Math.hypot(l.x - J().x, l.z - J().z);
   function pino(x, y, letra, cor, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = cor; g.fill(); g.lineWidth = 2; g.strokeStyle = '#17120e'; g.stroke(); if (r > 7) { g.fillStyle = '#17120e'; g.font = `700 ${Math.round(r * 1.25)}px Barlow, sans-serif`; g.fillText(letra, x, y + .5); } }
@@ -15,6 +15,7 @@ export function criarMapa({ fundo, lado, lugares, onde, carros, aoFechar }) {
   function desenhar() {
     if (!o.aberto) return; const d = Math.min(2, devicePixelRatio || 1); W = palco.clientWidth; H = palco.clientHeight; if (tela.width !== Math.round(W * d) || tela.height !== Math.round(H * d)) { tela.width = Math.round(W * d); tela.height = Math.round(H * d); } limita();
     const px = x => W / 2 + (x - cx) * z, py = y => H / 2 + (y - cz) * z, j = J(); g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#2f5568'; g.fillRect(0, 0, W, H); g.drawImage(fundo, px(-lado / 2), py(-lado / 2), lado * z, lado * z); g.textAlign = 'center'; g.textBaseline = 'middle';
+    const q = policia(); for (const r of q.quentes) { g.fillStyle = 'rgba(226,60,40,.26)'; g.fillRect(px(r.x - r.lado / 2), py(r.z - r.lado / 2), r.lado * z, r.lado * z); } if (q.busca) { g.beginPath(); g.arc(px(q.busca.x), py(q.busca.z), q.busca.r * z, 0, 7); g.fillStyle = 'rgba(80,140,255,.22)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#7fb0ff'; g.stroke(); }
     // os mais próximos de cada tipo ganham pino e nome; os outros, só um ponto
     const vis = lugares.filter(l => liga[l.tipo]).map(l => ({ l, d: dist(l), x: px(l.x), y: py(l.z) })).sort((a, b) => a.d - b.d), conta = {}, usados = [], livre = (x, y, w, h) => !usados.some(u => x < u[0] + u[2] && x + w > u[0] && y < u[1] + u[3] && y + h > u[1]), grandes = [];
     for (const v of vis) { const raro = v.l.tipo === 'posto' || v.l.tipo === 'armas', n = conta[v.l.tipo] = (conta[v.l.tipo] || 0) + 1; if (v.x < -20 || v.y < -20 || v.x > W + 20 || v.y > H + 20) continue; if (raro || n <= 3 || z > 1.9) grandes.push(v); else pino(v.x, v.y, '', TIPOS[v.l.tipo][2], 3.5); }

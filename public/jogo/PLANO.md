@@ -32,9 +32,22 @@
 - [x] Só uma arma longa e uma pistola com o boneco; o resto vai no porta-malas (4 vagas)
 - [x] Pistola escondida na cintura (escolha minha, o dono pode mudar)
 - [x] Nada de bazuca do nada
-- [ ] Dano no jogador, colete, atirar de dentro do carro, estragar carro a tiro
+- [x] Dano no jogador, saúde que volta com o tempo
+- [ ] Colete, atirar de dentro do carro, estragar carro a tiro
 
-## Polícia
-- [ ] Tiro e assalto devem chamar a polícia
-- [ ] Até 6 estrelas; rastreio e níveis: o dono vai passar as regras
-- [ ] Perseguição equilibrada com os limites de velocidade acima
+## Mundo vivo (documento de 16 módulos, por etapas)
+Etapa 1, feita:
+- [x] Acontecimentos com som, visão e perigo; cada pessoa percebe do lugar onde está
+- [x] Polícia de 6 níveis, cada um muda a estratégia (averiguar, interceptar, cercar, bloquear, varrer, espinhos)
+- [x] Ficha do suspeito: cada informação com estado próprio; trocar de carro ou de roupa muda só aquela parte
+- [x] Testemunhas, câmeras (loja, posto, casa, rua), regiões quentes que continuam depois da fuga
+- [x] Personalidade, percepção (perto, seguindo, mirando, carro rápido), memória curta, marcante e relação salva
+- [x] Policiais com 6 jeitos; abordagem, prisão, rendição; loja de roupas
+Etapa 2, falta:
+- [ ] Rotinas (trabalho, compras, horário, clima) e conversas entre grupos
+Etapa 3, falta:
+- [ ] Semáforos, engarrafamento, acidentes entre carros, motoristas com personalidade, pedestre atravessando
+Etapa 4, falta:
+- [ ] Mais animações (sentar, conversar, gesticular), corpos e cabelos variados, acessórios
+- [ ] Câmeras de banco e estacionamento (esses lugares ainda não existem no mapa)
+- [ ] Reconhecimento por passageiros, cabelo e acessórios

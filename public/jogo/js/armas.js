@@ -22,7 +22,7 @@ const PONTA = { pistola: V(0, .062, .18), doze: V(0, .068, .78), fuzil: V(0, .05
 function pose(p, f, up = V(0, 1, 0)) { const z = f.clone().normalize(), x = up.clone().cross(z).normalize(), y = z.clone().cross(x); return { p, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)) }; }
 const COSTAS = pose(V(-.13, 1.08, -.215), V(.5, .87, 0), V(-.87, .5, 0)), CINTURA = pose(V(-.19, 1.02, -.025), V(-.04, -1, .1), V(0, .1, 1)); // no coldre do quadril direito, cabo para trás
 
-export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar, aoAcertar, luzI }) {
+export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar, aoAcertar, aoRaio, luzI }) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .35, envMapIntensity: 1.3 }); luzInterna(mat, luzI); const malha = {}, fogo = new THREE.Mesh(mergeGeometries([new THREE.PlaneGeometry(.34, .34), new THREE.PlaneGeometry(.55, .2).rotateY(Math.PI / 2).translate(0, 0, .16), new THREE.PlaneGeometry(.55, .2).rotateY(Math.PI / 2).rotateZ(Math.PI / 2).translate(0, 0, .16)]), new THREE.MeshBasicMaterial({ map: bola('255,190,90'), color: new THREE.Color(6, 4.4, 2.4), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); fogo.visible = false;
   for (const id in GEO) { const m = malha[id] = new THREE.Mesh(GEO[id], mat); m.castShadow = true; m.visible = false; heroi.grupo.add(m); }
   // coldre de couro no quadril, com a presilha do cinto; aparece só com pistola
@@ -85,13 +85,15 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
     if (J.x < 1000) { let melhor = toque ? .075 : .02, u = null; for (const p of gente.lista) { if (p.chao > 0 || p.x === undefined) continue; const v = V(p.x - cam.position.x, 1.25 - cam.position.y, p.z - cam.position.z), l = v.length(); if (l > T.alcance) continue; const ang = v.divideScalar(l).angleTo(dirC); if (ang < melhor) { melhor = ang; u = v; } } if (u) dirC.copy(u); }
     const mortos = new Map(), ini = Math.hypot(cam.position.x - J.x, cam.position.z - J.z) + .25, peito = V(J.x, J.y + 1.42, J.z); let bateuCarro = null;
     for (let i = 0; i < T.chumbos; i++) {
-      const d = dirC.clone().add(V((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)).multiplyScalar(2 * T.abre * spread)).normalize(), o = cam.position.clone().addScaledVector(d, ini), r1 = raio(o, d, T.alcance); P1.copy(o).addScaledVector(d, r1.t); const d2 = P1.clone().sub(peito), L = d2.length(); d2.divideScalar(L); const r = raio(peito, d2, r1.tipo ? L + .4 : L); P1.copy(peito).addScaledVector(d2, r.t);
+      const d = dirC.clone().add(V((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)).multiplyScalar(2 * T.abre * spread)).normalize(), o = cam.position.clone().addScaledVector(d, ini), r1 = raio(o, d, T.alcance); P1.copy(o).addScaledVector(d, r1.t); const d2 = P1.clone().sub(peito), L = d2.length(); d2.divideScalar(L); const r = raio(peito, d2, r1.tipo ? L + .4 : L); P1.copy(peito).addScaledVector(d2, r.t); if (i < 3) aoRaio?.(peito, d2, r.t);
       if (i % 2 === 0) { O.position.copy(P0); O.scale.set(1, 1, P0.distanceTo(P1)); O.lookAt(P1); O.updateMatrix(); tr.setMatrixAt(tk, O.matrix); tv[tk] = .06; tk = (tk + 1) % TR; tr.instanceMatrix.needsUpdate = true; }
       if (r.tipo === 'parede' || r.tipo === 'chao') { O.position.copy(P1).addScaledVector(r.n, .012); O.scale.set(1, 1, 1); O.lookAt(O.position.clone().add(r.n)); O.updateMatrix(); furo.setMatrixAt(bk, O.matrix); bk = (bk + 1) % NB; furo.count = Math.max(furo.count, bk); if (bk === 0) furo.count = NB; furo.instanceMatrix.needsUpdate = true; lasca(P1, r.n, [.5, .42, .36], 4); }
       else if (r.tipo === 'carro') { lasca(P1, r.n, [4, 2.6, 1], 5); bateuCarro = r.quem; } else if (r.tipo === 'gente') { lasca(P1, r.n, [.55, .45, .4], 3); mortos.set(r.quem, (mortos.get(r.quem) || 0) + T.dano * (T.chumbos > 1 ? X(1.2 - r.t / 30, .25, 1) : 1)); }
     }
-    for (const [p, dano] of mortos) { gente.ferir(p, dano, J); aoAcertar?.(p.morto); } if (bateuCarro) { som.lata(); if (!bateuCarro.rota && !bateuCarro.ligado && !(bateuCarro.alarme > 0)) { bateuCarro.alarme = 5; som.alarme(); } } if (J.x < 1000) gente.susto(J.x, J.z, a.id === 'pistola' ? 32 : 45); aoAtirar?.();
+    for (const [p, dano] of mortos) { gente.ferir(p, dano, J); aoAcertar?.(p.morto, p); } if (bateuCarro) { som.lata(); if (!bateuCarro.rota && !bateuCarro.ligado && !(bateuCarro.alarme > 0)) { bateuCarro.alarme = 5; som.alarme(); } } aoAtirar?.(a.id);
   }
+  // risco de tiro de outra pessoa
+  function tracar(ax, ay, az, bx, by, bz) { O.position.set(ax, ay, az); P1.set(bx, by, bz); O.scale.set(1, 1, O.position.distanceTo(P1)); O.lookAt(P1); O.updateMatrix(); tr.setMatrixAt(tk, O.matrix); tv[tk] = .06; tk = (tk + 1) % TR; tr.instanceMatrix.needsUpdate = true; lasca(P1, V(0, .5, 0), [.6, .5, .4], 2); }
   let abre = 0;
   // Um passo da lógica: segura = botão apertado, tocou = acabou de apertar
   function atualizar(dt, J, segura, mirar, livre) {
@@ -106,7 +108,7 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
     let vivo = false; for (let i = 0; i < NP; i++) { const v = pv[i]; if (v.t > .6) { if (v.t < 9) { pp[i * 3 + 1] = -99; v.t = 9; vivo = true; } continue; } v.t += dt; v.y -= 9 * dt; pp[i * 3] += v.x * dt; pp[i * 3 + 1] += v.y * dt; pp[i * 3 + 2] += v.z * dt; vivo = true; } if (vivo) pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = true;
   }
   const D0 = new THREE.Matrix4().makeScale(0, 0, 0);
-  return { A, naMao, trocar, guardarTudo, por, tirar, recarregar, posar, atualizar, efeitos, raio, malha, alca, mat };
+  return { tracar, A, naMao, trocar, guardarTudo, por, tirar, recarregar, posar, atualizar, efeitos, raio, malha, alca, mat };
 }
 
 // Foto de cada arma, para os cartões da loja

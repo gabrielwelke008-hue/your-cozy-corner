@@ -32,7 +32,7 @@ canvas{display:block}
 #status b{font:400 27px/1 Anton,Impact,sans-serif;display:block;margin-bottom:6px}
 #status label{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:3px}
 #status i{width:66px;height:8px;border-radius:4px;background:#17120e88;overflow:hidden}
-#status u{display:block;height:100%;background:#f0b13c}#tanque{background:#e2502f!important}
+#status u{display:block;height:100%;background:#f0b13c}#tanque{background:#e2502f!important}#saude{background:#5cc27a!important}
 #giro{position:fixed;left:50%;bottom:8px;width:116px;height:116px;margin-left:-150px;pointer-events:none}
 #aviso{position:fixed;left:50%;top:92px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:#17120ecc;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}
 .pill{right:24px;bottom:146px;height:50px;border-radius:25px;padding:0 20px;background:#e2502fdd}
@@ -58,6 +58,13 @@ canvas{display:block}
 #mfiltros{position:absolute;left:16px;top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}#mfiltros button{display:flex;align-items:center;gap:8px}#mfiltros i{width:14px;height:14px;border-radius:50%}#mfiltros [aria-pressed=false]{opacity:.55}#mfiltros [aria-pressed=false] i{background:none!important;border:2px solid #fff8ea}
 #mdir{position:absolute;right:16px;top:14px;bottom:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#mdir button{pointer-events:auto}#mapa #mfecha{background:#e2502f}#mmais{margin-top:auto}#mmais,#mmenos{font-size:24px;line-height:1}
 #mdica{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:16px;background:#17120ed9;pointer-events:none;white-space:nowrap;font-size:14px}
+#estrelas{display:block;font-size:19px;letter-spacing:1px;line-height:1.1;margin:2px 0 1px;color:#fff8ea55}#estrelas i{all:unset;color:#ffd23e}#estrelas.busca i{animation:pisca .8s steps(2) infinite}@keyframes pisca{50%{opacity:.25}}
+#procura{display:block;font-size:13px;line-height:1.25;color:#ffe2b0}
+#rende{right:24px;bottom:206px;width:auto;height:46px;border-radius:23px;padding:0 18px;background:#2f5f9edd}
+#falas{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.fala{position:absolute;left:0;top:0;max-width:210px;padding:5px 11px;border-radius:12px;background:#fff8eaee;color:#17120e;font-size:14px;line-height:1.25;text-align:center;pointer-events:none}.fala.policia{background:#1d3f8aee;color:#fff}
+#dor{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#b0140acc)}
+#fim{position:fixed;inset:0;background:#17120e;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s}#fim.on{opacity:1}#fim h2{font:400 46px/1.1 Anton,Impact,sans-serif;margin:0 0 8px}#fim p{margin:0;font-size:18px}
 #dica{position:fixed;left:50%;top:18px;transform:translateX(-50%);max-width:calc(100% - 330px);text-align:center;text-shadow:0 1px 4px #000a;transition:opacity .8s;pointer-events:none}
 #capa{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#4d6f94,#e0a26c 62%,#d2693f);transition:opacity .6s}
 #capa h1{font:400 52px/1.05 Anton,Impact,sans-serif;margin:0}
@@ -75,7 +82,8 @@ canvas{display:block}
 <div id="dica"></div>
 <div id="base"><div id="pino"></div></div>
 <button class="bt" id="som">Som</button>
-<div id="status"><b id="din"></b><label>Fome<i><u id="fome"></u></i></label><label id="lgas">Tanque<i><u id="tanque"></u></i></label><div id="balas" hidden></div></div>
+<div id="status"><b id="din"></b><span id="estrelas" hidden></span><span id="procura" hidden></span><label>Saúde<i><u id="saude"></u></i></label><label>Fome<i><u id="fome"></u></i></label><label id="lgas">Tanque<i><u id="tanque"></u></i></label><div id="balas" hidden></div></div>
+<div id="dor"></div><div id="falas"></div>
 <div id="mira" hidden></div>
 <canvas id="giro" width="300" height="300" aria-label="Velocidade"></canvas>
 <button class="bt" id="graf"><span>Gráfico</span><small id="fps"></small></button>
@@ -85,6 +93,7 @@ canvas{display:block}
 <button class="bt car" id="mao">Drift</button>
 <button class="bt car" id="freio">Freio</button>
 <button class="bt car" id="gas">Acelera</button>
+<button class="bt" id="rende" hidden>Se entregar</button>
 <button class="bt" id="recarga" hidden>Carregar</button>
 <button class="bt" id="mirar" hidden>Mirar</button>
 <button class="bt" id="arma" hidden>Sacar</button>
@@ -92,6 +101,7 @@ canvas{display:block}
 <button class="bt" id="pular">Pular</button>
 <div id="mapa" hidden role="dialog" aria-label="Mapa da cidade"><canvas id="mapac"></canvas><div id="mfiltros"></div><div id="mdir"><button id="mfecha">Fechar</button><button id="mlimpa" hidden>Tirar destino</button><button id="mmais" aria-label="Aproximar">+</button><button id="mmenos" aria-label="Afastar">−</button></div><p id="mdica">Toque em um lugar para marcar o destino</p></div>
 <div id="painel" hidden><div role="dialog" aria-labelledby="ptit"><header><h2 id="ptit"></h2><span id="pdin"></span><button id="pfecha">Fechar</button></header><div id="itens"></div></div></div>
+<div id="fim" role="status"><h2 id="fimt"></h2><p id="fimp"></p></div>
 <div id="capa"><h1>Jogo do bairro</h1><p id="msg">Carregando o bairro</p><div id="barra"><i></i></div></div>
 </div>
 <script>

@@ -45,24 +45,29 @@ function moto() {
   const r = [bx(.27, .1, .62, 0, .8, -.27, 0x141210), bx(.3, .36, .46, 0, .5, .08, 0x3a3835), cil(.1, .36, 0, .46, .1, 0x8d8a84), barra([.11, .33, .72], [.11, .98, .46], .055, 0xb5b1a8), barra([-.11, .33, .72], [-.11, .98, .46], .055, 0xb5b1a8), bx(.7, .045, .045, 0, 1.04, .42, 0x1a1816), barra([.1, .33, -.68], [.1, .55, -.1], .06, 0x2a2826), barra([-.1, .33, -.68], [-.1, .55, -.1], .06, 0x2a2826), barra([.18, .36, .1], [.18, .46, -.85], .085, 0xb5b1a8), bx(.5, .04, .06, 0, .38, -.05, 0x8d8a84)];
   return { pintura: p, resto: r, luzes: [bx(.18, .13, .06, 0, .88, .74, 0xfff0cc), bx(.16, .07, .05, 0, .87, -.83, 0xd01a10)], rodas: [[0, .33, .74, 1], [0, .33, -.7, 0]], raio: 1, larg: .55 };
 }
+// Viatura: o sedã com faixa, para-choque reforçado e barra de luz (desenho próprio, sem marca)
+function viatura(m) { const y = 1.44; m.resto.push(bx(1.05, .07, .26, 0, y, -.35, 0x15161a), bx(1.5, .3, .1, 0, .5, 2.34, 0x1a1b1f), bx(.09, .34, .12, .45, .62, 2.36, 0x1a1b1f), bx(.09, .34, .12, -.45, .62, 2.36, 0x1a1b1f)); for (const q of [-1, 1]) m.resto.push(bx(.02, .2, 2.1, q * .915, .66, 0, 0x1d3f8a), bx(.022, .05, 2.1, q * .916, .8, 0, 0xe0b23a)); return m; }
 const TIPOS = {
   sedan: { nome: 'Sedã', max: kmh(150), acel: 6.6, giro: .58, aderencia: 10.5, eixo: 2.75, c: 1.35, r: .92, tanque: 50, gasto: .075, meio: [.95, 2.3] },
   esportivo: { nome: 'Esportivo', max: kmh(230), acel: 11, giro: .56, aderencia: 14, eixo: 2.73, c: 1.35, r: .95, tanque: 60, gasto: .11, meio: [.97, 2.3] },
   moto: { nome: 'Moto', max: kmh(130), acel: 9.5, giro: .6, aderencia: 12, eixo: 1.44, c: .55, r: .42, tanque: 15, gasto: .025, meio: [.4, 1.1] },
+  viatura: { nome: 'Viatura', max: kmh(195), acel: 8.6, giro: .58, aderencia: 13, eixo: 2.75, c: 1.35, r: .92, tanque: 60, gasto: .08, meio: [.95, 2.35] },
 };
+const NOME_CORES = ['vermelho', 'azul', 'bege', 'preto', 'verde', 'amarelo', 'cinza', 'vinho'], NOME_VIVAS = ['vermelho', 'amarelo', 'azul', 'branco', 'preto', 'verde'];
 const CORES = [0x9c2f22, 0x24466b, 0xd9c9a4, 0x2d2b2b, 0x3f6a55, 0xc98a35, 0x7d8a92, 0x5c2542], VIVAS = [0xd3281c, 0xe8a913, 0x1f5fb8, 0xe4e1da, 0x1d1d20, 0x2a8a5a];
 
 export function criarFrota(cena, vagas) {
-  const R = sorteio(21), lista = [], MAX = 90, VER = 200, meshes = {}, molde = { sedan: carro(false), esportivo: carro(true), moto: moto(), esportivoF: carroFino('esportivo'), sedanF: carroFino('sedan') };
+  const R = sorteio(21), lista = [], MAX = 90, VER = 200, meshes = {}, molde = { sedan: carro(false), esportivo: carro(true), moto: moto(), esportivoF: carroFino('esportivo'), sedanF: carroFino('sedan'), viatura: viatura(carro(false)), viaturaF: viatura(carroFino('sedan')) };
   const inst = (g, m, n, somb) => { const i = new THREE.InstancedMesh(g, m, n); i.frustumCulled = false; i.castShadow = i.receiveShadow = !!somb; i.count = 0; cena.add(i); return i; };
   const tinta = new THREE.MeshStandardMaterial({ roughness: .2, metalness: .3, envMapIntensity: 1.5 }), fosco = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .3, envMapIntensity: 1.2 }), luz = new THREE.MeshBasicMaterial({ vertexColors: true }); sujar(tinta); sujar(fosco); const lama = (m, n) => m.geometry.setAttribute('sujo', new THREE.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage));
   for (const t in molde) { const m = molde[t]; meshes[t] = { a: inst(mergeGeometries(m.pintura), tinta, MAX, 1), b: inst(mergeGeometries(m.resto), fosco, MAX, 1), l: inst(mergeGeometries(m.luzes), luz, MAX) }; meshes[t].a.setColorAt(0, new THREE.Color()); meshes[t].l.setColorAt(0, new THREE.Color()); lama(meshes[t].a, MAX); lama(meshes[t].b, MAX); }
   const rodas = inst(mergeGeometries([cil(.33, .22, 0, 0, 0, 0x121110, 24), cil(.245, .226, 0, 0, 0, 0x1c1c1e, 20), ...[0, 1, 2, 3, 4].map(k => { const g = new THREE.BoxGeometry(.24, .235, .05).translate(0, .12, 0).rotateX(k * Math.PI * .4); return cor(g, 0xb9b6b0); }), cil(.05, .25, 0, 0, 0, 0x8d8a84, 10)]), fosco, MAX * 4, 1); lama(rodas, MAX * 4);
+  const giro = inst(new THREE.BoxGeometry(.44, .11, .24), new THREE.MeshBasicMaterial(), 24); giro.setColorAt(0, new THREE.Color()); let tempo = 0;
   // facho do farol: dois cones de luz na poeira do fim de tarde
   const cone = q => new THREE.CylinderGeometry(1.05, .09, 8, 14, 1, true).rotateX(Math.PI / 2).translate(0, 0, 4).rotateX(.035).translate(q * .64, .62, 2.15), facho = inst(mergeGeometries([cone(1), cone(-1)]), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float l; varying vec3 n, p; void main(){ l = 1. - uv.y; vec4 m = modelViewMatrix * instanceMatrix * vec4(position, 1.); l = clamp((position.z - 2.15) / 8., 0., 1.); n = normalize(mat3(modelViewMatrix * instanceMatrix) * normal); p = m.xyz; gl_Position = projectionMatrix * m; }', fragmentShader: 'varying float l; varying vec3 n, p; void main(){ float f = abs(dot(normalize(n), normalize(-p))); gl_FragColor = vec4(vec3(1.5, 1.12, .66) * pow(1. - l, 1.7) * smoothstep(0., .75, f) * .13 * smoothstep(1.5, 5., -p.z), 1.); }' }), 24);
   const chao = inst(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bola(), transparent: true, depthWrite: false }), MAX), farol = inst(new THREE.PlaneGeometry(4.6, 9).rotateX(-Math.PI / 2).translate(0, .06, 6.2), new THREE.MeshBasicMaterial({ map: bola('255,220,160'), color: 0xffe0b0, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending }), 30);
 
-  function novo(tipo, x, z, a) { const t = TIPOS[tipo], v = { tipo, t, x, z, y: chaoEm(x, z), a, vx: 0, vz: 0, w: 0, dir: 0, drift: 0, rola: 0, incl: 0, gira: 0, tanque: t.tanque * (.35 + R() * .6), trancado: false, ligado: false, alarme: 0, cor: new THREE.Color(...[(tipo === 'sedan' ? CORES : VIVAS)[Math.floor(R() * (tipo === 'sedan' ? 8 : 6))]]), caixa: { x0: 0, x1: 0, z0: 0, z1: 0, y: tipo === 'moto' ? .95 : 1.4 } }; v.caixa.v = v; moveis.push(v.caixa); lista.push(v); caixa(v); return v; }
+  let nId = 0; function novo(tipo, x, z, a) { const t = TIPOS[tipo], v = { id: ++nId, tipo, t, x, z, y: chaoEm(x, z), a, vx: 0, vz: 0, w: 0, dir: 0, drift: 0, rola: 0, incl: 0, gira: 0, tanque: t.tanque * (.35 + R() * .6), trancado: false, ligado: false, alarme: 0, cor: new THREE.Color(), caixa: { x0: 0, x1: 0, z0: 0, z1: 0, y: tipo === 'moto' ? .95 : 1.4 } }; { const S = tipo === 'sedan', k = Math.floor(R() * (S ? 8 : 6)); v.cor.set((S ? CORES : VIVAS)[k]); v.corNome = (S ? NOME_CORES : NOME_VIVAS)[k]; } v.caixa.v = v; moveis.push(v.caixa); lista.push(v); caixa(v); return v; }
   function caixa(v) { const s = Math.abs(Math.sin(v.a)), c = Math.abs(Math.cos(v.a)), [w, l] = v.t.meio, dx = s * l + c * w, dz = c * l + s * w; v.caixa.x0 = v.x - dx; v.caixa.x1 = v.x + dx; v.caixa.z0 = v.z - dz; v.caixa.z1 = v.z + dz; }
   for (const [x, z, a, t] of vagas) { const v = novo(t || (R() < .7 ? 'sedan' : R() < .5 ? 'esportivo' : 'moto'), x, z, a); v.trancado = v.tipo !== 'moto' && (v.tipo === 'esportivo' || R() < C.roubo.trancados); }
 
@@ -75,21 +80,23 @@ export function criarFrota(cena, vagas) {
     const r = v.rota; if (dj < -130) { if (r.s !== null) { r.s = null; v.x = 0; v.z = 1e4; caixa(v); } return; } const T = VIA.total, delta = q => ((q - sj) % T + T * 1.5) % T - T / 2;
     if (r.s === null || Math.abs(delta(r.s)) > 235) { const ini = r.s === null; r.dir = R() < .5 ? 1 : -1; r.f = Math.floor(R() * 3); r.max = 29 - r.f * 3 + R() * 3; r.s = null; for (let k = 0; k < 10; k++) { const s = sj + (R() < .7 ? 1 : -1) * Math.sign(Math.cos(J.a - eixo(sj).a) || 1) * (ini ? 50 + R() * 170 : 165 + R() * 60), e = eixo(s), d = -r.dir * VIA.faixas[r.f], x = e.x + e.nx * d, z = e.z + e.nz * d; if (lista.some(o => o !== v && Math.hypot(o.x - x, o.z - z) < 14)) continue; r.s = s; r.v = r.max; break; } if (r.s === null) return; }
     let alvo = r.preso ? 0 : r.max; const fx = Math.sin(v.a), fz = Math.cos(v.a), olha = (x, z, l, vo) => { const dx = x - v.x, dz = z - v.z, f = dx * fx + dz * fz; if (f > 0 && f < 9 + r.v * 1.15 && Math.abs(dx * fz - dz * fx) < l) alvo = Math.min(alvo, f < 8 ? 0 : vo); };
-    olha(J.x, J.z, 1.7, Math.max(0, (J.vx || 0) * fx + (J.vz || 0) * fz) * .9); for (const o of lista) if ((o.solto || o.rota) && o !== v && Math.abs(o.x - v.x) < 45 && Math.abs(o.z - v.z) < 45) olha(o.x, o.z, 1.7, o.rota ? o.rota.v * .92 : 0);
+    olha(J.x, J.z, 1.7, Math.max(0, (J.vx || 0) * fx + (J.vz || 0) * fz) * .9); for (const o of lista) if ((o.solto || o.rota || o.guiado) && o !== v && Math.abs(o.x - v.x) < 45 && Math.abs(o.z - v.z) < 45) olha(o.x, o.z, 1.7, o.rota ? o.rota.v * .92 : 0);
     r.v = Math.max(0, r.v + Math.max(-17 * dt, Math.min(3.5 * dt, alvo - r.v))); const e0 = eixo(r.s), d = -r.dir * VIA.faixas[r.f]; r.s += r.dir * r.v * dt * (VIA.raio / (Math.abs(e0.nx * e0.nz) > 1e-4 ? VIA.raio + d : VIA.raio)); const e = eixo(r.s); v.x = e.x + e.nx * d; v.z = e.z + e.nz * d; v.a = e.a + (r.dir < 0 ? Math.PI : 0); v.y = 0; v.dir = 0; v.gira += r.v * dt / .33; caixa(v);
   }
   function posVia(x, z) { let m = 0, md = 1e9; for (let i = 0; i < 40; i++) { const s = i * VIA.total / 40, e = eixo(s), d = Math.hypot(e.x - x, e.z - z); if (d < md) { md = d; m = s; } } for (let p = VIA.total / 80; p > .5; p /= 2) for (const q of [-p, p]) { const e = eixo(m + q), d = Math.hypot(e.x - x, e.z - z); if (d < md) { md = d; m += q; } } return m; }
   function sortearRota(v, J, inicio) { for (let k = 0; k < 12; k++) { const cx = Math.max(-N, Math.min(N, Math.round(J.x / P) + Math.floor(R() * 5) - 2)), cz = Math.max(-N, Math.min(N, Math.round(J.z / P) + Math.floor(R() * 5) - 2)); if (transito.some(o => o !== v && o.rota.cx === cx * P && o.rota.cz === cz * P)) continue; const s = R() * 220, p = volta(cx * P, cz * P, m, 4.5, s, -1); if (!inicio && Math.hypot(p.x - J.x, p.z - J.z) < 65) continue; if (lista.some(o => o !== v && Math.hypot(o.x - p.x, o.z - p.z) < 7)) continue; Object.assign(v.rota, { cx: cx * P, cz: cz * P, s, v: 7 }); return; } }
   function soltar(v) { const i = transito.indexOf(v); if (i >= 0) { transito.splice(i, 1); const eraVia = v.rota.via; v.vx = Math.sin(v.a) * v.rota.v; v.vz = Math.cos(v.a) * v.rota.v; v.rota = null; v.solto = true; v.ligado = true; if (eraVia) return novoVia(); const n = novo(R() < .82 ? 'sedan' : 'esportivo', 0, 1e4, 0); n.rota = { v: 7 }; transito.push(n); } }
 
+  const sirenes = [];
   function trafegar(dt, J) {
+    sirenes.length = 0; for (const o of lista) if (o.guiado && o.sirene && Math.hypot(o.vx, o.vz) > 6) sirenes.push(o);
     const dj = distVia(J.x, J.z), sj = dj > -130 ? posVia(J.x, J.z) : 0;
     for (const v of transito) {
       if (v.rota.via) { andarVia(v, dt, J, dj, sj); continue; }
       const r = v.rota; if (r.cx === undefined || Math.hypot(v.x - J.x, v.z - J.z) > 175) sortearRota(v, J, r.cx === undefined); if (r.cx === undefined) continue;
       const p = volta(r.cx, r.cz, m, 4.5, r.s, -1), fx = Math.sin(p.a), fz = Math.cos(p.a); let alvo = 9; const ve = (x, z, l) => { const dx = x - p.x, dz = z - p.z, f = dx * fx + dz * fz; if (f > 0 && f < 6 + r.v * .7 && Math.abs(dx * fz - dz * fx) < l) alvo = 0; };
-      ve(J.x, J.z, 1.9); for (const o of lista) if ((o.solto || o.rota) && o !== v && Math.abs(o.x - p.x) < 16 && Math.abs(o.z - p.z) < 16) ve(o.x, o.z, 2);
-      if (r.preso) alvo = 0;
+      ve(J.x, J.z, 1.9); for (const o of lista) if ((o.solto || o.rota || o.guiado) && o !== v && Math.abs(o.x - p.x) < 16 && Math.abs(o.z - p.z) < 16) ve(o.x, o.z, 2);
+      if (r.preso) alvo = 0; if (sirenes.some(o => Math.hypot(o.x - p.x, o.z - p.z) < 26)) alvo = 0; if (r.susto > 0) { r.susto -= dt; if (alvo > 0) alvo = 16; } // abre passagem para sirene; foge de tiro
       r.v += Math.max(-20 * dt, Math.min(4 * dt, alvo - r.v)); r.v = Math.max(0, r.v); r.s += r.v * dt; let g = p.a - v.a; g = Math.atan2(Math.sin(g), Math.cos(g)); v.dir = THREE.MathUtils.clamp(g * 6, -.5, .5); v.x = p.x; v.z = p.z; v.y = 0; v.a = p.a; v.gira += r.v * dt / .33; caixa(v);
     }
   }
@@ -104,18 +111,19 @@ export function criarFrota(cena, vagas) {
     for (const k of [1, -1, 0]) {
       const o = k * v.t.c, px = v.x + Math.sin(v.a) * o, pz = v.z + Math.cos(v.a) * o, r = v.t.r;
       for (const b of perto(px, pz)) { if (b.y < v.y + .3) continue; const qx = Math.max(b.x0, Math.min(px, b.x1)), qz = Math.max(b.z0, Math.min(pz, b.z1)), dx = px - qx, dz = pz - qz, d2 = dx * dx + dz * dz; if (d2 >= r * r) continue; if (d2 > 1e-7) { const d = Math.sqrt(d2); bater(v, px, pz, o, dx / d, dz / d, r - d); } else { const l = [px - b.x0, b.x1 - px, pz - b.z0, b.z1 - pz], i = l.indexOf(Math.min(...l)); bater(v, px, pz, o, [-1, 1, 0, 0][i], [0, 0, -1, 1][i], l[i] + r); } return; }
-      for (const u of lista) { if (u === v || Math.abs(u.x - v.x) > 6 || Math.abs(u.z - v.z) > 6) continue; for (const q of [1, -1, 0]) { const ux = u.x + Math.sin(u.a) * q * u.t.c, uz = u.z + Math.cos(u.a) * q * u.t.c, dx = px - ux, dz = pz - uz, d = Math.hypot(dx, dz), s = r + u.t.r; if (d < s && d > 1e-4) { if (u.rota) { if (Math.hypot(v.vx, v.vz) < 1.5) { v.x += dx / d * (s - d); v.z += dz / d * (s - d); continue; } soltar(u); } u.solto = true; bater(v, px, pz, o, dx / d, dz / d, (s - d) * .6, u); u.x -= dx / d * (s - d) * .4; u.z -= dz / d * (s - d) * .4; } } }
+      for (const u of lista) { if (u === v || Math.abs(u.x - v.x) > 6 || Math.abs(u.z - v.z) > 6) continue; for (const q of [1, -1, 0]) { const ux = u.x + Math.sin(u.a) * q * u.t.c, uz = u.z + Math.cos(u.a) * q * u.t.c, dx = px - ux, dz = pz - uz, d = Math.hypot(dx, dz), s = r + u.t.r; if (d < s && d > 1e-4) { if (u.rota) { if (v.guiado) { bater(v, px, pz, o, dx / d, dz / d, s - d); u.rota.v = 0; continue; } if (Math.hypot(v.vx, v.vz) < 1.5) { v.x += dx / d * (s - d); v.z += dz / d * (s - d); continue; } soltar(u); } u.solto = true; bater(v, px, pz, o, dx / d, dz / d, (s - d) * .6, u); u.x -= dx / d * (s - d) * .4; u.z -= dz / d * (s - d) * .4; } } }
     }
     for (const k of [1, -1, 0]) { const o = k * v.t.c, px = v.x + Math.sin(v.a) * o, pz = v.z + Math.cos(v.a) * o, m = mureta(px, pz, v.t.r); if (m) { bater(v, px, pz, o, m.nx, m.nz, m.fundo); break; } }
   }
 
   // Direção: e = {gas, freio, mao, x}
   function dirigir(v, e, dt) {
-    const t = v.t, sub = 3, h = dt / sub; batida = 0; const alt = chaoEm(v.x, v.z), solo = v.solo = alt < -.05 ? 'terra' : alt < .1 && pocaEm(v.x, v.z) ? 'poca' : 'asfalto', terra = solo === 'terra', pega = terra ? .55 : solo === 'poca' ? .72 : 1; const seco = v.tanque <= 0, antes = v.x, v0 = Math.hypot(v.vx, v.vz);
+    const t = v.t, sub = 3, h = dt / sub; batida = 0; const alt = chaoEm(v.x, v.z), solo = v.solo = alt < -.05 ? 'terra' : alt < .1 && pocaEm(v.x, v.z) ? 'poca' : 'asfalto', terra = solo === 'terra'; let pega = terra ? .55 : solo === 'poca' ? .72 : 1; pega *= v.furado ? .62 : 1; const seco = v.tanque <= 0, antes = v.x, v0 = Math.hypot(v.vx, v.vz);
     for (let i = 0; i < sub; i++) {
       let fx = Math.sin(v.a), fz = Math.cos(v.a), vf = v.vx * fx + v.vz * fz, vl = v.vx * -fz + v.vz * fx; const av = Math.abs(vf);
       if (e.gas && !seco) vf += (vf < 0 ? 14 : t.acel * Math.pow(Math.max(0, 1 - vf / t.max), .75) * (e.mao ? .55 : 1)) * h; if (e.freio) vf = vf > .4 ? vf - 15 * h : seco ? vf : Math.max(-8, vf - 5 * h);
       if (e.mao) vf -= Math.sign(vf) * Math.min(av, 4.2 * h); if (!e.gas && !e.freio) vf -= Math.sign(vf) * Math.min(av, (.9 + av * .035) * h);
+      if (v.furado && av > 17) vf -= Math.sign(vf) * 9 * h; // pneu furado: não passa de uns 60 km/h
       if (terra) vf -= vf * av * .009 * h; // grama e terra seguram o carro
       v.dir += (e.x * t.giro / (1 + av * .055) - v.dir) * (1 - Math.exp(-9 * h));
       v.drift += ((e.mao && av > 5 && v.tipo !== 'moto' ? 1 : e.mao && av > 5 ? .45 : 0) - v.drift) * (1 - Math.exp(-(e.mao ? 9 : 1.9) * h)); // solta aos poucos: dá para segurar o drift
@@ -135,13 +143,13 @@ export function criarFrota(cena, vagas) {
     if (!seco) v.tanque = Math.max(0, v.tanque - t.gasto * (e.gas ? 1 : .15) * dt * (.6 + Math.abs(vf) / t.max)); caixa(v);
     v.canta = Math.abs(vf) > 3 && (v.lat > 2.2 || e.mao && Math.abs(vf) > 6) ? Math.min(1, v.lat / 7 + .25) : e.freio && vf > 12 ? .3 : 0;
     if (terra) v.sujo = Math.min(1, (v.sujo || 0) + ve * dt / 420); else if (solo === 'poca') v.sujo = Math.min(1, (v.sujo || 0) + ve * dt / 3000);
-    if (v.canta > .2 || terra && ve > 1.5) { for (const [x, , z, f] of molde[v.tipo].rodas) if (!f) rastro(v, x, z, x >= 0 ? 0 : 1, !terra); } else corte = [null, null];
+    if (v.canta > .2 || terra && ve > 1.5) { for (const [x, , z, f] of molde[v.tipo].rodas) if (!f) rastro(v, x, z, x >= 0 ? 0 : 1, !terra); } else v.corte = null;
     if (ve > 4 && solo !== 'asfalto') for (const [x, , z, f] of molde[v.tipo].rodas) espirra(v, x, z, f, terra, ve, dt);
     return batida;
   }
 
   // Marcas de pneu e fumaça
-  const NM = 700, mp = new Float32Array(NM * 12), mg = new THREE.BufferGeometry(), mi = []; for (let i = 0; i < NM; i++) mi.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3)); mg.setIndex(mi); const marcas = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ color: 0x0c0a09, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 })); marcas.frustumCulled = false; cena.add(marcas); let mk = 0, corte = [null, null];
+  const NM = 700, mp = new Float32Array(NM * 12), mg = new THREE.BufferGeometry(), mi = []; for (let i = 0; i < NM; i++) mi.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4 + 1, i * 4 + 2, i * 4 + 3); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3)); mg.setIndex(mi); const marcas = new THREE.Mesh(mg, new THREE.MeshBasicMaterial({ color: 0x0c0a09, transparent: true, opacity: .5, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 })); marcas.frustumCulled = false; cena.add(marcas); let mk = 0;
   const NF = 150, fp = new Float32Array(NF * 3).fill(-99), fa = new Float32Array(NF).fill(1), fc = new Float32Array(NF * 4), ft = new Float32Array(NF * 2), fv = [...Array(NF)].map(() => ({ t: 9, vx: 0, vy: 0, vz: 0, g: 0, d: 1 })), fg = new THREE.BufferGeometry(); for (const [n, a, q] of [['position', fp, 3], ['idade', fa, 1], ['cor', fc, 4], ['tam', ft, 2]]) fg.setAttribute(n, new THREE.BufferAttribute(a, q)); let fk = 0;
   const fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 } }, vertexShader: 'attribute float idade; attribute vec4 cor; attribute vec2 tam; uniform float px; varying float i; varying vec4 c; void main(){ i = idade; c = cor; vec4 m = viewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * m; gl_PointSize = min(400., px * (tam.x + tam.y * idade) / max(-m.z, 1.)); }', fragmentShader: 'varying float i; varying vec4 c; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(c.rgb, smoothstep(.5, c.a > .7 ? .3 : .05, d) * (1. - i) * c.a); }' }); const fumaca = new THREE.Points(fg, fm); fumaca.frustumCulled = false; cena.add(fumaca);
   function solta(x, y, z, vx, vy, vz, g, d, cor, a, b) { fp.set([x, y, z], fk * 3); fc.set(cor, fk * 4); ft.set([a, b], fk * 2); Object.assign(fv[fk], { t: 0, vx, vy, vz, g, d }); fk = (fk + 1) % NF; }
@@ -152,27 +160,35 @@ export function criarFrota(cena, vagas) {
     solta(x, y + .1, z, v.vx * .22 + c * l * .5 + r(), .7 + R() * .8, v.vz * .22 - s * l * .5 + r(), -.1, 1.5, [.5, .35, .23, .1 + .14 * k], 90, 620); if (!frente) solta(x, y, z, v.vx * .3 + c * l + r() * 2, 1.6 + R() * 3.4 * k, v.vz * .3 - s * l + r() * 2, 11, .7, [.13, .08, .045, .95], 13 + R() * 16, 0);
   }
   function rastro(v, lx, lz, k, fuma) {
-    const s = Math.sin(v.a), c = Math.cos(v.a), x = v.x + c * lx + s * lz, z = v.z - s * lx + c * lz, y = chaoEm(x, z) + .022, w = v.tipo === 'moto' ? .06 : .11, e = [x - c * w, y, z + s * w, x + c * w, y, z - s * w];
+    const corte = v.corte ??= [null, null], s = Math.sin(v.a), c = Math.cos(v.a), x = v.x + c * lx + s * lz, z = v.z - s * lx + c * lz, y = chaoEm(x, z) + .022, w = v.tipo === 'moto' ? .06 : .11, e = [x - c * w, y, z + s * w, x + c * w, y, z - s * w];
     if (corte[k] && Math.hypot(corte[k][0] - e[0], corte[k][2] - e[2]) < 3) { mp.set(corte[k], mk * 12); mp.set(e, mk * 12 + 6); mk = (mk + 1) % NM; mg.attributes.position.needsUpdate = true; } corte[k] = e;
     if (fuma && R() < v.canta * .6) solta(x, y + .25, z, v.vx * .18 + (R() - .5), .7, v.vz * .18 + (R() - .5), 0, 1.4, [.82, .7, .6, .16], 110, 520);
   }
 
   const o = new THREE.Object3D(), M = new THREE.Matrix4(), rm = new THREE.Matrix4(), q = new THREE.Object3D(), k = new THREE.Color(); o.rotation.order = q.rotation.order = 'YXZ';
+  const ordem = [];
   function desenhar(J, dt, px, atual) {
     fm.uniforms.px.value = px; for (let i = 0; i < NF; i++) { const f = fv[i]; if (f.t > f.d) { fa[i] = 1; continue; } f.t += dt; fa[i] = Math.min(1, f.t / f.d); f.vy -= f.g * dt; fp[i * 3] += f.vx * dt; fp[i * 3 + 1] += f.vy * dt; fp[i * 3 + 2] += f.vz * dt; } for (const n in fg.attributes) fg.attributes[n].needsUpdate = true;
-    const n = { sedan: 0, esportivo: 0, moto: 0, sedanF: 0, esportivoF: 0 }; let nr = 0, nc = 0, nf = 0, nb = 0;
-    for (const v of lista) {
-      if (v !== atual && !v.rota && (v.vx || v.vz)) { v.x += v.vx * dt; v.z += v.vz * dt; v.a -= v.w * dt; v.w *= Math.exp(-3 * dt); v.vx *= Math.exp(-2.6 * dt); v.vz *= Math.exp(-2.6 * dt); if (Math.hypot(v.vx, v.vz) < .08) v.vx = v.vz = 0; colidir(v); v.y = chaoEm(v.x, v.z); caixa(v); }
+    const n = { sedan: 0, esportivo: 0, moto: 0, sedanF: 0, esportivoF: 0, viatura: 0, viaturaF: 0 }; let ng = 0; let nr = 0, nc = 0, nf = 0, nb = 0;
+    // de perto para longe: se passar do limite, quem some é o carro distante
+    ordem.length = 0; for (const v of lista) if (Math.abs(v.x - J.x) < 85 && Math.abs(v.z - J.z) < 85) ordem.push(v); for (const v of lista) if (!(Math.abs(v.x - J.x) < 85 && Math.abs(v.z - J.z) < 85)) ordem.push(v);
+    for (const v of ordem) {
+      if (v !== atual && !v.rota && !v.guiado && (v.vx || v.vz)) { v.x += v.vx * dt; v.z += v.vz * dt; v.a -= v.w * dt; v.w *= Math.exp(-3 * dt); v.vx *= Math.exp(-2.6 * dt); v.vz *= Math.exp(-2.6 * dt); if (Math.hypot(v.vx, v.vz) < .08) v.vx = v.vz = 0; colidir(v); v.y = chaoEm(v.x, v.z); caixa(v); }
       if (Math.abs(v.x - J.x) > VER || Math.abs(v.z - J.z) > VER || nc >= MAX) continue; const perto2 = v.tipo !== 'moto' && Math.hypot(v.x - J.x, v.z - J.z) < C.qualidade.carroFino, molda = perto2 ? v.tipo + 'F' : v.tipo;
       if (v.alarme > 0) v.alarme -= dt; const pisca = v.alarme > 0 && v.alarme * 3 % 1 > .5;
-      const i = n[molda]++, T = meshes[molda], ligado = v.rota || v === atual, mo = v.tipo === 'moto'; o.position.set(v.x, v.y + (v.sob || 0), v.z); T.a.geometry.attributes.sujo.array[i] = T.b.geometry.attributes.sujo.array[i] = v.sujo || 0; o.rotation.set(v.incl, v.a, mo && !ligado ? .16 : v.rola); o.updateMatrix(); T.a.setMatrixAt(i, o.matrix); T.b.setMatrixAt(i, o.matrix); T.l.setMatrixAt(i, o.matrix); T.a.setColorAt(i, v.cor); T.l.setColorAt(i, k.setScalar(pisca ? 7 : ligado ? (v === atual && v.freando ? 8 : 4.5) : .5));
+      const i = n[molda]++, T = meshes[molda], ligado = v.rota || v === atual || v.guiado && v.ligado, mo = v.tipo === 'moto'; o.position.set(v.x, v.y + (v.sob || 0), v.z); T.a.geometry.attributes.sujo.array[i] = T.b.geometry.attributes.sujo.array[i] = v.sujo || 0; o.rotation.set(v.incl, v.a, mo && !ligado ? .16 : v.rola); o.updateMatrix(); T.a.setMatrixAt(i, o.matrix); T.b.setMatrixAt(i, o.matrix); T.l.setMatrixAt(i, o.matrix); T.a.setColorAt(i, v.cor); T.l.setColorAt(i, k.setScalar(pisca ? 7 : ligado ? (v === atual && v.freando ? 8 : 4.5) : .5));
       for (const [x, y, z, f] of molde[v.tipo].rodas) { q.position.set(x, y, z); q.rotation.set(v.gira, f ? -v.dir : 0, 0); q.scale.set(molde[v.tipo].larg, molde[v.tipo].raio, molde[v.tipo].raio); q.updateMatrix(); if (mo) rm.multiplyMatrices(o.matrix, q.matrix); else { M.makeRotationY(v.a).setPosition(v.x, v.y, v.z); rm.multiplyMatrices(M, q.matrix); } rodas.geometry.attributes.sujo.array[nr] = (v.sujo || 0) * .6; rodas.setMatrixAt(nr++, rm); }
+      if (v.tipo === 'viatura') for (const q of [-1, 1]) { const on = v.sirene && (tempo * 3.2 + (q > 0 ? .5 : 0)) % 1 < .5; M.makeTranslation(q * .29, 1.53, -.35); giro.setMatrixAt(ng, rm.multiplyMatrices(o.matrix, M)); giro.setColorAt(ng++, q > 0 ? k.setRGB(on ? 9 : .25, on ? .5 : .02, on ? .4 : .02) : k.setRGB(on ? .5 : .02, on ? 1.4 : .04, on ? 11 : .3)); }
       const [w, l] = v.t.meio; M.makeRotationY(v.a).setPosition(v.x, v.y + .035, v.z); rm.makeScale(w * 2.7, 1, l * 2.35); chao.setMatrixAt(nc++, M.multiply(rm)); if (ligado && !mo && nb < 24 && Math.abs(v.x - J.x) + Math.abs(v.z - J.z) < 95) facho.setMatrixAt(nb++, o.matrix); if (ligado && nf < 30) farol.setMatrixAt(nf++, rm.makeRotationY(v.a).setPosition(v.x, v.y, v.z));
     }
     for (const t in meshes) for (const x of Object.values(meshes[t])) { x.count = n[t]; x.instanceMatrix.needsUpdate = true; if (x.geometry.attributes.sujo) x.geometry.attributes.sujo.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; }
+    giro.count = ng; giro.instanceMatrix.needsUpdate = true; if (giro.instanceColor) giro.instanceColor.needsUpdate = true; tempo += dt;
     rodas.count = nr; chao.count = nc; farol.count = nf; facho.count = nb; rodas.geometry.attributes.sujo.needsUpdate = true; for (const x of [rodas, chao, farol, facho]) x.instanceMatrix.needsUpdate = true;
   }
   // Fininho: passar raspando em alta velocidade rende dinheiro
   function fininho(v, t) { if (Math.hypot(v.vx, v.vz) < 19) return 0; for (const o of lista) { if (o === v || Math.abs(o.x - v.x) > 7 || Math.abs(o.z - v.z) > 7 || !(o.rota || o.solto)) continue; const dx = o.x - v.x, dz = o.z - v.z, f = Math.abs(dx * Math.sin(v.a) + dz * Math.cos(v.a)), l = Math.abs(dx * Math.cos(v.a) - dz * Math.sin(v.a)) - v.t.meio[0] - o.t.meio[0]; if (f < 1.6 && l > 0 && l < 1.1 && !(t - o.raspou < 4)) { o.raspou = t; return Math.max(.01, l); } } return 0; }
-  return { fininho, lista, transito, trafegar, dirigir, desenhar, soltar, ocultar: [chao, farol, facho, marcas, fumaca] };
+  // Viaturas: ficam guardadas fora do mapa até a central mandar
+  function criarViatura(tatica) { const v = novo('viatura', 0, 1e4, 0); v.guiado = true; v.tatica = tatica; v.cor.set(tatica ? 0x1b1d21 : 0xdfe2e6); v.corNome = tatica ? 'preto' : 'branco'; v.tanque = 60; return v; }
+  const por = (v, x, z, a) => { Object.assign(v, { x, z, a, y: chaoEm(x, z), vx: 0, vz: 0, w: 0, vel: 0, dir: 0, drift: 0, sob: 0, incl: 0, rola: 0, corte: null }); caixa(v); };
+  return { fininho, criarViatura, por, posVia, TIPOS, lista, transito, trafegar, dirigir, desenhar, soltar, ocultar: [chao, farol, facho, marcas, fumaca] };
 }

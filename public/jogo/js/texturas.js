@@ -107,7 +107,7 @@ export function fachada(cor, estilo) {
 }
 
 // Atlas de lojas: 8 frentes, 2 colunas x 4 linhas.
-export const LOJAS = [['BARBEARIA', '#1d2b45', '#f3e9d6'], ['PADARIA', '#d9a441', '#3a2010'], ['MERCADINHO', '#2f6b45', '#f8f0da'], ['LANCHES', '#c23b26', '#ffe9b8'], ['OFICINA', '#4a4a4c', '#ffcf5a'], ['DISCOS', '#7a2f5c', '#ffe0ee'], ['FARMÁCIA', '#efe9dc', '#b32626'], ['TÊNIS', '#e36b2c', '#fff5e2']];
+export const LOJAS = [['BARBEARIA', '#1d2b45', '#f3e9d6'], ['PADARIA', '#d9a441', '#3a2010'], ['MERCADINHO', '#2f6b45', '#f8f0da'], ['LANCHES', '#c23b26', '#ffe9b8'], ['OFICINA', '#4a4a4c', '#ffcf5a'], ['DISCOS', '#7a2f5c', '#ffe0ee'], ['FARMÁCIA', '#efe9dc', '#b32626'], ['ROUPAS', '#e36b2c', '#fff5e2']];
 export const LOJAS2 = [['ARMAS', '#23262b', '#ff6a3c'], ['CONVENIÊNCIA', '#b8281c', '#fff3dc'], ['POSTO BAIRRO', '#f0e8d8', '#b8281c']];
 export const lojas = (lista = LOJAS, linhas = 4) => tela(2048, linhas * 512, (g) => {
   lista.forEach(([nome, fundo, letra], n) => {

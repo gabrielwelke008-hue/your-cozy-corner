@@ -4,7 +4,14 @@ import { ceu } from './texturas.js';
 import { criarMundo, perto, moveis, chaoEm } from './mundo.js';
 import { VIA, eixo, mureta } from './rodovia.js';
 import { criarFrota } from './veiculos.js';
-import { Personagem, carregar, criarPedestres } from './personagem.js';
+import { Personagem, carregar } from './personagem.js';
+import { criarGente } from './gente.js';
+import { criarEventos } from './eventos.js';
+import { criarCentral } from './central.js';
+import { criarPolicia } from './policia.js';
+import { criarCameras } from './cameras.js';
+import { criarFalas } from './falas.js';
+import { observar } from './sentidos.js';
 import { criarControles } from './controles.js';
 import * as FX from './efeitos.js';
 import { criarSom } from './som.js';
@@ -32,8 +39,14 @@ async function iniciar(salvo) {
   barra(35); await respira();
   const mundo = criarMundo(cena, dirSol); barra(60); await respira();
   const [gj, gp] = await Promise.all([carregar('modelos/personagem.glb'), carregar('modelos/pedestre.glb')]); barra(90);
-  const frota = criarFrota(cena, mundo.vagas), heroi = new Personagem(gj), gente = criarPedestres(cena, gp); cena.add(heroi.grupo);
-  const vento = FX.ar(cena), som = criarSom(); img = FX.criarImagem(r, cena, cam, dirSol, [...vento.esconde, mundo.relva, ...frota.ocultar]); img.tamanho();
+  const frota = criarFrota(cena, mundo.vagas), heroi = new Personagem(gj), som = criarSom(); cena.add(heroi.grupo);
+  // Mundo vivo: acontecimentos, central da polícia, falas e pessoas
+  const eventos = criarEventos(), central = criarCentral(eventos, t => aviso(t)), falas = criarFalas(cam, $('falas')); let traje = { camisa: 0, calca: 0, ...(salvo?.traje || {}) };
+  // O que dá para ver do jogador agora. Quem conta isso para a polícia é quem viu.
+  const descrever = () => { const a = armas.A, mao = armas.naMao(), aberto = veic?.tipo === 'moto', arma = veic && !aberto ? null : a.longa?.id || (mao && !veic ? mao.id : null); return { camisa: C.roupas[traje.camisa][1], calca: C.calcas[traje.calca][1], corpo: 'homem de barba', rosto: 'rosto do jogador', arma, veiculo: veic && { id: veic.id, tipo: veic.tipo, cor: veic.corNome }, aberto }; };
+  const vestir = () => { const a = new THREE.Color(C.roupas[traje.camisa][2]), b = new THREE.Color(C.calcas[traje.calca][2]); heroi.vestir({ LightGreen: a, Green: a.clone().multiplyScalar(.88), Brown: b, Brown2: b.clone().multiplyScalar(.75) }); }; if (traje.camisa || traje.calca) vestir();
+  const gente = criarGente(cena, gp, { eventos, central, falas, som, descrever, guarda });
+  const vento = FX.ar(cena); img = FX.criarImagem(r, cena, cam, dirSol, [...vento.esconde, mundo.relva, ...frota.ocultar]); img.tamanho();
   // sombra de contato embaixo do boneco e dos pedestres
   const pes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bola(), transparent: true, opacity: .6, depthWrite: false }), gente.lista.length + 1), pm4 = new THREE.Matrix4(); pes.frustumCulled = false; cena.add(pes); let meia = 0;
   $('som').addEventListener('click', () => { $('som').textContent = som.alternar() ? 'Sem som' : 'Som'; });
@@ -41,8 +54,11 @@ async function iniciar(salvo) {
   const ctl = criarControles(area), J = { x: 0, y: .16, z: 6, vx: 0, vz: 0, vy: 0, a: Math.PI, chao: true, foraT: 0, ...(salvo?.J || {}) }; ctl.yaw = salvo?.yaw ?? 0;
   // dentro = { zona, sala } quando o boneco está em uma loja. passagem = atravessando uma porta.
   let dentro = null, passagem = null, pegouT = 0, fundoLoja = false; const luzI = { value: 0 }, lugar = () => J; FX.luzInterna(heroi.malha.material, luzI);
-  const armas = criarArmas({ cena, heroi, frota, gente, som, cam, ctl, luzI, aoAcertar: morreu => { pegouT = morreu ? .3 : .12; $('mira').classList.add('pegou'); }, aoAtirar: () => { if (dentro) { dentro.sala.gente.estado = 'escondido'; dentro.zona.medo = FX.relogio.value + 60; assalto = null; } } }), lojas = criarInteriores(cena, gp, mundo.zonas); let assalto = null, zoom = 0;
-  globalThis.claude?.hot?.snapshot(() => { const l = lugar(); return { J: { x: l.x, y: l.y, z: l.z, a: J.a }, yaw: ctl.yaw }; });
+  const armas = criarArmas({ cena, heroi, frota, gente, som, cam, ctl, luzI, aoAcertar: (morreu, p) => { pegouT = morreu ? .3 : .12; $('mira').classList.add('pegou'); if (p.cop) crime(morreu ? 'morte_policial' : 'contra_policia', { som: 0, visao: 60, perigo: .9, grave: 1, vitima: p, armado: true }); else if (morreu) crime('homicidio', { x: p.x, z: p.z, som: 0, visao: 55, perigo: .85, grave: 1, vitima: p, armado: true }); },
+    aoRaio: (o, d, t) => { if (cameras.atingir(o, d, t)) { som.vidro(); aviso('Câmera quebrada'); } },
+    aoAtirar: id => { crime('tiros', { tipo: 'tiro', som: (id === 'pistola' ? 85 : 120) * (dentro ? .6 : 1), visao: 60, perigo: .9, grave: .9, armado: true }); for (const v of frota.transito) if (v.rota && Math.hypot(v.x - J.x, v.z - J.z) < 45) v.rota.susto = 4; if (dentro) { dentro.sala.gente.estado = 'escondido'; dentro.zona.medo = FX.relogio.value + 60; assalto = null; chamar(central.ultima, 8); } } }), lojas = criarInteriores(cena, gp, mundo.zonas), cameras = criarCameras(cena, mundo, { eventos, central, descrever }); let assalto = null, zoom = 0;
+  const crime = (nome, e = {}) => eventos.emitir({ tipo: nome, crime: nome, x: J.x, z: J.z, autor: 'jogador', armado: !!armas.naMao(), ...e });
+  globalThis.claude?.hot?.snapshot(() => { const l = lugar(); return { traje, J: { x: l.x, y: l.y, z: l.z, a: J.a }, yaw: ctl.yaw }; });
 
   // Altura do piso debaixo do jogador (rua, calçada, teto de carro, caixote...)
   const P = C.mundo.passo, H = C.mundo.quadra / 2, raio = C.jogador.raio;
@@ -64,11 +80,13 @@ async function iniciar(salvo) {
   // Radar
   const mc = document.createElement('canvas'), E = 2.5, MT = 800; mc.width = mc.height = MT * E; { const g = mc.getContext('2d'); g.fillStyle = '#2f5568'; g.fillRect(0, 0, MT * E, MT * E); g.scale(E, E); g.translate(MT / 2, MT / 2);
     g.beginPath(); for (let i = 0; i < 160; i++) { const e = eixo(i * VIA.total / 160); g.lineTo(e.x, e.z); } g.closePath(); g.fillStyle = '#75804a'; g.fill(); g.strokeStyle = '#4b4640'; g.lineWidth = 28; g.stroke(); g.strokeStyle = '#d9a22e'; g.lineWidth = 1.6; g.stroke(); g.fillStyle = '#4b4640'; g.fillRect(-288, -288, 576, 576); for (const q of [-31, 31]) { g.fillRect(q - 8, -360, 16, 720); g.fillRect(-360, q - 8, 720, 16); } g.fillStyle = '#a89a84'; const NQ = C.mundo.raioQuadras; for (let i = -NQ; i <= NQ; i++) for (let j = -NQ; j <= NQ; j++) g.fillRect(i * P - H, j * P - H, 2 * H, 2 * H); for (const [x, z, w, d, t] of mundo.mapa) { g.fillStyle = t === 1 ? '#7d8a4a' : t === 3 ? '#c0503a' : '#6f5f4f'; g.fillRect(x - w / 2, z - d / 2, w, d); } }
-  const rg = $('radar').getContext('2d'), mapa = criarMapa({ fundo: mc, lado: MT, onde: () => lugar(), carros: () => frota.lista.filter(v => v.mala?.length || v === ultimoCarro && v !== veic), lugares: [...mundo.zonas.filter(q => q.tipo === 'posto').map(q => ({ nome: 'POSTO', tipo: 'posto', x: q.x, z: q.z })), ...mundo.lojas.map(q => ({ ...q, tipo: tipoDe(q.nome, q.entra) }))] });
+  const rg = $('radar').getContext('2d'), mapa = criarMapa({ fundo: mc, lado: MT, onde: () => lugar(), policia: () => ({ quentes: central.quentes(), busca: central.nivel && !central.visto && central.rastro ? { x: central.rastro.x, z: central.rastro.z, r: central.buscaRaio } : null }), carros: () => frota.lista.filter(v => v.mala?.length || v === ultimoCarro && v !== veic), lugares: [...mundo.zonas.filter(q => q.tipo === 'posto').map(q => ({ nome: 'POSTO', tipo: 'posto', x: q.x, z: q.z })), ...mundo.lojas.map(q => ({ ...q, tipo: tipoDe(q.nome, q.entra) }))] });
   $('radar').addEventListener('click', () => mapa.abrir()); $('radar').addEventListener('keydown', e => { if (e.key === 'Enter') mapa.abrir(); });
   function radar(J = lugar()) {
     rg.setTransform(1, 0, 0, 1, 0, 0); rg.fillStyle = '#2f5568'; rg.fillRect(0, 0, 208, 208); rg.translate(104, 104); rg.rotate(ctl.yaw); rg.scale(2.05, 2.05); rg.translate(-J.x, -J.z); rg.drawImage(mc, -MT / 2, -MT / 2, MT, MT);
-    rg.fillStyle = '#e8c14f'; for (const c of frota.transito) rg.fillRect(c.x - 2, c.z - 2, 4, 4); rg.fillStyle = '#fff8ea'; for (const p of gente.lista) rg.fillRect(p.x - 1, p.z - 1, 2, 2);
+    rg.fillStyle = '#e8c14f'; for (const c of frota.transito) rg.fillRect(c.x - 2, c.z - 2, 4, 4); rg.fillStyle = '#fff8ea'; for (const p of gente.civis) rg.fillRect(p.x - 1, p.z - 1, 2, 2);
+    if (central.nivel && !central.visto && central.rastro) { rg.fillStyle = 'rgba(90,150,255,.25)'; rg.beginPath(); rg.arc(central.rastro.x, central.rastro.z, central.buscaRaio, 0, 7); rg.fill(); }
+    const pc = FX.relogio.value * 3 % 1 < .5; for (const u of policia.unidades) if (u.estado !== 'livre') { rg.fillStyle = central.nivel > 1 && pc ? '#ff4a3a' : '#5a96ff'; rg.beginPath(); rg.arc(u.v.x, u.v.z, 3, 0, 7); rg.fill(); for (const p of u.pol) { rg.beginPath(); rg.arc(p.x, p.z, 1.8, 0, 7); rg.fill(); } }
     rg.fillStyle = '#6fd0e8'; for (const v of frota.lista) if (v.mala?.length) { rg.beginPath(); rg.arc(v.x, v.z, 3.4, 0, 7); rg.fill(); } // carro com arma guardada
     // lojas de armas (A) e postos (P): se estiver longe, o mais próximo de cada fica na borda
     for (const [tipo, l, c] of [['posto', 'P', '#f0b13c'], ['armas', 'A', '#d8432c']]) { const z = mundo.zonas.filter(q => q.tipo === tipo).map(q => [Math.hypot(q.x - J.x, q.z - J.z), q]).sort((a, b) => a[0] - b[0]); z.forEach(([d, q], i) => { if (d > 45 && i) return; const k = Math.min(1, 40 / d); rg.save(); rg.translate(J.x + (q.x - J.x) * k, J.z + (q.z - J.z) * k); rg.rotate(-ctl.yaw); rg.fillStyle = c; rg.beginPath(); rg.arc(0, 0, 6.5, 0, 7); rg.fill(); rg.fillStyle = '#17120e'; rg.font = '700 10px Barlow, sans-serif'; rg.textAlign = 'center'; rg.textBaseline = 'middle'; rg.fillText(l, 0, .6); rg.restore(); }); }
@@ -78,7 +96,7 @@ async function iniciar(salvo) {
 
   const alvo = new THREE.Vector3(J.x, J.y + C.camera.altura, J.z), dir = new THREE.Vector3(), lado = new THREE.Vector3(); let dist = C.camera.distancia, yS = J.y, lento = 0, quadros = 0, tq = 0;
   // Vida: dinheiro, fome, combustível e o botão de ação
-  const vida = { din: C.vida.dinheiro, fome: 100, ...(salvo?.vida || {}) }; let veic = null, ultimoCarro = null, abastece = false, acao = null, avisoT = 0, seco = false, tremor = 0, fov0 = 0;
+  const vida = { din: C.vida.dinheiro, fome: 100, saude: 100, ...(salvo?.vida || {}) }; let veic = null, ultimoCarro = null, abastece = false, acao = null, avisoT = 0, seco = false, tremor = 0, fov0 = 0;
   const aviso = t => { $('aviso').textContent = t; $('aviso').style.opacity = 1; avisoT = 3; };
   function entrar(v) { armas.guardarTudo(); if (v.rota) frota.soltar(v); v.solto = true; v.vx = v.vz = 0; veic = ultimoCarro = v; moveis.splice(moveis.indexOf(v.caixa), 1); $('palco').classList.add('dirigindo'); heroi.grupo.visible = v.tipo === 'moto'; ctl.olhou = 0; seco = false; }
   function sair() {
@@ -88,16 +106,17 @@ async function iniciar(salvo) {
   }
   function verAcao() { // o botão muda conforme o lugar
     acao = null; const em = t => mundo.zonas.find(q => q.tipo === t && (q.w ? Math.abs(J.x - q.x) < q.w && Math.abs(J.z - q.z) < q.d : Math.hypot(J.x - q.x, J.z - q.z) < 2.6));
-    if (veic) { const parado = Math.hypot(veic.vx, veic.vz) < 1.5; if (em('posto') && veic.tanque < veic.t.tanque - 1 && !abastece) acao = parado ? ['Abastecer', () => { if (vida.din < C.vida.litro) return aviso('Sem dinheiro para abastecer'); abastece = true; }] : null; else if (abastece) acao = ['Parar bomba', () => abastece = false]; else if (parado) acao = ['Sair', sair]; }
+    if (veic) { const parado = Math.hypot(veic.vx, veic.vz) < 1.5; if (em('posto') && veic.furado && parado) acao = ['Trocar pneus R$ 60', () => { if (vida.din < 60) return aviso('Sem dinheiro para os pneus'); paga(60); veic.furado = false; aviso('Pneus trocados'); }]; else if (em('posto') && veic.tanque < veic.t.tanque - 1 && !abastece) acao = parado ? ['Abastecer', () => { if (vida.din < C.vida.litro) return aviso('Sem dinheiro para abastecer'); abastece = true; }] : null; else if (abastece) acao = ['Parar bomba', () => abastece = false]; else if (parado) acao = ['Sair', sair]; }
     else if (dentro) {
       const S = dentro.sala, perto = Math.hypot(J.x - S.balcao[0], J.z - S.balcao[1]) < 1.9, limpo = dentro.zona.vazio > FX.relogio.value;
-      const [pl, pf] = lojas.local(dentro.zona, J.x, J.z); if (pf < 1.7 && Math.abs(pl) < 1.3) acao = passagem ? null : ['Abrir a porta', () => abrirPorta(dentro.zona)]; else if (perto && armas.naMao() && !assalto) acao = ['Assaltar', () => { if (limpo) return aviso('O caixa já está vazio'); assalto = { t: 0, din: 0, total: (([a, b]) => a + Math.random() * (b - a))(C.assalto[S.nome]) }; if (S.gente.estado === 'normal') S.gente.estado = 'rendido'; }];
+      const [pl, pf] = lojas.local(dentro.zona, J.x, J.z); if (pf < 1.7 && Math.abs(pl) < 1.3) acao = passagem ? null : ['Abrir a porta', () => abrirPorta(dentro.zona)]; else if (perto && armas.naMao() && !assalto) acao = ['Assaltar', () => { if (limpo) return aviso('O caixa já está vazio'); assalto = { t: 0, din: 0, total: (([a, b]) => a + Math.random() * (b - a))(C.assalto[S.nome]) }; if (S.gente.estado === 'normal') S.gente.estado = 'rendido'; crime('assalto', { som: 9, visao: 15, perigo: .6, grave: 1 }); chamar(central.ultima, C.assalto.segundos + 5); }];
       else if (perto && !assalto) acao = [S.nome === 'armas' ? 'Ver armas' : 'Comprar lanche', () => { if (S.gente.estado !== 'normal') return aviso('O atendente não quer te atender'); S.nome === 'armas' ? lojaArmas() : lojaLanche(); }];
     }
     else if (em('conveniencia')) acao = passagem ? null : ['Abrir a porta', () => abrirPorta(em('conveniencia'))];
     else if (em('armas')) acao = passagem ? null : ['Abrir a porta', () => abrirPorta(em('armas'))];
+    else if (em('roupas')) acao = ['Ver roupas', lojaRoupas];
     else if (malaPerto()) acao = ['Porta-malas', () => portaMalas(malaPerto())];
-    else { let m = null, md = 9; for (const v of frota.lista) { const dx = Math.max(v.caixa.x0 - J.x, 0, J.x - v.caixa.x1), dz = Math.max(v.caixa.z0 - J.z, 0, J.z - v.caixa.z1), d = Math.hypot(dx, dz); if (d < 1.5 && d < md && (!v.rota || v.rota.v < 3)) { m = v; md = d; } } if (m && !roubo) acao = [m.ligado && !m.rota ? 'Entrar' : m.rota ? 'Roubar carro' : m.trancado ? 'Arrombar carro' : m.tipo === 'moto' ? 'Roubar moto' : 'Roubar carro', () => roubar(m)]; }
+    else { let m = null, md = 9; for (const v of frota.lista) { const dx = Math.max(v.caixa.x0 - J.x, 0, J.x - v.caixa.x1), dz = Math.max(v.caixa.z0 - J.z, 0, J.z - v.caixa.z1), d = Math.hypot(dx, dz); if (d < 1.5 && d < md && (!v.rota || v.rota.v < 3) && !(v.guiado && Math.abs(v.vel || 0) > 1.5)) { m = v; md = d; } } let q = null; if (!m) for (const p of gente.civis) { const d = Math.hypot(p.x - J.x, p.z - J.z); if (d < 1.9 && !p.morto && !(p.chao > 0) && (!p.plano || p.plano.tipo === 'encarar') && (!q || d < q[1])) q = [p, d]; } if (q && !armas.naMao()) acao = ['Falar', () => papo(q[0])]; if (m && !roubo) acao = [m.guiado ? 'Roubar viatura' : m.ligado && !m.rota ? 'Entrar' : m.rota ? 'Roubar carro' : m.trancado ? 'Arrombar carro' : m.tipo === 'moto' ? 'Roubar moto' : 'Roubar carro', () => roubar(m)]; }
     const b = $('acao'); b.hidden = !acao; if (acao && b.textContent !== acao[0]) b.textContent = acao[0];
   }
   // Lojas por dentro: a mão vai ao puxador, a porta gira e o boneco entra andando. Mexer no direcional devolve o controle.
@@ -112,7 +131,7 @@ async function iniciar(salvo) {
   function cuidarLojas(dt) {
     dentro = lojas.dentroDe(J.x, J.z); fundoLoja = !!dentro && lojas.local(dentro.zona, J.x, J.z)[1] > .9; // lá dentro a câmera não volta para a rua
     img.dentro = !!dentro; luzI.value += ((dentro ? .8 : 0) - luzI.value) * (1 - Math.exp(-6 * dt)); if (assalto && !dentro) assalto = null;
-    for (const z of lojas.portas) { const p = z.porta; if (!p.quer || passagem?.z === z) continue; const [l, f] = lojas.local(z, J.x, J.z); const [cl, cf] = lojas.local(z, cam.position.x, cam.position.z); if (Math.hypot(l, f - .15) > 1.9 && (cf < 0 || Math.hypot(cl, cf - .15) > 1.9 || Math.hypot(l, f) > 6)) { p.quer = 0; som.porta(); } }
+    for (const z of lojas.portas) { const p = z.porta; if (!p.quer || passagem?.z === z || p.segura > FX.relogio.value) continue; const [l, f] = lojas.local(z, J.x, J.z); const [cl, cf] = lojas.local(z, cam.position.x, cam.position.z); if (Math.hypot(l, f - .15) > 1.9 && (cf < 0 || Math.hypot(cl, cf - .15) > 1.9 || Math.hypot(l, f) > 6)) { p.quer = 0; som.porta(); } }
     lojas.mover(dt);
   }
   const semCidade = () => !!dentro && dentro.zona.porta.ang < .01;
@@ -134,8 +153,12 @@ async function iniciar(salvo) {
       return { foto: foto(id), nome: T.nome, texto: `${T.onde}. ${armas.A.balas[id]} balas de reserva.`, botoes: [[tem ? 'Você já tem' : ocupado ? (T.longa ? 'Costas ocupadas' : 'Cintura ocupada') : `Comprar R$ ${T.preco}`, !tem && !ocupado && din ? () => { paga(T.preco); armas.por({ id, pente: T.pente }); armas.A.balas[id] += T.caixaBalas; } : null], [`${T.caixaBalas} balas R$ ${T.precoBalas}`, vida.din >= T.precoBalas ? () => { paga(T.precoBalas); armas.A.balas[id] += T.caixaBalas; } : null]] }; }));
   }
   function lojaLanche() { painel(dentro.zona.nome, () => C.lanches.map(([nome, preco, mata]) => ({ nome, texto: `Mata ${mata}% da fome`, botoes: [[vida.fome > 97 ? 'Sem fome' : `R$ ${preco}`, vida.din >= preco && vida.fome <= 97 ? () => { paga(preco); vida.fome = Math.min(100, vida.fome + mata); } : null]] }))); }
+  function lojaRoupas() {
+    const op = (l, k) => l.map(([nome, , , preco], i) => { const usa = traje[k] === i, id = k + i, tem = !preco || traje.tem?.includes(id); return { nome, texto: usa ? 'Você está usando' : tem ? 'Já é sua' : 'Muda sua descrição para a polícia', botoes: [[usa ? 'Vestida' : tem ? 'Vestir' : `R$ ${preco}`, !usa && (tem || vida.din >= preco) ? () => { if (!tem) { paga(preco); (traje.tem ??= []).push(id); } traje[k] = i; vestir(); som.pano(); } : null]] }; }); painel('Roupas', () => [...op(C.roupas, 'camisa'), ...op(C.calcas, 'calca')]); }
+  // Conversa com quem está na rua: cada um responde do seu jeito e lembra depois
+  function papo(p) { const f = m => () => { fechar(); gente.conversar(p, m); }; painel(p.nome, () => [{ nome: 'Cumprimentar', texto: p.rel < -.3 ? 'Não parece feliz em te ver' : 'Ser simpático', botoes: [['Oi', f('oi')]] }, { nome: 'Provocar', texto: 'Pode dar briga', botoes: [['Provocar', f('provocar')]] }, { nome: 'Pedir desculpa', texto: 'Se vocês já discutiram', botoes: [['Desculpa', f('desculpa')]] }]); }
   // Porta-malas: só de carro que já é seu, chegando por trás
-  function malaPerto() { return frota.lista.find(v => v.tipo !== 'moto' && v.ligado && !v.rota && Math.hypot(J.x - v.x + Math.sin(v.a) * (v.t.meio[1] + .5), J.z - v.z + Math.cos(v.a) * (v.t.meio[1] + .5)) < 1.05); }
+  function malaPerto() { return frota.lista.find(v => v.tipo !== 'moto' && v.ligado && !v.rota && !v.guiado && Math.hypot(J.x - v.x + Math.sin(v.a) * (v.t.meio[1] + .5), J.z - v.z + Math.cos(v.a) * (v.t.meio[1] + .5)) < 1.05); }
   function portaMalas(v) {
     v.mala ??= []; som.porta(); painel('Porta-malas', () => { const l = []; for (const q of ['curta', 'longa']) { const a = armas.A[q]; if (a) l.push({ foto: foto(a.id), nome: ARMAS[a.id].nome, texto: 'Com você', botoes: [[v.mala.length >= C.portaMalas ? 'Sem espaço' : 'Guardar no carro', v.mala.length >= C.portaMalas ? null : () => { v.mala.push(armas.tirar(q)); som.pano(); }]] }); }
       v.mala.forEach((a, i) => { const T = ARMAS[a.id], cheio = armas.A[T.longa ? 'longa' : 'curta']; l.push({ foto: foto(a.id), nome: T.nome, texto: 'No porta-malas', botoes: [[cheio ? (T.longa ? 'Costas ocupadas' : 'Cintura ocupada') : 'Pegar', cheio ? null : () => { v.mala.splice(i, 1); armas.por(a); som.pano(); }]] }); }); return l.length ? l : [{ nome: 'Vazio', texto: 'Compre uma arma e guarde aqui. O carro com arma aparece em azul no radar.', botoes: [] }]; });
@@ -147,20 +170,42 @@ async function iniciar(salvo) {
   // Roubo: puxar o motorista, arrombar carro trancado e fazer ligação direta. Afastou, cancelou.
   let roubo = null;
   function roubar(v) {
-    const F = C.roubo; if (v.ligado && !v.rota) return entrar(v); const passos = v.rota ? [['Tirando o motorista', F.puxar]] : [...(v.trancado ? [['Arrombando', F.arrombar]] : []), ['Ligação direta', F.ligacao]]; roubo = { v, passos, i: 0, t: 0, x: J.x, z: J.z }; if (v.rota) { v.rota.v = 0; v.rota.preso = true; }
+    const F = C.roubo; if (v.ligado && !v.rota && !v.guiado) return entrar(v); const passos = v.rota ? [['Tirando o motorista', F.puxar]] : v.guiado ? [['Roubando a viatura', 1.4]] : [...(v.trancado ? [['Arrombando', F.arrombar]] : []), ['Ligação direta', F.ligacao]]; roubo = { v, passos, i: 0, t: 0, x: J.x, z: J.z }; if (v.rota) { v.rota.v = 0; v.rota.preso = true; }
   }
   function andarRoubo(dt) {
     const r = roubo; if (!r) return; $('roubo').hidden = false; if (Math.hypot(J.x - r.x, J.z - r.z) > 1.1 || veic) { if (r.v.rota) r.v.rota.preso = false; roubo = null; aviso('Roubo cancelado'); return; }
     J.a += Math.atan2(Math.sin(Math.atan2(r.v.x - J.x, r.v.z - J.z) - J.a), Math.cos(Math.atan2(r.v.x - J.x, r.v.z - J.z) - J.a)) * (1 - Math.exp(-10 * dt)); const [nome, dur] = r.passos[r.i]; r.t += dt; $('rnome').textContent = nome; $('rbarra').style.width = Math.min(100, r.t / dur * 100) + '%'; if (Math.floor(r.t / .7) !== Math.floor((r.t - dt) / .7)) heroi.soco();
-    if (r.t < dur) return; r.t = 0; r.i++; if (nome === 'Arrombando') { r.v.trancado = false; r.v.alarme = 5; som.vidro(); som.alarme(); } if (r.i < r.passos.length) return; som.partida(); const v = r.v; roubo = null; $('roubo').hidden = true;
-    if (v.rota) { gente.expulsar(v.x + Math.cos(v.a) * 1.7, v.z - Math.sin(v.a) * 1.7, v.a + Math.PI, J); v.rota.v = 0; } v.ligado = true; entrar(v); aviso('Veículo roubado');
+    if (r.t < dur) return; r.t = 0; r.i++; if (nome === 'Arrombando') { r.v.trancado = false; r.v.alarme = 5; som.vidro(); som.alarme(); crime('arrombamento', { som: 38, visao: 40, perigo: .15, grave: .5 }); } if (r.i < r.passos.length) return; som.partida(); const v = r.v; roubo = null; $('roubo').hidden = true;
+    let dono = null; const era = v.rota ? 1 : v.guiado ? 2 : 0; if (era === 2) policia.perder(v); if (v.rota) { dono = gente.expulsar(v.x + Math.cos(v.a) * 1.7, v.z - Math.sin(v.a) * 1.7, v.a + Math.PI, J); v.rota.v = 0; } v.ligado = true; entrar(v); aviso('Veículo roubado'); crime('roubo_carro', { som: era ? 26 : 7, visao: era ? 45 : 30, perigo: era ? .4 : .1, grave: era ? .75 : .45, vitima: dono }); if (dono) dono.viu = { oc: central.ultima, fatos: observar(descrever(), 1.5, dono.per.atencao), viu: true, contou: false }; if (era === 2) policia.flagrante('contra_policia', 5);
   }
+  // Saúde, prisão e recomeço
+  let dorT = 0, semDor = 99, parado = 0; const chamadas = [];
+  // Atendente liga depois que você sai da frente dele (ou quando o alarme silencioso toca)
+  function chamar(oc, seg) { if (!oc || chamadas.some(q => q.oc === oc)) return; chamadas.push({ t: seg, oc, z: dentro.zona, fatos: observar(descrever(), 2.5, .8) }); }
+  function ferirJogador(d, de) { if (parado) return; vida.saude -= d * (veic && veic.tipo !== 'moto' ? .5 : 1); semDor = 0; dorT = 1; tremor = Math.max(tremor, .08); som.dor(); if (vida.saude <= 0) { vida.saude = 0; fim('Você apagou', `Hospital: R$ ${Math.floor(vida.din * .1)}`, () => { vida.din *= .9; vida.saude = 100; recomecar(); }); } }
+  function prender(rendeu) { if (parado) return; const n = central.nivel, multa = Math.floor(Math.min(vida.din, vida.din * (rendeu ? .08 : .15) + n * (rendeu ? 25 : 60))); fim('Você foi preso', `Fiança: R$ ${multa}${armas.A.curta || armas.A.longa ? '. As armas ficaram na delegacia' : ''}`, () => { vida.din -= multa; for (const q of ['curta', 'longa']) if (armas.A[q]) armas.tirar(q); for (const k in armas.A.balas) armas.A.balas[k] = 0; vida.saude = Math.max(60, vida.saude); recomecar(); }); }
+  function fim(t, p, f) { parado = 1; fechar(); mapa.fechar(); assalto = null; roubo = null; passagem = null; $('fimt').textContent = t; $('fimp').textContent = p; $('fim').classList.add('on'); fimF = f; fimT = 0; } let fimF = null, fimT = 0;
+  function recomecar() { if (veic) { const v = veic; v.vx = v.vz = 0; moveis.push(v.caixa); veic = null; heroi.grupo.visible = true; $('palco').classList.remove('dirigindo'); ctl.soltar(); som.aPe(); } armas.guardarTudo(); central.limpar(); policia.recolher(); chamadas.length = 0; Object.assign(J, { x: 0, z: 6, y: .16, a: Math.PI, vx: 0, vz: 0, vy: 0, chao: true }); yS = J.y; ctl.yaw = 0; alvo.set(J.x, J.y + C.camera.altura, J.z); heroi.grupo.rotation.set(0, J.a, 0); }
+  // Soco acerta quem está na frente
+  function socar() { for (const p of gente.lista) { if (p.chao > 0 || p.x === undefined) continue; const dx = p.x - J.x, dz = p.z - J.z, d = Math.hypot(dx, dz); if (d > 1.45 || (dx * Math.sin(J.a) + dz * Math.cos(J.a)) / (d || 1) < .45) continue; som.soco(); if (p.cop) { gente.ferir(p, 12, J, true); crime('contra_policia', { som: 8, visao: 35, perigo: .3, grave: .8, vitima: p }); } else { gente.ferir(p, 18, J, true); crime('agressao', { som: 10, visao: 30, perigo: .25, grave: .5, vitima: p }); p.viu = { oc: central.ultima, fatos: observar(descrever(), 1, p.per.atencao), viu: true, contou: false }; } break; } }
+  function mundoVivo(dt) {
+    J.veic = veic; J.dentro = dentro; J.naMao = !!armas.naMao() && !veic; J.mirando = J.naMao && armas.A.mira > 0; central.atualizar(dt, J); cameras.atualizar(dt, J); if (!parado) policia.atualizar(dt, J); gente.fechar(); falas.atualizar(dt);
+    for (let i = chamadas.length; i--;) { const q = chamadas[i]; if ((q.t -= dt) <= 0) { chamadas.splice(i, 1); central.relatar(q.oc, q.fatos, 'atendente', q.z.nome); } }
+    semDor += dt; if (semDor > C.saude.volta && vida.saude < 100) vida.saude = Math.min(100, vida.saude + C.saude.porSegundo * dt); if (dorT > 0) { dorT = Math.max(0, dorT - dt * 1.6); $('dor').style.opacity = dorT * .8; }
+    if (parado) { fimT += dt; if (fimF && fimT > 1.4) { fimF(); fimF = null; } if (fimT > 2.6) { parado = 0; $('fim').classList.remove('on'); } }
+  }
+  let estT = '';
+  function hudPolicia() {
+    const n = central.nivel, busca = n && !central.visto, k = n + '|' + busca + '|' + (n ? central.procuram() : ''); $('saude').style.width = vida.saude + '%'; $('rende').hidden = !(n >= 2 && central.visto && !veic && !armas.naMao() && !policia.rendido() && !parado && policia.unidades.some(u => u.pol.some(p => Math.hypot(p.x - J.x, p.z - J.z) < 22))); if (k === estT) return; estT = k;
+    $('estrelas').hidden = $('procura').hidden = !n; if (!n) return; $('estrelas').innerHTML = '<i>' + '★'.repeat(n) + '</i>' + '★'.repeat(6 - n); $('estrelas').classList.toggle('busca', !!busca); $('procura').textContent = `${busca ? 'Procuram' : 'Te viram'}: ${central.procuram()}`;
+  }
+  const policia = criarPolicia({ cena, frota, gente, central, cameras, eventos, falas, som, descrever, lojas, tracar: armas.tracar, relogio: FX.relogio, ferir: ferirJogador, prender, avisar: aviso }); gente.aoBater = (p, d) => ferirJogador(d, p);
   let hudT = 0;
   function viver(dt) {
     vida.fome = Math.max(0, vida.fome - dt * 100 / (C.vida.fomeMinutos * 60)); if (avisoT > 0 && (avisoT -= dt) <= 0) $('aviso').style.opacity = 0;
     if (abastece) { const p = mundo.zonas.some(q => q.tipo === 'posto' && Math.abs(J.x - q.x) < q.w && Math.abs(J.z - q.z) < q.d), l = Math.min(9 * dt, veic.t.tanque - veic.tanque, vida.din / C.vida.litro); veic.tanque += l; veic.sujo = Math.max(0, (veic.sujo || 0) - dt * .3); vida.din -= l * C.vida.litro; seco = false; if (l < 1e-4 || veic.tanque > veic.t.tanque - .05 || !p) { abastece = false; if (p) aviso(vida.din < 1 ? 'O dinheiro acabou' : 'Tanque cheio'); } }
     if (assalto) assaltar(dt); else if (!roubo) $('roubo').hidden = true;
-    if ((hudT -= dt) > 0) return; hudT = .1; verAcao(); hudArmas(); if (refaz) $('acao').hidden = true; $('din').textContent = 'R$ ' + Math.floor(vida.din); $('fome').style.width = vida.fome + '%'; if (veic) { $('tanque').style.width = veic.tanque / veic.t.tanque * 100 + '%'; }
+    if ((hudT -= dt) > 0) return; hudT = .1; verAcao(); hudArmas(); hudPolicia(); if (refaz) $('acao').hidden = true; $('din').textContent = 'R$ ' + Math.floor(vida.din); $('fome').style.width = vida.fome + '%'; if (veic) { $('tanque').style.width = veic.tanque / veic.t.tanque * 100 + '%'; }
   }
   // Conta-giros
   const gq = $('giro').getContext('2d'); let rpmS = 1; function contagiros() {
@@ -172,11 +217,11 @@ async function iniciar(salvo) {
   let raspaT = 0, semBater = 9, combo = 0, ultimo = -9;
   // Um passo dirigindo
   function guiar(dt) {
-    const v = veic, e = { gas: ctl.gas && !abastece, freio: ctl.freio, mao: ctl.mao, x: ctl.vira }; v.freando = e.freio || e.mao; const b = frota.dirigir(v, e, dt); if (b > 2.5) { som.batida(b); tremor = Math.min(.35, b * .02); }
+    const v = veic, e = { gas: ctl.gas && !abastece, freio: ctl.freio, mao: ctl.mao, x: ctl.vira }; v.freando = e.freio || e.mao; const b = frota.dirigir(v, e, dt); if (b > 2.5) { if (b > 6) eventos.emitir({ tipo: 'batida', x: v.x, z: v.z, som: 20 + b * 2, visao: 45, perigo: .2, grave: .35, autor: 'jogador' }); som.batida(b); tremor = Math.min(.35, b * .02); }
     raspaT += dt; if (b > .8) { semBater = 0; combo = 0; } else semBater += dt; if (raspaT - ultimo > 6) combo = 0;
     const fi = frota.fininho(v, raspaT); if (fi && semBater > .3) { combo = Math.min(5, combo + 1); ultimo = raspaT; const g = Math.round((12 - fi * 7) * combo); vida.din += g; aviso(`Fininho ${combo > 1 ? combo + 'x ' : ''}+R$ ${g}`); som.soco(); }
     if (v.tanque <= 0 && !seco) { seco = true; aviso('Acabou a gasolina'); } J.x = v.x; J.z = v.z; J.y = v.y; J.a = v.a; J.vx = v.vx; J.vz = v.vz; yS = v.y;
-    const vel = Math.hypot(v.vx, v.vz); if (vel > 4) for (const p of gente.lista) { const dx = p.x - v.x, dz = p.z - v.z, f = dx * Math.sin(v.a) + dz * Math.cos(v.a), l = dx * Math.cos(v.a) - dz * Math.sin(v.a); if (Math.abs(f) < v.t.meio[1] + .3 && Math.abs(l) < v.t.meio[0] + .25 && !(p.chao > 0)) { gente.derrubar(p); som.pouso(.8); } }
+    const vel = Math.hypot(v.vx, v.vz); if (vel > 4) for (const p of gente.lista) { const dx = p.x - v.x, dz = p.z - v.z, f = dx * Math.sin(v.a) + dz * Math.cos(v.a), l = dx * Math.cos(v.a) - dz * Math.sin(v.a); if (Math.abs(f) < v.t.meio[1] + .3 && Math.abs(l) < v.t.meio[0] + .25 && !(p.chao > 0)) { if (vel > 7) gente.ferir(p, (vel - 5) * 5.5, J, vel < 17); if (!(p.chao > 0)) gente.derrubar(p); som.pouso(.8); crime(p.cop ? p.morto ? 'morte_policial' : 'contra_policia' : p.morto ? 'homicidio' : 'atropelamento', { x: p.x, z: p.z, som: 18, visao: 50, perigo: .45, grave: .85, vitima: p }); } }
     if (v.tipo === 'moto') { const s = Math.sin(v.rola); heroi.grupo.position.set(v.x - Math.sin(v.a) * .3 - Math.cos(v.a) * s * .1, v.y - .13, v.z - Math.cos(v.a) * .3 + Math.sin(v.a) * s * .1); heroi.grupo.rotation.set(v.incl, v.a, v.rola); heroi.pilotar(dt); armas.posar(dt, 0, 0, 0); }
     if (v.solo === 'terra' && vel > 2 && Math.random() < dt * 14) som.terra(vel); if (v.solo === 'poca' && v.soloAntes !== 'poca' && vel > 5) som.agua(vel); v.soloAntes = v.solo; som.dirigindo(v.vel, v.t.max, e.gas && v.tanque > 0, v.canta, v.tipo === 'moto');
     // a câmera segue a direção do movimento: no drift dá para ver o carro de lado
@@ -185,6 +230,7 @@ async function iniciar(salvo) {
   }
   function passo(dt) {
     ctl.ler(); if (ctl.fecha) { ctl.fecha = false; fechar(); mapa.fechar(); } if (ctl.mapa) { ctl.mapa = false; if (mapa.aberto) mapa.fechar(); else if (!refaz) { document.exitPointerLock?.(); mapa.abrir(); } } if (refaz || mapa.aberto) { ctl.gas = ctl.mao = false; ctl.vira = 0; ctl.freio = !!veic && Math.abs(veic.vel) > 1 && veic.vel > 0; ctl.forca = ctl.x = ctl.y = ctl.pulo = 0; ctl.soco = ctl.acao = ctl.atira = ctl.troca = false; } if (ctl.troca) { ctl.troca = false; if (!veic && !assalto) armas.trocar(); hudT = 0; } if (ctl.recarrega) { ctl.recarrega = false; armas.recarregar(); }
+    if (parado) { ctl.gas = ctl.mao = ctl.freio = false; ctl.vira = ctl.forca = ctl.x = ctl.y = ctl.pulo = 0; ctl.soco = ctl.acao = ctl.atira = ctl.troca = ctl.rende = false; } if (ctl.rende) { ctl.rende = false; if (central.nivel >= 2 && !veic) { armas.guardarTudo(); policia.render(); aviso('Você se entregou. Fique parado'); } }
     if (ctl.acao) { ctl.acao = false; verAcao(); acao?.[1](); hudT = 0; } viver(dt); andarRoubo(dt); passarPorta(dt); cuidarLojas(dt); if (pegouT > 0 && (pegouT -= dt) <= 0) $('mira').classList.remove('pegou'); let real; const eraVeic = !!veic; if (veic) { real = guiar(dt); ctl.pulo = 0; ctl.soco = false; }
     const s = Math.sin(ctl.yaw), c = Math.cos(ctl.yaw), K = C.jogador; const armado = !veic && armas.naMao(), mirando = armado && armas.A.mira > 0, mirar = !!armado && (ctl.mirar || ctl.bmira); ctl.sens = mirar ? .55 : 1;
     if (!eraVeic) {
@@ -196,11 +242,11 @@ async function iniciar(salvo) {
     J.foraT = J.chao ? 0 : J.foraT + dt; ctl.pulo = Math.max(0, ctl.pulo - dt); if (ctl.pulo > 0 && J.foraT < .1 && J.vy <= 0) { J.vy = K.pulo; J.chao = false; J.foraT = 1; ctl.pulo = 0; ctl.mexeu = true; }
     var h = piso(J.x, J.z, J.y); if (J.chao && J.y - h > .35) J.chao = false;
     if (J.chao) { J.y = h; J.vy = 0; } else { J.vy -= K.gravidade * dt; J.y += J.vy * dt; if (J.y <= h && J.vy <= 0) { heroi.pouso = Math.min(1, -J.vy / 7); som.pouso(heroi.pouso); J.y = h; J.vy = 0; J.chao = true; } }
-    if (armado) ctl.soco = false; if (ctl.soco) { heroi.soco(); som.soco(); ctl.soco = false; }
+    if (armado) ctl.soco = false; if (ctl.soco) { heroi.soco(); som.soco(); socar(); ctl.soco = false; }
     real = Math.min(Math.hypot(J.x - ox, J.z - oz) / dt, Math.hypot(J.vx, J.vz));
     yS = J.chao ? yS + (J.y - yS) * (1 - Math.exp(-18 * dt)) : J.y; heroi.grupo.position.set(J.x, yS, J.z); heroi.grupo.rotation.y = J.a; heroi.atualizar(dt, real, J.chao, J.vy, giro, mirando && J.vx * Math.sin(J.a) + J.vz * Math.cos(J.a) < -.2 ? -1 : 1); armas.posar(dt, real, ctl.pitch, heroi.fase); if (armas.atualizar(dt, J, ctl.atira, mirar, !roubo && !assalto && !passagem) === 'vazia') aviso('Sem munição'); if (passagem && passagem.t > .08 && passagem.z.porta.ang < 1.1) { heroi.grupo.updateMatrixWorld(true); heroi.braco(armas.A.quer ? 'L' : 'R', lojas.puxador(passagem.z), THREE.MathUtils.smoothstep(passagem.t, .08, .36) * (1 - THREE.MathUtils.smoothstep(passagem.z.porta.ang, .6, 1.1))); }
     } else h = J.y;
-    const Jc = lugar(); frota.trafegar(dt, Jc); gente.atualizar(dt, Jc); FX.relogio.value += dt; armas.efeitos(dt); for (const n in lojas.salas) { const q = lojas.salas[n], g = q.gente; if (!q.zona) continue; if (Math.hypot(q.zona.x - J.x, q.zona.z - J.z) > 40) { q.zona = null; q.g.visible = false; continue; } if (g.estado === 'escondido' && !(q.zona.medo > FX.relogio.value)) g.estado = 'normal'; g.atualizar(dt); }
+    const Jc = lugar(); frota.trafegar(dt, Jc); J.veic = veic; J.naMao = !!armas.naMao() && !veic; J.mirando = J.naMao && armas.A.mira > 0; gente.atualizar(dt, Jc); mundoVivo(dt); FX.relogio.value += dt; armas.efeitos(dt); for (const n in lojas.salas) { const q = lojas.salas[n], g = q.gente; if (!q.zona) continue; if (Math.hypot(q.zona.x - J.x, q.zona.z - J.z) > 40) { q.zona = null; q.g.visible = false; continue; } if (g.estado === 'escondido' && !(q.zona.medo > FX.relogio.value)) g.estado = 'normal'; g.atualizar(dt); }
     const ps = Math.floor(heroi.fase * 2); if (ps !== meia) { meia = ps; if (!veic && J.chao && real > .4) som.passo(real); }
     let prox = null; for (const q of frota.transito) { q.d = Math.hypot(q.x - J.x, q.z - J.z); if (!prox || q.d < prox.d) prox = q; } if (prox && !veic) som.carros(prox.d, prox.rota?.v || 0);
     const t = veic ? .001 : Math.max(.3, .95 - (J.y - h) * .4); pes.setMatrixAt(0, pm4.makeScale(t, 1, t).setPosition(J.x, (J.chao ? yS : h) + .045, J.z)); gente.lista.forEach((q, i) => pes.setMatrixAt(i + 1, pm4.makeScale(.9, 1, .9).setPosition(q.x, .205, q.z))); pes.instanceMatrix.needsUpdate = true;
@@ -212,7 +258,7 @@ async function iniciar(salvo) {
     const f = veic ? Math.min(real, 64) * .32 : -26 * Math.max(0, zoom - 1); if (Math.abs(f - fov0) > .02) { fov0 += (f - fov0) * (1 - Math.exp(-(veic ? 4 : 12) * dt)); cam.fov = C.camera.fov + fov0; cam.updateProjectionMatrix(); }
     const px = 68 / C.qualidade.sombra, qx = Math.round((J.x - s * 14) / px / 8) * px * 8, qz = Math.round((J.z - c * 14) / px / 8) * px * 8; sol.target.position.set(qx, 0, qz); sol.position.copy(sol.target.position).addScaledVector(dirSol, 95);
   }
-  const toque = matchMedia('(pointer:coarse)').matches; $('dica').textContent = toque ? 'Jogue com o celular deitado. Arraste à esquerda para andar, até o fim para correr. Toque no radar para abrir o mapa. Chegue perto de um carro ou moto para entrar.' : 'WASD anda, Shift corre, Espaço pula, F soca, E abre portas e entra em veículos, M abre o mapa. Com arma: Q saca, botão direito mira, esquerdo atira, R carrega.';
+  const toque = matchMedia('(pointer:coarse)').matches; $('dica').textContent = toque ? 'Jogue com o celular deitado. Arraste à esquerda para andar, até o fim para correr. Toque no radar para abrir o mapa. Chegue perto de um carro ou moto para entrar.' : 'WASD anda, Shift corre, Espaço pula, F soca, E abre portas e entra em veículos, M abre o mapa, G se entrega. Com arma: Q saca, botão direito mira, esquerdo atira, R carrega.';
   let ant = 0, some = 0, antes = null, espera = 1, teto = 1 / 45; const NOMES = ['leve', 'médio', 'alto'];
   function mudar(n, d) { img.nivel = n; dpr = d; r.setPixelRatio(d); tamanho(); $('graf').firstChild.textContent = 'Gráfico ' + NOMES[n]; }
   const pref = guarda('jogo-grafico'); mudar(pref === null ? C.qualidade.nivel : Math.max(0, Math.min(2, +pref || 0)), dpr);
@@ -225,7 +271,7 @@ async function iniciar(salvo) {
       if (antes && trava && Math.abs(antes.m - m) < .002) { mudar(antes.nivel, antes.dpr); antes = null; teto = 1 / 26; } else if (espera > 0) espera--; else if (m > teto) { antes = trava ? { m, nivel: img.nivel, dpr } : null; if (dpr > 1.15) mudar(img.nivel, Math.max(1.1, dpr * .86)); else if (img.nivel) mudar(img.nivel - 1, dpr); else if (dpr > .75) mudar(0, Math.max(.75, dpr * .86)); espera = 1; } else antes = null; } }
   }
   passo(1 / 60); mundo.longe(J.x, J.z, semCidade()); frota.desenhar(J, .016, dpr, null); img.desenhar(); barra(100); r.setAnimationLoop(quadro); $('capa').style.opacity = 0; setTimeout(() => $('capa').remove(), 650);
-  globalThis.__jogo = { J, ctl, heroi, r, cena, passo, cam, gente, mundo, img, frota, vida, entrar, roubar, roubo: () => roubo, sair, veic: () => veic, armas, lojas, entrarLoja, sairLoja, mapa, dentro: () => dentro, assalto: () => assalto, pinta(d = 1 / 60) { mundo.longe(J.x, J.z, semCidade()); frota.desenhar(J, d, dpr, veic); radar(); if (veic) contagiros(); img.correr(veic ? THREE.MathUtils.smoothstep(Math.hypot(veic.vx, veic.vz), 20, 60) : 0); img.desenhar(); } };
+  globalThis.__jogo = { eventos, central, policia, cameras, falas, traje, vestir, descrever, crime, socar, prender, ferirJogador, J, ctl, heroi, r, cena, passo, cam, gente, mundo, img, frota, vida, entrar, roubar, roubo: () => roubo, sair, veic: () => veic, armas, lojas, entrarLoja, sairLoja, mapa, dentro: () => dentro, assalto: () => assalto, pinta(d = 1 / 60) { mundo.longe(J.x, J.z, semCidade()); frota.desenhar(J, d, dpr, veic); radar(); if (veic) contagiros(); img.correr(veic ? THREE.MathUtils.smoothstep(Math.hypot(veic.vx, veic.vz), 20, 60) : 0); img.desenhar(); } };
 }
 const boot = s => iniciar(s || {}).catch(e => { console.error(e); $('msg').textContent = 'Não consegui abrir o jogo neste aparelho. ' + e.message; });
 const h = globalThis.claude?.hot; h?.ready ? h.ready(boot) : boot(h?.data);

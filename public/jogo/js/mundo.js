@@ -67,7 +67,7 @@ export function criarMundo(cena, dirSol) {
       q(a, x - m, y, T, fr, s); q(x + m, b, y, T, fr, s); q(x - m, x + m, y + PORTA.alt, T, fr, s); q(a, b, y, T, tr, -s); face(P, V(b, y, f), V(b, y, e), V(b, T, e), V(b, T, f), 0, 0, d / 4, 1); face(P, V(a, y, e), V(a, y, f), V(a, T, f), V(a, T, e), 0, 0, d / 4, 1);
       const k0 = .5 - m / lw, k1 = .5 + m / lw; vitrine(0, k0, 0, 1); vitrine(k1, 1, 0, 1); vitrine(k0, k1, PORTA.alt / fl, 1);
     }
-    const nomeL = (esp >= 0 ? T.LOJAS2 : T.LOJAS)[n][0]; lojas.push({ nome: nomeL, x, z: zf + s * 1.6, entra: !!planta }); const porta = planta && { x, z: z + s * d / 2, s, ang: 0, quer: 0 }; if (planta) zonas.push({ tipo: tipoL, nome: nomeL, x, z: zf + s * 1.6, s, porta, frente: z + s * d / 2 });
+    const nomeL = (esp >= 0 ? T.LOJAS2 : T.LOJAS)[n][0]; lojas.push({ nome: nomeL, x, z: zf + s * 1.6, s, entra: !!planta }); if (nomeL === 'ROUPAS') zonas.push({ tipo: 'roupas', nome: nomeL, x, z: zf + s * 1.6, s }); const porta = planta && { x, z: z + s * d / 2, s, ang: 0, quer: 0 }; if (planta) zonas.push({ tipo: tipoL, nome: nomeL, x, z: zf + s * 1.6, s, porta, frente: z + s * d / 2 });
     if (R() < .7) { const o = 'toldo' + Math.floor(R() * 4), y1 = y + 2.95, y0 = y + 2.45, zz = zf + s * 1.5; face(o, V(x - s * lw / 2, y0, zz), V(x + s * lw / 2, y0, zz), V(x + s * lw / 2, y1, zf), V(x - s * lw / 2, y1, zf), 0, 0, 1, 1); face(o, V(x - s * lw / 2, y0 - .22, zz), V(x + s * lw / 2, y0 - .22, zz), V(x + s * lw / 2, y0, zz), V(x - s * lw / 2, y0, zz), 0, 0, 1, 1); }
     caixa('guia', x, y + t, z, w + .3, .22, d + .3);
     if (andares) { // janelas sempre inteiras
