@@ -36,7 +36,7 @@ export class Controle {
       }
     }
     if (mirando) { const d = volta(cam.giro - this.a); let w = 0; if (v0 > .3 || L > .08) w = lim(d * 10, -7, 7); else { if (Math.abs(d) > .85) this.passoGiro = 1; if (Math.abs(d) < .06) this.passoGiro = 0; if (this.passoGiro) w = lim(d * 6, -3.6, 3.6) || 0; } this.w += (w - this.w) * (1 - Math.exp(-dt * 12)); this.a = volta(this.a + this.w * dt); } else this.passoGiro = 0;
-    this.pesoMira += ((mirando && !this.rec ? 1 : 0) - this.pesoMira) * (1 - Math.exp(-dt * 11));
+    this.pesoMira += ((mirando && !this.rec ? 1 : 0) - this.pesoMira) * (1 - Math.exp(-dt * (mirando ? 11 : 20)));
     if (this.fila) { this.fila -= dt; if (this.fila <= 0) { this.fila = 1e-6; this.pular(); this.fila = 0; } } // apertou cedo: pula na hora certa
     // --- pulo, queda e chão
     const ar = this.ar; let pouso = 0;
@@ -76,7 +76,7 @@ export class Controle {
     if (this.rec) { const r = this.rec; r.t += dt * r.ritmo; const w = S(r.t, 0, .2); for (const n in T) T[n][0] *= 1 - w; bota(T, r.n, w, r.t); tempoT = .1; this.nome = 'Recarregando'; if (r.t >= c.dur(r.n) - .15) { this.rec = null; this.municao.rifle = 30; } if (this.arma !== 'rifle') this.rec = null; }
     // cadência: as pernas giram na velocidade exata do chão
     let den = 0, som = 0; for (const n in P) if (clip[n].fase !== undefined && P[n][1] === null) { den += P[n][0] / c.dur(n); som += P[n][0]; } const cad = som ? den / som : 0, vv = v < .3 && this.passoGiro ? Math.min(1.7, Math.abs(this.w) * .55) : v; if (cad && !(this.ar)) c.fase = (c.fase + dt * ritmo * cad * lim(vv / Math.max(.2, passo), .35, 1.7) + 1) % 1;
-    c.solto = this.corta; c.pernas.pede(P, dt, this.corta ? 0 : tempo); c.tronco.pede(T, dt, this.corta ? 0 : tempoT); this.corta = false; this.torce += (torce - this.torce) * (1 - Math.exp(-dt * 9)); this.montar(dt, cam, this.chao && !(this.ar && !this.ar.cai), sobe);
+    c.solto = this.corta; c.pernas.pede(P, dt, this.corta ? 0 : tempo); c.tronco.pede(T, dt, this.corta ? 0 : !mirando && this.pesoMira > .02 ? Math.min(tempoT, .11) : tempoT); this.corta = false; this.torce += (torce - this.torce) * (1 - Math.exp(-dt * 9)); this.montar(dt, cam, this.chao && !(this.ar && !this.ar.cai), sobe);
   }
   passosMira(bota, P, p, co) { // passos de quem anda mirando, para qualquer lado
     const rif = this.arma === 'rifle', fr = Math.max(0, this.lz) ** 2, tr = Math.max(0, -this.lz) ** 2, es = Math.max(0, this.lx) ** 2, di = Math.max(0, -this.lx) ** 2, so = fr + tr + es + di || 1; this.passoMira = 0;
