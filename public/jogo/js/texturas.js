@@ -136,6 +136,13 @@ export const folha = () => tela(128, 512, (g, w, h) => {
   g.fillStyle = '#a09a55'; g.fillRect(61, 0, 6, h);
 });
 
+// Ramo cheio de folhas, quase branco: a cor vem de cada árvore.
+export const ramo = () => tela(256, 256, (g, n) => {
+  g.clearRect(0, 0, n, n); const r = sorteio(5);
+  for (let i = 0; i < 230; i++) { const a = r() * 6.3, d = Math.sqrt(r()) * 104, t = 150 + Math.floor(i / 230 * 80 + r() * 25); g.save(); g.translate(128 + Math.cos(a) * d, 128 + Math.sin(a) * d); g.rotate(a + (r() - .5) * 2); g.fillStyle = `rgb(${t},${t},${t - 12})`; g.beginPath(); g.ellipse(0, 0, 13 + r() * 6, 5.5 + r() * 2.5, 0, 0, 7); g.fill(); g.restore(); }
+});
+export const petalas = () => tela(256, 256, (g, n) => { g.clearRect(0, 0, n, n); const r = sorteio(6); for (let i = 0; i < 420; i++) { const a = r() * 6.3, d = Math.pow(r(), .7) * 122; g.fillStyle = r() < .5 ? '#fff' : '#d8d8d8'; g.beginPath(); g.ellipse(128 + Math.cos(a) * d, 128 + Math.sin(a) * d, 3.4, 2.2, r() * 3, 0, 7); g.fill(); } });
+
 // Céu de fim de tarde com nuvens (panorama 360).
 export function ceu(dir) {
   const W = 1024, H = 512, N = 64, base = new Float32Array(N * N).map(() => R());

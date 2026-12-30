@@ -14,6 +14,7 @@
 - [x] Meta: rodar liso em iPhone 14 Pro e em celulares mais simples; níveis leve, médio e alto
 
 ## Mapa
+- [x] Árvores de copa: oitis, ipês amarelos e rosas, arbustos, bosque entre a cidade e a rodovia
 - [x] 6 postos, cada um com conveniência (comida)
 - [x] 5 lojas de armas no mapa  - [ ] comprar nelas
 

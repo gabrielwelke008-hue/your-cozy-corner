@@ -15,7 +15,7 @@ export function eixo(s) {
 // Distância até o eixo: negativa do lado da cidade, positiva do lado do mar.
 export function distVia(x, z) { const k = VIA.meia - VIA.raio, qx = Math.abs(x) - k, qz = Math.abs(z) - k; return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - VIA.raio; }
 function fora(x, z) { const k = VIA.meia - VIA.raio, qx = Math.abs(x) - k, qz = Math.abs(z) - k; if (qx > 0 && qz > 0) { const l = Math.hypot(qx, qz); return [Math.sign(x) * qx / l, Math.sign(z) * qz / l]; } return qx > qz ? [Math.sign(x), 0] : [0, Math.sign(z)]; }
-const vao = (x, z, w) => Math.abs(Math.min(Math.abs(x), Math.abs(z)) - VIA.acesso) < w;
+export const vao = (x, z, w) => Math.abs(Math.min(Math.abs(x), Math.abs(z)) - VIA.acesso) < w;
 const MURETAS = [[-VIA.larg, 9], [0, 15], [VIA.larg, -1]]; // [distância do eixo, meia abertura nos acessos]
 // Empurrão das muretas em um círculo de raio r, ou null
 export function mureta(x, z, r) {

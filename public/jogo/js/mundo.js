@@ -4,7 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG } from './config.js';
 import * as T from './texturas.js';
 import * as FX from './efeitos.js';
-import { criarRodovia, pisoVia } from './rodovia.js';
+import { criarRodovia, pisoVia, distVia, vao } from './rodovia.js';
+import { plantar } from './arvores.js';
 
 const M = CONFIG.mundo, MEIA = M.quadra / 2, ALT = 0.16;
 // Colisões: {x0,x1,z0,z1,y}. As fixas ficam em uma grade, para checar só o que está perto.
@@ -145,9 +146,18 @@ export function criarMundo(cena, dirSol) {
     const n = k.split('@')[0], L = lotes[k], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(L.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(L.u, 2)); if (mats[n].vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(L.c, 3)); g.setIndex(L.i);
     const m = new THREE.Mesh(g, mats[n]); m.receiveShadow = n !== 'sombra'; m.castShadow = !/asfalto|calcada|grama|faixas|lojas|lojas2|sombra/.test(n); cena.add(m); if (!k.endsWith('geral')) { g.computeBoundingSphere(); setores.push(m); }
   }
-  palmeiras(cena, palmas, R, dirSol);
+  // Verde: parte das palmeiras vira árvore de copa, e o gramado entre a cidade e a rodovia ganha um bosque
+  const RA = T.sorteio(19), verdes = [], ficam = [], sorte = () => { const k = RA(); return k < .6 ? 'oiti' : k < .82 ? 'ipe' : 'rosa'; };
+  for (const p of palmas) { if (/^(ac|vp)/.test(p[2]) || Math.hypot(p[0], p[1]) < 28 || RA() < .42) ficam.push(p); else verdes.push([p[0], p[1], p[2], ALT, sorte()]); }
+  for (const [x, z, t] of [[-16, 8, 'oiti'], [15.5, 5, 'ipe'], [6, 16, 'rosa'], [-5, -16, 'ipe'], [-16, -9, 'oiti']]) verdes.push([x, z, 'praca', ALT, t]);
+  for (const q of [-1, 1]) for (let i = 0; i < 6; i++) { verdes.push([q * 2.6, 4.5 + i * 2.2, 'praca', ALT, 'arbusto']); verdes.push([-5 - i * 2.2, q * 2.6 + (q > 0 ? 3.2 : 0), 'praca', ALT, 'arbusto']); }
+  for (let i = 0, n = 0; i < 4000 && n < 190; i++) {
+    const x = (RA() - .5) * 720, z = (RA() - .5) * 720, d = distVia(x, z); if (Math.max(Math.abs(x), Math.abs(z)) < 295 || d > -20 || vao(x, z, 15) || [...verdes, ...ficam].some(v => Math.hypot(v[0] - x, v[1] - z) < 5.5)) continue;
+    const s = `bosque${Math.floor((x + 400) / 100)}_${Math.floor((z + 400) / 100)}`; verdes.push([x, z, s, -.12, sorte()]); n++; if (RA() < .5) verdes.push([x + 2.2, z + 1.4, s, -.12, 'arbusto']);
+  }
+  setores.push(...plantar(cena, verdes, dirSol, solido)); setores.push(...palmeiras(cena, ficam, R, dirSol));
   const relva = FX.grama(cena, [[-10.2, -10.2, 16.4, 16.4], [-10.2, 10.2, 16.4, 16.4], [10.2, 10.2, 16.4, 16.4], [2.4, -10.2, .7, 16.4]]);
-  return { mapa, zonas, vagas, relva, longe(x, z) { for (const m of setores) { const c = m.geometry.boundingSphere; m.visible = Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = Math.hypot(x, z) < 85; via.atualizar(x, z); } };
+  return { mapa, zonas, vagas, relva, longe(x, z) { for (const m of setores) { const c = m.boundingSphere || m.geometry.boundingSphere; m.visible = Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = Math.hypot(x, z) < 85; via.atualizar(x, z); } };
 }
 
 function palmeiras(cena, pos, R, dirSol) {
@@ -160,13 +170,14 @@ function palmeiras(cena, pos, R, dirSol) {
     for (let k = 0; k < p.count; k++) { const x = p.getX(k), t = 1 - (p.getY(k) / 3.3 + .5), c = sobe - t * 1.7; p.setXYZ(k, x, Math.sin((sobe + c) / 2) * t * 3.3 - Math.abs(x) * .45, Math.cos((sobe + c) / 2) * t * 3.3); }
     g.rotateY(giro); g.translate(.7, H, 0); g.computeVertexNormals(); const n = g.attributes.normal; for (let k = 0; k < n.count; k++) n.setXYZ(k, n.getX(k) * .4, Math.abs(n.getY(k)) * .6 + .5, n.getZ(k) * .4); partes.push(g);
   }
-  const mt = new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 1 }), mc = new THREE.MeshStandardMaterial({ map: T.folha(), color: 0xc4c4b4, alphaTest: .4, side: THREE.DoubleSide, roughness: 1, envMapIntensity: .55 }), copa = mergeGeometries(partes), o = new THREE.Object3D(), grupos = {}; FX.translucida(mc, dirSol);
+  const mt = new THREE.MeshStandardMaterial({ color: 0x8a6a4a, roughness: 1 }), mc = new THREE.MeshStandardMaterial({ map: T.folha(), color: 0xc4c4b4, alphaTest: .4, side: THREE.DoubleSide, roughness: 1, envMapIntensity: .55 }), copa = mergeGeometries(partes), o = new THREE.Object3D(), grupos = {}, malhas = []; FX.translucida(mc, dirSol);
   for (const p of pos) (grupos[p[2]] ??= []).push(p);
   for (const l of Object.values(grupos)) { // um grupo por setor: o que está fora da tela não é desenhado
     const tm = new THREE.InstancedMesh(tg, mt, l.length), cm = new THREE.InstancedMesh(copa, mc, l.length);
     l.forEach(([x, z, , y = ALT], i) => { o.position.set(x, y, z); o.rotation.y = R() * 6.3; o.scale.setScalar(.85 + R() * .45); o.updateMatrix(); tm.setMatrixAt(i, o.matrix); cm.setMatrixAt(i, o.matrix); solido(x, z, .5, .5, 8); });
-    for (const m of [tm, cm]) { m.castShadow = true; m.receiveShadow = m === tm; m.computeBoundingSphere(); cena.add(m); }
+    for (const m of [tm, cm]) { m.castShadow = true; m.receiveShadow = m === tm; m.computeBoundingSphere(); cena.add(m); malhas.push(m); }
   }
+  return malhas;
 }
 
 // Volta em torno de uma quadra com cantos redondos. Devolve posição e direção.
