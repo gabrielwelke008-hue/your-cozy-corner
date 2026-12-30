@@ -68,6 +68,11 @@ export function molhar(m) {
   };
 }
 
+// Luz de dentro da loja: a sala fica na sombra do prédio, então ela traz a própria luz (forca 0 a 1).
+export function luzInterna(m, forca = { value: 1 }) {
+  m.onBeforeCompile = s => { s.uniforms.forcaI = forca; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float forcaI;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(.98, .88, .72) * forcaI * (.5 + .38 * max(0., dot(normal, normalize(mat3(viewMatrix) * vec3(.25, .9, .35)))) + .16 * dot(normal, normalize(mat3(viewMatrix) * vec3(.8, 0., .5))));\n#include <opaque_fragment>'); }; return m;
+}
+
 // Folha contra o sol: a luz atravessa.
 export function translucida(m, dir) {
   m.onBeforeCompile = s => {

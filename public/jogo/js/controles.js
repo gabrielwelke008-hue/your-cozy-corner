@@ -4,32 +4,36 @@ import { CONFIG } from './config.js';
 const palco = document.getElementById('palco');
 const ponto = p => palco.classList.contains('virado') ? { x: p.clientY, y: innerWidth - p.clientX } : { x: p.clientX, y: p.clientY };
 export function criarControles(area) {
-  const e = { x: 0, y: 0, corre: false, pulo: 0, soco: false, yaw: 0, pitch: .16, mexeu: false }, tecla = {}, $ = i => document.getElementById(i), base = $('base'), pino = $('pino'), RAIO = 52;
+  const e = { x: 0, y: 0, corre: false, pulo: 0, soco: false, yaw: 0, pitch: .16, mexeu: false, sens: 1, mirar: false, bmira: false, armado: false }, tecla = {}, $ = i => document.getElementById(i), base = $('base'), pino = $('pino'), RAIO = 52;
   let joy = null, cam = null;
   const zera = () => { joy = null; e.jx = e.jy = 0; pino.style.transform = ''; base.style.left = base.style.top = ''; }; zera();
   area.addEventListener('pointerdown', p => {
     const t = ponto(p);
     try { area.setPointerCapture(p.pointerId); } catch {}
+    if (p.pointerType === 'mouse' && !document.pointerLockElement) { try { area.requestPointerLock?.()?.catch?.(() => {}); } catch {} }
     if (p.pointerType !== 'mouse' && t.x < palco.clientWidth * .5 && !joy) { joy = { id: p.pointerId, x: t.x, y: t.y }; base.style.left = t.x + 'px'; base.style.top = t.y + 'px'; }
     else if (!cam) cam = { id: p.pointerId, x: t.x, y: t.y };
   });
   area.addEventListener('pointermove', p => {
     const t = ponto(p);
     if (joy?.id === p.pointerId) { let x = t.x - joy.x, y = t.y - joy.y; const l = Math.hypot(x, y), k = l > RAIO ? RAIO / l : 1; x *= k; y *= k; pino.style.transform = `translate(${x}px,${y}px)`; e.jx = x / RAIO; e.jy = y / RAIO; e.mexeu = true; }
-    if (cam?.id === p.pointerId) { const s = CONFIG.camera.sensibilidade; e.yaw -= (t.x - cam.x) * s; e.pitch = Math.max(-.5, Math.min(1.1, e.pitch + (t.y - cam.y) * s * .8)); cam.x = t.x; cam.y = t.y; e.olhou = performance.now(); }
+    if (cam?.id === p.pointerId && !document.pointerLockElement) { const s = CONFIG.camera.sensibilidade * e.sens; e.yaw -= (t.x - cam.x) * s; e.pitch = Math.max(-.5, Math.min(1.1, e.pitch + (t.y - cam.y) * s * .8)); cam.x = t.x; cam.y = t.y; e.olhou = performance.now(); }
   });
   for (const n of ['pointerup', 'pointercancel']) area.addEventListener(n, p => { if (joy?.id === p.pointerId) zera(); if (cam?.id === p.pointerId) cam = null; });
+  // Mouse preso na tela (PC): olha sem precisar arrastar. Botão esquerdo atira, direito mira.
+  document.addEventListener('mousemove', p => { if (document.pointerLockElement !== area) return; const s = CONFIG.camera.sensibilidade * .5 * e.sens; e.yaw -= p.movementX * s; e.pitch = Math.max(-.5, Math.min(1.1, e.pitch + p.movementY * s * .8)); e.olhou = performance.now(); });
+  area.addEventListener('mousedown', p => { if (p.button === 2) e.bmira = true; if (p.button === 0 && e.armado) e.matira = true; }); addEventListener('mouseup', p => { if (p.button === 2) e.bmira = false; if (p.button === 0) e.matira = false; });
   const botao = (id, f) => { const b = $(id); b.addEventListener('pointerdown', p => { p.preventDefault(); b.classList.add('on'); f(); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('on')); };
   e.gas = e.freio = e.mao = false; for (const [id, k] of [['gas', 'gas'], ['freio', 'freio'], ['mao', 'mao']]) { const b = $(id), v = q => { e['b' + k] = q; b.classList.toggle('on', q); }; b.addEventListener('pointerdown', p => { p.preventDefault(); try { b.setPointerCapture(p.pointerId); } catch {} v(true); e.mexeu = true; }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => v(false)); }
   e.soltar = () => { for (const k of ['gas', 'freio', 'mao']) { e['b' + k] = false; $(k).classList.remove('on'); } };
   botao('acao', () => e.acao = true);
-  botao('pular', () => e.pulo = .14); botao('soco', () => e.soco = true); botao('arma', () => e.troca = true); botao('recarga', () => e.recarrega = true);
+  botao('pular', () => e.pulo = .14); botao('soco', () => e.soco = true); botao('arma', () => e.troca = true); botao('recarga', () => e.recarrega = true); botao('mirar', () => e.mirar = !e.mirar);
   // segurar atira; arrastar com o mesmo dedo mira
-  { const b = $('soco'); let d = null; b.addEventListener('pointerdown', p => { try { b.setPointerCapture(p.pointerId); } catch {} e.batira = true; d = { id: p.pointerId, ...ponto(p) }; }); b.addEventListener('pointermove', p => { if (d?.id !== p.pointerId) return; const t = ponto(p), s = CONFIG.camera.sensibilidade * .8; e.yaw -= (t.x - d.x) * s; e.pitch = Math.max(-.5, Math.min(1.1, e.pitch + (t.y - d.y) * s * .8)); d.x = t.x; d.y = t.y; e.olhou = performance.now(); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { e.batira = false; d = null; }); }
+  { const b = $('soco'); let d = null; b.addEventListener('pointerdown', p => { try { b.setPointerCapture(p.pointerId); } catch {} e.batira = true; d = { id: p.pointerId, ...ponto(p) }; }); b.addEventListener('pointermove', p => { if (d?.id !== p.pointerId) return; const t = ponto(p), s = CONFIG.camera.sensibilidade * .8 * e.sens; e.yaw -= (t.x - d.x) * s; e.pitch = Math.max(-.5, Math.min(1.1, e.pitch + (t.y - d.y) * s * .8)); d.x = t.x; d.y = t.y; e.olhou = performance.now(); }); for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { e.batira = false; d = null; }); }
   addEventListener('keydown', k => { if (/^(Arrow|Space)/.test(k.code)) k.preventDefault(); if (k.repeat) return; tecla[k.code] = 1; if (k.code === 'Space') e.pulo = .14; if (k.code === 'KeyF') e.soco = true; if (k.code === 'KeyQ') e.troca = true; if (k.code === 'KeyR') e.recarrega = true; if (k.code === 'Escape') e.fecha = true; if (k.code === 'KeyM') e.mapa = true; if (k.code === 'KeyE') e.acao = true; });
-  addEventListener('keyup', k => { tecla[k.code] = 0; }); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0; zera(); cam = null; }); addEventListener('contextmenu', k => k.preventDefault());
+  addEventListener('keyup', k => { tecla[k.code] = 0; }); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0; zera(); cam = null; e.bmira = e.matira = false; }); addEventListener('contextmenu', k => k.preventDefault());
   e.ler = () => {
-    e.atira = !!(e.batira || tecla.KeyF);
+    e.atira = !!(e.batira || e.matira || tecla.KeyF);
     e.gas = !!(e.bgas || tecla.KeyW || tecla.ArrowUp); e.freio = !!(e.bfreio || tecla.KeyS || tecla.ArrowDown); e.mao = !!(e.bmao || tecla.Space); e.vira = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0) || (Math.abs(e.jx) < .1 ? 0 : Math.sign(e.jx) * Math.pow(Math.abs(e.jx), 1.3));
     let x = (tecla.KeyD || tecla.ArrowRight ? 1 : 0) - (tecla.KeyA || tecla.ArrowLeft ? 1 : 0), y = (tecla.KeyS || tecla.ArrowDown ? 1 : 0) - (tecla.KeyW || tecla.ArrowUp ? 1 : 0), l = Math.hypot(x, y);
     if (l) { x /= l; y /= l; e.mexeu = true; e.x = x; e.y = y; e.forca = 1; e.corre = !!(tecla.ShiftLeft || tecla.ShiftRight); return; }

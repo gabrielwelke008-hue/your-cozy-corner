@@ -37,17 +37,17 @@ export function apontar(o, filho, dir) {
 }
 // Atendente de loja: parado, mãos para cima (susto = 0 a 1) ou escondido atrás do balcão.
 export function criarAtendente(gltf, camisa) {
-  const m = clone(gltf.scene), g = new THREE.Group(); g.add(m); pintar(m, { Shirt: camisa, Skin: 0x9a6a48, Pants: 0x24242a, Hair: 0x1a120d }); unir(m); m.scale.multiplyScalar(1.74 / 4.83); const mix = new THREE.AnimationMixer(m); mix.clipAction(gltf.animations.find(a => /Man_Idle$/.test(a.name))).play(); const o = {}; m.traverse(b => { if (b.isBone) o[b.name] = b; }); const d = new THREE.Vector3(); let k = 0, e = 0;
-  return { g, estado: 'normal', atualizar(dt) {
+  const m = clone(gltf.scene), g = new THREE.Group(); g.add(m); pintar(m, { Shirt: camisa, Skin: 0x9a6a48, Pants: 0x24242a, Hair: 0x1a120d }); const malha = unir(m); m.scale.multiplyScalar(1.74 / 4.83); const mix = new THREE.AnimationMixer(m); mix.clipAction(gltf.animations.find(a => /Man_Idle$/.test(a.name))).play(); const o = {}; m.traverse(b => { if (b.isBone) o[b.name] = b; }); const d = new THREE.Vector3(); let k = 0, e = 0;
+  return { g, malha, giro: 0, estado: 'normal', atualizar(dt) {
     k += ((this.estado === 'rendido' ? 1 : 0) - k) * (1 - Math.exp(-9 * dt)); e += ((this.estado === 'escondido' ? 1 : 0) - e) * (1 - Math.exp(-6 * dt)); mix.update(dt); m.position.y = -e * 1.05; m.visible = e < .97; if (k < .02) return; g.updateMatrixWorld(true);
-    for (const l of 'LR') { const s = l === 'L' ? 1 : -1, a = g.rotation.y; for (const [n, f, x, y] of [['UpperArm', 'LowerArm', .85, .3], ['LowerArm', 'Palm', .15, 1]]) { o[n + l].getWorldPosition(w1); o[f + l].getWorldPosition(w2); w2.sub(w1).normalize(); d.set(Math.cos(a) * s * x + Math.sin(a) * .25, y, -Math.sin(a) * s * x + Math.cos(a) * .25).normalize().lerp(w2, 1 - k).normalize(); apontar(o[n + l], o[f + l], d.clone()); } }
+    for (const l of 'LR') { const s = l === 'L' ? 1 : -1, a = g.rotation.y + this.giro; for (const [n, f, x, y] of [['UpperArm', 'LowerArm', .85, .3], ['LowerArm', 'Palm', .15, 1]]) { o[n + l].getWorldPosition(w1); o[f + l].getWorldPosition(w2); w2.sub(w1).normalize(); d.set(Math.cos(a) * s * x + Math.sin(a) * .25, y, -Math.sin(a) * s * x + Math.cos(a) * .25).normalize().lerp(w2, 1 - k).normalize(); apontar(o[n + l], o[f + l], d.clone()); } }
   } };
 }
 
 export class Personagem {
   constructor(gltf) {
     const C = CONFIG.jogador; this.grupo = new THREE.Group(); this.grupo.rotation.order = 'YXZ'; this.modelo = gltf.scene; this.grupo.add(this.modelo);
-    pintar(this.modelo, C.cores); this.modelo.traverse(m => { if (m.isMesh && C.esconder.test(m.name)) m.visible = false; }); unir(this.modelo);
+    pintar(this.modelo, C.cores); this.modelo.traverse(m => { if (m.isMesh && C.esconder.test(m.name)) m.visible = false; }); this.malha = unir(this.modelo);
     const cx = new THREE.Box3().setFromObject(this.modelo, true); this.modelo.scale.multiplyScalar(C.altura / (cx.max.y - cx.min.y));
     this.mixer = new THREE.AnimationMixer(this.modelo);
     const acao = n => this.mixer.clipAction(gltf.animations.find(a => a.name.endsWith('|' + n)));
@@ -65,6 +65,13 @@ export class Personagem {
     const u = this.osso['UpperArm' + s], l = this.osso['LowerArm' + s], p = this.osso['Wrist' + s], a = u.getWorldPosition(new THREE.Vector3()), b = l.getWorldPosition(new THREE.Vector3()), c = p.getWorldPosition(new THREE.Vector3()), t = c.clone().lerp(alvo, peso), la = a.distanceTo(b), lb = b.distanceTo(c), d = t.clone().sub(a), D = Math.min(d.length(), (la + lb) * .995); d.normalize(); t.copy(a).addScaledVector(d, D);
     const polo = new THREE.Vector3(s === 'L' ? .7 : -.7, -1, -.25).transformDirection(this.grupo.matrixWorld); polo.addScaledVector(d, -polo.dot(d)).normalize(); const cs = THREE.MathUtils.clamp((la * la + D * D - lb * lb) / (2 * la * D), -1, 1), e = a.clone().addScaledVector(d, la * cs).addScaledVector(polo, la * Math.sqrt(1 - cs * cs));
     apontar(u, l, e.clone().sub(a).normalize()); l.getWorldPosition(b); apontar(l, p, t.sub(b).normalize());
+  }
+
+  // Orienta a mão: dedos na direção frente, do indicador ao mindinho na direção baixo; depois fecha os dedos em volta de eixo.
+  mao(s, frente, baixo, eixo, fecha, peso) {
+    const O = this.osso, w = O['Wrist' + s], m = O['Middle1' + s]; if (!m || peso < .02) return; const q0 = w.quaternion.clone(); apontar(w, m, frente);
+    const a = O['Index1' + s].getWorldPosition(new THREE.Vector3()), b = O['Pinky1' + s].getWorldPosition(new THREE.Vector3()).sub(a); b.addScaledVector(frente, -b.dot(frente)).normalize(); const t = baixo.clone().addScaledVector(frente, -baixo.dot(frente)).normalize(), ang = Math.atan2(a.crossVectors(b, t).dot(frente), b.dot(t)); this.dobra('Wrist' + s, ang, frente); w.quaternion.copy(q0.slerp(w.quaternion, peso)); w.updateMatrixWorld(true);
+    for (const [d, k] of [['Index', .72], ['Middle', 1], ['Ring', 1.05], ['Pinky', 1.1]]) for (const [n, f] of [[1, .35], [2, .95], [3, .8]]) this.dobra(d + n + s, fecha * f * k * peso, eixo);
   }
 
   // Dobra um osso em torno do eixo direito do boneco (radianos; positivo = para a frente/baixo).

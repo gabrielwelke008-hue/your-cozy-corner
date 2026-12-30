@@ -2,7 +2,7 @@
 export const TIPOS = {
   posto: ['Posto', 'P', '#f0b13c'], armas: ['Armas', 'A', '#e2502f'], comida: ['Lanche', 'L', '#5cc27a'], farmacia: ['Farmácia', 'F', '#f3ede0'], outras: ['Outras lojas', 'O', '#b79be0'],
 };
-export const tipoDe = n => n === 'ARMAS' ? 'armas' : n === 'FARMÁCIA' ? 'farmacia' : /PADARIA|MERCADINHO|LANCHES|CONVENI/.test(n) ? 'comida' : 'outras';
+export const tipoDe = (n, entra) => n === 'ARMAS' ? 'armas' : n === 'FARMÁCIA' ? 'farmacia' : entra ? 'comida' : 'outras';
 const nomeBonito = n => n[0] + n.slice(1).toLowerCase();
 
 // fundo: desenho pronto da cidade (lado = metros que ele cobre). onde(): posição do jogador.

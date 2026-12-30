@@ -9,6 +9,7 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/mundo.js` | mapa: quarteirões, prédios, palmeiras, postos, lojas de armas |
 | `js/veiculos.js` | carros, motos, velocidade máxima, drift, trânsito |
 | `js/mapa.js` | mapa grande |
+| `js/plantas.js` | medidas das lojas em que se entra |
 | `js/armas.js` | armas, mãos, bandoleira, tiro, munição |
 | `js/interiores.js` | lojas por dentro e atendentes |
 | `js/arvores.js` | oitis, ipês, arbustos |

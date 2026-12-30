@@ -18,7 +18,7 @@ export const CONFIG = {
   transitoVia: 18,
   // saque: segundos para tirar das costas ou da cintura. abre: quanto o tiro espalha. caixaBalas/precoBalas: munição na loja
   armas: {
-    pistola: { nome: 'Pistola', onde: 'Vai escondida na cintura', preco: 350, longa: false, pente: 12, dano: 40, chumbos: 1, cadencia: .24, abre: .006, coice: .012, alcance: 90, recarga: 1.3, saque: .55, caixaBalas: 24, precoBalas: 30 },
+    pistola: { nome: 'Pistola', onde: 'Fica no coldre, no quadril', preco: 350, longa: false, pente: 12, dano: 40, chumbos: 1, cadencia: .24, abre: .006, coice: .012, alcance: 90, recarga: 1.3, saque: .55, caixaBalas: 24, precoBalas: 30 },
     doze: { nome: 'Calibre 12', onde: 'Fica nas costas, sempre à vista', preco: 900, longa: true, pente: 6, dano: 18, chumbos: 8, cadencia: .85, abre: .032, coice: .04, alcance: 45, recarga: 2.4, saque: .95, caixaBalas: 12, precoBalas: 60 },
     fuzil: { nome: 'Fuzil', onde: 'Fica nas costas, sempre à vista', preco: 1800, longa: true, pente: 30, dano: 36, chumbos: 1, cadencia: .115, abre: .011, coice: .009, alcance: 140, recarga: 2, saque: .95, caixaBalas: 30, precoBalas: 90 },
   },

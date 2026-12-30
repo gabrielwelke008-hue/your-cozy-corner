@@ -15,6 +15,9 @@
 - [x] Meta: rodar liso em iPhone 14 Pro e em celulares mais simples; níveis leve, médio e alto
 
 ## Mapa
+- [x] Lojas dentro do próprio prédio: abre a porta com a mão e entra andando, sem tela preta
+- [x] Mira de bolinha branca, botão Mirar, coldre; no PC o mouse mira e atira
+- [ ] Dono vai mandar vídeos de referência: tiro, direção e assalto, cada parte bem detalhada
 - [x] Mapa grande ao tocar no radar: lojas com nome, filtros, destino
 - [x] Árvores de copa: oitis, ipês amarelos e rosas, arbustos, bosque entre a cidade e a rodovia
 - [x] 6 postos, cada um com conveniência (comida)

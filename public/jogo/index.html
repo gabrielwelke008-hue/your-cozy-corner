@@ -43,10 +43,10 @@ canvas{display:block}
 #arma{right:122px;bottom:102px;width:66px;height:66px;font-size:14px;line-height:1.1}
 #recarga{right:200px;bottom:34px;width:58px;height:58px;font-size:13px}
 .armado #soco{background:#e2502fcc}
-#mira{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fff8eacc;border-radius:50%;pointer-events:none}#mira::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff5a3c}
-.dirigindo #arma,.dirigindo #recarga,.dirigindo #mira{display:none}
+#mira{position:fixed;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 3px #000c;pointer-events:none}#mira.pegou{background:#ff4a32;transform:scale(1.9)}
+#mirar{right:200px;bottom:100px;width:58px;height:58px;font-size:14px}#mirar.fixo{background:#fff8ea;color:#17120e}
+.dirigindo #arma,.dirigindo #recarga,.dirigindo #mirar,.dirigindo #mira{display:none}
 #balas{font:400 21px/1.2 Anton,Impact,sans-serif;margin-top:5px}
-#fade{position:fixed;inset:0;background:#17120e;opacity:0;pointer-events:none}
 #painel{position:fixed;inset:0;display:grid;place-items:center;background:#17120e99;padding:10px;touch-action:manipulation}
 #painel>div{width:min(720px,100%);max-height:100%;overflow:auto;background:#2a211b;border-radius:14px;padding:14px 16px 16px}
 #painel header{display:flex;align-items:center;gap:14px;margin-bottom:10px}#painel h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0}#pdin{margin-left:auto;font:400 22px/1 Anton,Impact,sans-serif;color:#f0b13c}
@@ -86,10 +86,10 @@ canvas{display:block}
 <button class="bt car" id="freio">Freio</button>
 <button class="bt car" id="gas">Acelera</button>
 <button class="bt" id="recarga" hidden>Carregar</button>
+<button class="bt" id="mirar" hidden>Mirar</button>
 <button class="bt" id="arma" hidden>Sacar</button>
 <button class="bt" id="soco">Soco</button>
 <button class="bt" id="pular">Pular</button>
-<div id="fade"></div>
 <div id="mapa" hidden role="dialog" aria-label="Mapa da cidade"><canvas id="mapac"></canvas><div id="mfiltros"></div><div id="mdir"><button id="mfecha">Fechar</button><button id="mlimpa" hidden>Tirar destino</button><button id="mmais" aria-label="Aproximar">+</button><button id="mmenos" aria-label="Afastar">−</button></div><p id="mdica">Toque em um lugar para marcar o destino</p></div>
 <div id="painel" hidden><div role="dialog" aria-labelledby="ptit"><header><h2 id="ptit"></h2><span id="pdin"></span><button id="pfecha">Fechar</button></header><div id="itens"></div></div></div>
 <div id="capa"><h1>Jogo do bairro</h1><p id="msg">Carregando o bairro</p><div id="barra"><i></i></div></div>

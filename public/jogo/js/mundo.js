@@ -6,6 +6,7 @@ import * as T from './texturas.js';
 import * as FX from './efeitos.js';
 import { criarRodovia, pisoVia, distVia, vao } from './rodovia.js';
 import { plantar } from './arvores.js';
+import { PLANTAS, PORTA } from './plantas.js';
 
 const M = CONFIG.mundo, MEIA = M.quadra / 2, ALT = 0.16;
 // Colisões: {x0,x1,z0,z1,y}. As fixas ficam em uma grade, para checar só o que está perto.
@@ -58,10 +59,15 @@ export function criarMundo(cena, dirSol) {
 
   function predio(x, z, w, d, andares, frente, esp = -1) { // frente: +1 olha +z, -1 olha -z
     const e = Math.floor(R() * ESTILOS.length), P = 'par' + e, F = 'fach' + e, y = ALT, t = 4, H = andares * 3.2;
-    caixa(P, x, y, z, w, t, d, 4, null);
-    const n = esp >= 0 ? esp : ultima = (ultima + 1 + Math.floor(R() * (T.LOJAS.length - 2))) % T.LOJAS.length, zf = z + frente * (d / 2 + .03), lw = Math.min(w - .8, 8.4), NL = esp >= 0 ? 2 : 4, u = (n % 2) / 2, v = 1 - ((n >> 1) + 1) / NL, s = frente;
-    face(esp >= 0 ? 'lojas2' : 'lojas', V(x - s * lw / 2, y, zf), V(x + s * lw / 2, y, zf), V(x + s * lw / 2, y + t - .15, zf), V(x - s * lw / 2, y + t - .15, zf), u + .002, v + .002, u + .498, v + 1 / NL - .002);
-    lojas.push({ nome: (esp >= 0 ? T.LOJAS2 : T.LOJAS)[n][0], x, z: zf + s * 1.6 }); const ramo = esp === 0 ? 'armas' : esp === 1 || n >= 1 && n <= 3 ? 'conveniencia' : null; if (ramo) zonas.push({ tipo: ramo, nome: esp >= 0 ? T.LOJAS2[n][0] : T.LOJAS[n][0], x, z: zf + s * 1.6, s });
+    const n = esp >= 0 ? esp : ultima = (ultima + 1 + Math.floor(R() * (T.LOJAS.length - 2))) % T.LOJAS.length, zf = z + frente * (d / 2 + .03), lw = Math.min(w - .8, 8.4), tipoL = esp === 0 ? 'armas' : esp === 1 || n >= 1 && n <= 3 ? 'conveniencia' : null, planta = tipoL && w >= PLANTAS[tipoL].minimo ? PLANTAS[tipoL] : null, NL = esp >= 0 ? 2 : 4, u = (n % 2) / 2, v = 1 - ((n >> 1) + 1) / NL, s = frente;
+    const lj = esp >= 0 ? 'lojas2' : 'lojas', fl = t - .15, U = k => u + .002 + .496 * k, Vv = k => v + .002 + (1 / NL - .004) * k, vitrine = (a, b, c, e) => face(lj, V(x + s * (a - .5) * lw, y + c * fl, zf), V(x + s * (b - .5) * lw, y + c * fl, zf), V(x + s * (b - .5) * lw, y + e * fl, zf), V(x + s * (a - .5) * lw, y + e * fl, zf), U(a), Vv(c), U(b), Vv(e));
+    if (!planta) { caixa(P, x, y, z, w, t, d, 4, null); vitrine(0, 1, 0, 1); }
+    else { // térreo oco, com o vão da porta aberto na fachada
+      const a = x - w / 2, b = x + w / 2, e = z - d / 2, f = z + d / 2, T = y + t, m = PORTA.larg / 2, fr = z + s * d / 2, tr = z - s * d / 2, q = (x0, x1, y0, y1, zz, o) => face(P, V(o > 0 ? x0 : x1, y0, zz), V(o > 0 ? x1 : x0, y0, zz), V(o > 0 ? x1 : x0, y1, zz), V(o > 0 ? x0 : x1, y1, zz), 0, y0 / 4, (x1 - x0) / 4, y1 / 4);
+      q(a, x - m, y, T, fr, s); q(x + m, b, y, T, fr, s); q(x - m, x + m, y + PORTA.alt, T, fr, s); q(a, b, y, T, tr, -s); face(P, V(b, y, f), V(b, y, e), V(b, T, e), V(b, T, f), 0, 0, d / 4, 1); face(P, V(a, y, e), V(a, y, f), V(a, T, f), V(a, T, e), 0, 0, d / 4, 1);
+      const k0 = .5 - m / lw, k1 = .5 + m / lw; vitrine(0, k0, 0, 1); vitrine(k1, 1, 0, 1); vitrine(k0, k1, PORTA.alt / fl, 1);
+    }
+    const nomeL = (esp >= 0 ? T.LOJAS2 : T.LOJAS)[n][0]; lojas.push({ nome: nomeL, x, z: zf + s * 1.6, entra: !!planta }); const porta = planta && { x, z: z + s * d / 2, s, ang: 0, quer: 0 }; if (planta) zonas.push({ tipo: tipoL, nome: nomeL, x, z: zf + s * 1.6, s, porta, frente: z + s * d / 2 });
     if (R() < .7) { const o = 'toldo' + Math.floor(R() * 4), y1 = y + 2.95, y0 = y + 2.45, zz = zf + s * 1.5; face(o, V(x - s * lw / 2, y0, zz), V(x + s * lw / 2, y0, zz), V(x + s * lw / 2, y1, zf), V(x - s * lw / 2, y1, zf), 0, 0, 1, 1); face(o, V(x - s * lw / 2, y0 - .22, zz), V(x + s * lw / 2, y0 - .22, zz), V(x + s * lw / 2, y0, zz), V(x - s * lw / 2, y0, zz), 0, 0, 1, 1); }
     caixa('guia', x, y + t, z, w + .3, .22, d + .3);
     if (andares) { // janelas sempre inteiras
@@ -76,7 +82,11 @@ export function criarMundo(cena, dirSol) {
     for (const q of [1, -1]) { const zz = z + q * (d / 2 + .045), xx = x + q * (w / 2 + .02), g = ALT + .012;
       face('sombra', V(x - q * w / 2, y, zz), V(x + q * w / 2, y, zz), V(x + q * w / 2, y + 1.3, zz), V(x - q * w / 2, y + 1.3, zz), 0, 0, 1, 1); face('sombra', V(xx, y, z + q * d / 2), V(xx, y, z - q * d / 2), V(xx, y + 1.3, z - q * d / 2), V(xx, y + 1.3, z + q * d / 2), 0, 0, 1, 1);
       const A = V(x - q * w / 2, g, z + q * d / 2), B = V(x + q * w / 2, g, z + q * d / 2), n = q * 1.3; face('sombra', B, A, V(A.x, g, A.z + n), V(B.x, g, B.z + n), 0, 0, 1, 1); L180('sombra'); }
-    solido(x, z, w, d, T0 + 1); mapa.push([x, z, w, d]);
+    if (!planta) solido(x, z, w, d, T0 + 1); else { // paredes em volta da sala, porta e móveis
+      const f = z + s * d / 2, sol = (x0, x1, a, b, y) => solido((x0 + x1) / 2, f - s * (a + b) / 2, x1 - x0, b - a, y), W = planta.W / 2, m = PORTA.larg / 2, Y = T0 + 1; sol(x - w / 2, x - W, 0, d, Y); sol(x + W, x + w / 2, 0, d, Y); sol(x - W, x + W, .3 + planta.D, d, Y); sol(x - W, x - m, 0, .3, Y); sol(x + m, x + W, 0, .3, Y); sol(x - m, x + m, .06, .24, Y).porta = porta;
+      for (const [bx, bz, bw, bd, h] of planta.blocos) solido(x + s * bx, f - s * (.3 + planta.D / 2) + s * bz, bw, bd, ALT + h);
+    }
+    mapa.push([x, z, w, d]);
   }
   function banco(x, z) { caixa('madeira', x, ALT + .42, z, 1.9, .08, .5); caixa('madeira', x, ALT + .55, z - .24, 1.9, .4, .06); caixa('metal', x - .75, ALT, z, .08, .42, .45); caixa('metal', x + .75, ALT, z, .08, .42, .45); solido(x, z, 1.9, .5, ALT + .5); }
   function caixote(x, z, s, y = ALT) { caixa('madeira', x, y, z, s, s, s); for (const o of [-1, 1]) { caixa('poste', x, y + (o + 1) / 2 * (s - .1), z, s + .04, .1, s + .04); } solido(x, z, s, s, y + s); }
@@ -157,7 +167,7 @@ export function criarMundo(cena, dirSol) {
   }
   setores.push(...plantar(cena, verdes, dirSol, solido)); setores.push(...palmeiras(cena, ficam, R, dirSol));
   const relva = FX.grama(cena, [[-10.2, -10.2, 16.4, 16.4], [-10.2, 10.2, 16.4, 16.4], [10.2, 10.2, 16.4, 16.4], [2.4, -10.2, .7, 16.4]]);
-  return { mapa, zonas, lojas, vagas, relva, longe(x, z) { for (const m of setores) { const c = m.boundingSphere || m.geometry.boundingSphere; m.visible = Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = Math.hypot(x, z) < 85; via.atualizar(x, z); } };
+  return { mapa, zonas, lojas, vagas, relva, longe(x, z, nada) { for (const m of setores) { const c = m.boundingSphere || m.geometry.boundingSphere; m.visible = !nada && Math.hypot(c.center.x - x, c.center.z - z) - c.radius < CONFIG.qualidade.visao; } relva.visible = !nada && Math.hypot(x, z) < 85; via.atualizar(nada ? 0 : x, nada ? 0 : z); } };
 }
 
 function palmeiras(cena, pos, R, dirSol) {
