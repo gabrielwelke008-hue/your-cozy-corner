@@ -18,6 +18,7 @@ CLIPES = {
     'danca_salsa': ('Salsa_Dancing', 'vai'), 'danca_hiphop': ('Hip_Hop_Dancing', 'vai'), 'danca_balanco': ('Hip_Hop_Dancing_1', 'vai'), 'danca_ventre': ('Belly_Dance', 'vai'), 'danca_break': ('Breakdance_Freeze_Var_2', 'vai'),
     'gancho': ('Boxing', 'vai'), 'celular': ('Talking_Phone_Pacing', 'gira'), 'conversa': ('Talking_1', 'parado'), 'conversa_sentado': ('Talking', 'parado'), 'bebe': ('Sitting_Drinking', 'gira'), 'volta': ('Walk_In_Circle', 'gira'),
     'entra_carro': ('Entering_Car', 'gira'), 'sai_carro': ('Exiting_Car', 'gira'), 'dirige': ('Driving', 'parado'), 'buzina': ('Honking_Horn', 'parado'),
+    'medo': ('Terrified', 'parado'), 'encosta': ('Taking_Cover', 'gira'), 'encosta_anda': ('Standing_Cover_To_Cover', 'gira'), 'mensagem': ('Texting_While_Standing', 'parado'), 'fuma': ('Smoking', 'parado'),
     'rifle_parado': ('Rifle_Idle', 'parado'), 'rifle_mira': ('Rifle_Aiming_Idle', 'parado'), 'rifle_corre': ('Rifle_Run', 'ciclo'), 'rifle_corre_mira': ('Rifle_Run_1', 'ciclo'),
     'rifle_freia': ('Rifle_Run_To_Stop', 'vai'), 'recarrega': ('Reloading', 'parado'), 'recarrega_corre': ('Reload', 'parado'), 'recarrega_agacha': ('Reload_1', 'parado'),
     'pega': ('Grabbing_Pistol', 'gira'), 'pistola_pulo': ('pistol_jump', 'ar'), 'pistola_ajoelha': ('pistol_stand_to_kneel', 'parado'), 'pistola_levanta': ('pistol_kneel_to_stand', 'parado'), 'pistola_joelho': ('pistol_kneeling_idle', 'parado'),
@@ -26,7 +27,7 @@ CLIPES = {
     'pistola_esq': ('pistol_strafe', 'ciclo'), 'pistola_dir': ('pistol_strafe_2', 'ciclo'), 'pistola_anda_a': ('pistol_walk_arc', 'arco'), 'pistola_anda_b': ('pistol_walk_arc_2', 'arco'), 'pistola_anda_tras_a': ('pistol_walk_backward_arc', 'arco'), 'pistola_anda_tras_b': ('pistol_walk_backward_arc_2', 'arco'),
 }
 CORTA = {'celular': 431}  # só o começo: tira do bolso, atende e anda falando
-LEVES = ('danca', 'celular', 'conversa', 'bebe', 'volta')  # longas e calmas: guarda um quadro sim, outro não
+LEVES = ('danca', 'celular', 'conversa', 'bebe', 'volta', 'medo', 'mensagem', 'fuma')  # longas e calmas: guarda um quadro sim, outro não
 YUP = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
 curto = lambda n: n.split(':')[-1]
 def abre(f):
@@ -112,6 +113,8 @@ for nome, (arq, tipo) in CLIPES.items():
     if nome.startswith(LEVES) and nome != 'bebado': k = slice(0, F - (F + 1) % 2, 2); Q, H2, raiz = Q[k], H2[k], raiz[k]; F = len(H2); c['fps'] = 15
     c.update(i=ini, f=F, raiz=[[round(float(x), 4) for x in r] for r in raiz] if tipo in ('vai', 'sobe', 'gira', 'curva', 'ar', 'escada') else None); info[nome] = c; ini += F; dados.append((Q, H2))
     print(f"{nome:20} {F:4} q  pé {np.round(c['pe'], 2) if c.get('pe') else '-':} anda {np.round(c['anda'], 2) if c.get('anda') else '-'} vai {np.round(c.get('vai', []), 2)} fase {c.get('fase', 0):.2f} raiz {np.round(raiz[-1], 2)} ar {c.get('ar')} {c.get('salto', c.get('altura', ''))} piso {piso:.3f}")
+# trocar de parede só veio para a esquerda: a da direita é a mesma vista no espelho
+Q, H2 = dados[list(info).index('encosta_anda')]; ES = [J[n.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right')] for n in OSSOS]; c = dict(info['encosta_anda']); c.update(i=ini, raiz=[[-x, y, z, -g] for x, y, z, g in c['raiz']]); info['encosta_anda_d'] = c; ini += c['f']; dados.append((Q[:, ES] * [1, -1, -1, 1], H2 * [-1, 1, 1]))
 Q = np.concatenate([d[0] for d in dados]); H = np.concatenate([d[1] for d in dados])
 cab = json.dumps({'fps': 30, 'quadros': ini, 'ossos': OSSOS, 'piso': PISO, 'clipes': info}).encode(); cab += b' ' * (-len(cab) % 4)
 open(SAIDA + '/movimentos.bin', 'wb').write(struct.pack('<I', len(cab)) + cab + np.round(Q * 32767).astype('<i2').tobytes() + np.round(H * 8000).astype('<i2').tobytes())

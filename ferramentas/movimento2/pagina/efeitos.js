@@ -16,7 +16,10 @@ export function criarEfeitos(cena) {
   const bate = u => { // a bala chegou
     if (!u.acerta) return; fumo(u.fim, u.alvo ? 0xffd9a0 : 0x8b857a, .55, .16, .75, .85); for (let i = 0; i < 7; i++) { const f = fagulhas.pega(); f.position.copy(u.fim); f.userData.v = new THREE.Vector3(r() * 5 + u.n.x * 3, 1 + Math.random() * 3 + u.n.y * 2, r() * 5 + u.n.z * 3); f.userData.t = .28 + Math.random() * .15; f.visible = true; }
     const m = furos.pega(); (u.alvo || cena).attach(m); m.position.copy(u.fim).addScaledVector(u.n, .012); if (u.alvo) u.alvo.worldToLocal(m.position); m.rotation.set(0, 0, 0); m.lookAt(q.copy(u.fim).addScaledVector(u.n, 2)); m.scale.setScalar(1.3); m.visible = true; if (u.alvo) u.alvo.userData.g = 1; };
+  const nevoas = roda(16, () => sp(po, 0xf4f4f2));
   return {
+    // fumaça de cigarro: fio fino na ponta ou baforada da boca
+    nevoa(p, v, forte) { const s = nevoas.pega(); s.position.copy(p); Object.assign(s.userData, { t: 0, d: forte ? 1.5 : 1.1, v: v.clone(), ate: forte ? .42 : .1, de: forte ? .05 : .012, op: forte ? .42 : .3 }); s.visible = true; },
     clarao, balas: balas.L,
     impacto(p, f) { fumo(p, 0xf2e6d2, .22 + f * .04, .12, .3 + f * .13, .8); },
     tiro(boca, fim, { forte, acerta, alvo, n, lado }) {
@@ -28,6 +31,7 @@ export function criarEfeitos(cena) {
       if (clarao.visible && (clarao.userData.t -= d) < 0) clarao.visible = false;
       for (const b of balas.L) if (b.visible) { const u = b.userData; if (u.k >= u.l) { b.visible = false; bate(u); continue; } u.k = u.novo ? Math.min(u.l, 2.2) : Math.min(u.l, u.k + 70 * d); u.novo = false; const t = Math.max(0, u.k - 3.4), l = Math.max(.05, u.k - t); b.position.lerpVectors(u.de, u.fim, (t + l / 2) / (u.l || 1)); const g = longe(b.position); b.scale.set(g, g, l); }
       for (const s of fumos.L) if (s.visible) { const u = s.userData; u.t += d; const k = u.t / u.d; if (k >= 1) { s.visible = false; continue; } s.scale.setScalar((u.de + (u.ate - u.de) * Math.sqrt(k)) * Math.min(2.2, longe(s.position))); s.position.y += d * .35; s.material.opacity = u.op * (1 - k); }
+      for (const s of nevoas.L) if (s.visible) { const u = s.userData; u.t += d; const k = u.t / u.d; if (k >= 1) { s.visible = false; continue; } u.v.multiplyScalar(Math.exp(-d * 2.2)); s.position.addScaledVector(u.v, d); s.position.y += d * .16; s.scale.setScalar(u.de + (u.ate - u.de) * Math.sqrt(k)); s.material.opacity = u.op * Math.min(1, k * 6) * (1 - k); }
       for (const L of [fagulhas.L, capsulas.L]) for (const f of L) if (f.visible) { const v = f.userData.v; if ((f.userData.t -= d) < 0) { f.visible = false; continue; } v.y -= 9.8 * d; f.position.addScaledVector(v, d); const y = chao(f.position.x, f.position.z, f.position.y + .1) + .012; if (f.position.y < y) { f.position.y = y; v.y = Math.abs(v.y) > .8 ? Math.abs(v.y) * .35 : 0; v.x *= .5; v.z *= .5; } if (L === fagulhas.L) f.scale.setScalar(Math.min(3, longe(f.position))); if (v.lengthSq() > .05) f.lookAt(q.copy(f.position).add(v)); }
     },
   };
