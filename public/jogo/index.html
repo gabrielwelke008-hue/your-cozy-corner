@@ -71,6 +71,7 @@ canvas{display:block}
 #estrelas{display:block;font-size:19px;letter-spacing:1px;line-height:1.1;margin:2px 0 1px;color:#fff8ea55}#estrelas i{all:unset;color:#ffd23e}#estrelas.busca i{animation:pisca .8s steps(2) infinite}@keyframes pisca{50%{opacity:.25}}
 #procura{display:block;font-size:13px;line-height:1.25;color:#ffe2b0}
 #rende{right:24px;bottom:206px;width:auto;height:46px;border-radius:23px;padding:0 18px;background:#2f5f9edd}
+#lugar{position:absolute;top:12px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 1px 4px #000c;color:#fff8ea}#lugar b{display:block;font:400 21px/1.15 Anton,Impact,sans-serif;letter-spacing:.02em}#lugar span{font-size:15px}
 #dor{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#b0140acc)}
 #fim{position:fixed;inset:0;background:#17120e;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s}#fim.on{opacity:1}#fim h2{font:400 46px/1.1 Anton,Impact,sans-serif;margin:0 0 8px}#fim p{margin:0;font-size:18px}
 #dica{position:fixed;left:50%;top:18px;transform:translateX(-50%);max-width:calc(100% - 330px);text-align:center;text-shadow:0 1px 4px #000a;transition:opacity .8s;pointer-events:none}
@@ -91,7 +92,7 @@ canvas{display:block}
 <div id="base"><div id="pino"></div></div>
 <button class="bt" id="som">Som</button>
 <div id="status"><b id="din"></b><span id="estrelas" hidden></span><span id="procura" hidden></span><label>Saúde<i><u id="saude"></u></i></label><label>Fome<i><u id="fome"></u></i></label><label id="lgas">Tanque<i><u id="tanque"></u></i></label></div>
-<div id="dor"></div>
+<div id="dor"></div><div id="lugar"><b></b><span></span></div>
 <div id="mira" hidden><i style="--r:0deg"></i><i style="--r:90deg"></i><i style="--r:180deg"></i><i style="--r:270deg"></i><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" opacity=".3"/><circle id="anel" cx="23" cy="23" r="20" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><span id="mtxt"></span></div>
 <div id="muni" hidden><b></b><span></span></div>
 <canvas id="giro" width="300" height="300" aria-label="Velocidade"></canvas>

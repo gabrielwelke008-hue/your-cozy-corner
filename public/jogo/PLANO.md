@@ -74,7 +74,8 @@ Etapa 4, falta:
 - [x] Corpos e rostos realistas (jogador, 7 pedestres, policial), queda com física, levantar, escalada em beiradas e telhados, peso ao andar
 - [ ] Mais animações (sentar, conversar, gesticular), acessórios; piscar e expressão no rosto
 Próximo do mapa:
-- [ ] Ladeiras e ruas curvas na cidade
+- [x] Ladeiras na cidade
+- [ ] Ruas curvas na cidade
 - [ ] Câmeras de banco e estacionamento (esses lugares ainda não existem no mapa)
 - [ ] Reconhecimento por passageiros, cabelo e acessórios
 
@@ -87,4 +88,6 @@ Próximo do mapa:
 - `casa.js`: casa do jogador perto da praça (letra C). Dois andares, porta, escada (`rampa`), varanda, carro na garagem. Dormir, comer, guarda-roupa, TV. Sólidos do andar de cima ficam em lista própria com `y0`.
 - `golpes.js`: peso dos golpes e tiros. No contato: estalo seco, sangue, mancha no chão, vítima vai para trás, quem bateu recua, tremida e pausa curta. O 3º soco seguido derruba.
 - Luz, sombra e mancha no chão usam `noChao`/`ORDEM` (`efeitos.js`): são pintadas logo depois do chão, antes do carro. Sombra do carro tem o formato dele (`sombraCarro`).
+- `relevo.js`: ladeiras. A lógica (colisão, tiro, passo) é plana; a placa de vídeo ergue tudo com `relevo(xz)`, e as malhas da cidade já nascem na altura (`fixo`/PLANO). Prédio em ladeira tem piso nivelado (`solido.piso`). Quadra com loja, posto ou delegacia é plana. Mira: `armas.mirado`.
+- `bairros.js`: Centro (tijolo, escada de incêndio, paralelepípedo), Morro do Cruzeiro (barracos de laje), Vila Nova (casas com telhado e muro), Orla (sacadas, calçada portuguesa), Galpões, Praça da Matriz. Nome de rua em placa, no mapa e na tela ao mudar.
 - Próximos: loja de roupas com peças, personagem novo.

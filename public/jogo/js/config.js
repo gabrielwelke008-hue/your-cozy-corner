@@ -11,7 +11,8 @@ export const CONFIG = {
   imagem: { brilho: 0.55, raios: 0.5, saturacao: 1.1 },
   mundo: { semente: 11, passo: 62, quadra: 46, raioQuadras: 4, limite: 285,
     // quadras [coluna, linha] contando da praça, que é [0, 0]
-    postos: [[1, 1], [-3, 2], [3, -1], [-1, -3], [2, 4], [-4, -1]], armas: [[-1, 1], [2, -2], [-3, -2], [3, 2], [-2, 4]], centro: [2, -3], campo: [1, 0], delegacias: [[-2, -1], [2, 2], [3, -3], [-3, 3], [-2, -4]] },
+    // cada bairro tem o seu posto, loja de armas e delegacia, separados para a rua entre eles poder subir e descer
+    postos: [[1, 1], [-1, -3], [3, -1], [3, 3], [-3, 1]], armas: [[-1, 1], [-3, -3], [3, -3], [1, 3], [-1, 3]], centro: [2, -3], campo: [1, 0], delegacias: [[-3, -1], [1, -3], [3, 1], [-3, 3], [0, 4]] },
   pedestres: 28, policiais: 9, viaturas: 6,
   transito: 34,
   transitoVia: 30,

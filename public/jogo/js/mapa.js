@@ -1,4 +1,5 @@
 // Mapa grande: abre tocando no radar (ou tecla M). Arrasta, aproxima, filtra por tipo e marca destino.
+import { BAIRROS, RUAS } from './relevo.js';
 export const TIPOS = {
   casa: ['Casa', 'C', '#8fd46a'], posto: ['Posto', 'P', '#f0b13c'], delegacia: ['Delegacia', 'D', '#5a96ff'], armas: ['Armas', 'A', '#e2502f'], comida: ['Lanche', 'L', '#5cc27a'], farmacia: ['Farmácia', 'F', '#f3ede0'], roupas: ['Roupas', 'R', '#6aa9e8'], outras: ['Outras lojas', 'O', '#b79be0'], campo: ['Campo de tiro', 'T', '#7fd0c0'],
 };
@@ -15,6 +16,9 @@ export function criarMapa({ fundo, lado, lugares, onde, carros, policia, aoFecha
   function desenhar() {
     if (!o.aberto) return; const d = Math.min(2, devicePixelRatio || 1); W = palco.clientWidth; H = palco.clientHeight; if (tela.width !== Math.round(W * d) || tela.height !== Math.round(H * d)) { tela.width = Math.round(W * d); tela.height = Math.round(H * d); } limita();
     const px = x => W / 2 + (x - cx) * z, py = y => H / 2 + (y - cz) * z, j = J(); g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#2f5568'; g.fillRect(0, 0, W, H); g.drawImage(fundo, px(-lado / 2), py(-lado / 2), lado * z, lado * z); g.textAlign = 'center'; g.textBaseline = 'middle';
+    // bairros e ruas
+    if (z > 1.35) { g.fillStyle = '#fff8eacc'; g.font = `600 ${Math.min(13, 7 * z)}px Barlow, sans-serif`; const n = RUAS.x.length; for (let k = 0; k < n; k++) { const v = (k - (n - 1) / 2) * 62; for (let c = -186; c <= 186; c += 186) { g.fillText(RUAS.z[k], px(c), py(v)); g.save(); g.translate(px(v), py(c)); g.rotate(-Math.PI / 2); g.fillText(RUAS.x[k], 0, 0); g.restore(); } } }
+    for (const [b, x, y] of [['praca', 0, 62], ['centro', 124, -186], ['morro', -155, -186], ['vila', -186, 62], ['orla', 186, 0], ['galpoes', 155, 186]]) { g.font = `400 ${Math.max(15, Math.min(30, 17 * z))}px Anton, Impact, sans-serif`; g.lineWidth = 4; g.strokeStyle = '#17120ecc'; g.lineJoin = 'round'; const t = BAIRROS[b].nome.toUpperCase(); g.strokeText(t, px(x), py(y)); g.fillStyle = '#fff3d6'; g.fillText(t, px(x), py(y)); }
     const q = policia(); for (const r of q.quentes) { g.fillStyle = 'rgba(226,60,40,.26)'; g.fillRect(px(r.x - r.lado / 2), py(r.z - r.lado / 2), r.lado * z, r.lado * z); } if (q.busca) { g.beginPath(); g.arc(px(q.busca.x), py(q.busca.z), q.busca.r * z, 0, 7); g.fillStyle = 'rgba(80,140,255,.22)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#7fb0ff'; g.stroke(); }
     // os mais próximos de cada tipo ganham pino e nome; os outros, só um ponto
     const vis = lugares.filter(l => liga[l.tipo]).map(l => ({ l, d: dist(l), x: px(l.x), y: py(l.z) })).sort((a, b) => a.d - b.d), conta = {}, usados = [], livre = (x, y, w, h) => !usados.some(u => x < u[0] + u[2] && x + w > u[0] && y < u[1] + u[3] && y + h > u[1]), grandes = [];

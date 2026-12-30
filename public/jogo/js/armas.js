@@ -1,4 +1,5 @@
 // Armas. Regra da casa: nada aparece do nada. Arma longa está na mão ou na bandoleira; pistola na mão ou no coldre; o resto, no porta-malas.
+import { altura } from './relevo.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG as C } from './config.js';
@@ -94,15 +95,18 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
     }
     return { t, n, tipo, quem, onde };
   }
+  // Na ladeira a mira da tela é uma reta no mundo inclinado; aqui ela vira o ponto certo no plano da conta
+  function mirado(o, d, max) { const h0 = altura(o.x, o.z), passo = 9, em = t => { const p = o.clone().addScaledVector(d, t); p.y -= altura(p.x, p.z) - h0; return p; }; let a = o.clone(), r = null; const reta = [.2, .4, .6, .8, 1].every(k => Math.abs(altura(o.x + d.x * max * k, o.z + d.z * max * k) - h0) < .02);
+    for (let t = 0; t < max; t += passo) { const fim = reta ? max : Math.min(max, t + passo), b = em(fim), e = b.clone().sub(a), l = e.length(); e.divideScalar(l); r = raio(a, e, l); r.p = a.clone().addScaledVector(e, r.t); if (r.tipo || fim === max) break; a = b; } r.t = r.p.distanceTo(o); return r; }
   const toque = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches, dirC = V(0, 0, 0), P0 = V(0, 0, 0), P1 = V(0, 0, 0);
   function disparar(a, J, spread) {
     const T = ARMAS[a.id], M = malha[a.id]; a.pente--; espera = T.cadencia; coice = 1; ctl.pitch -= T.coice; ctl.yaw += (Math.random() - .5) * T.coice * .7; const vis = A.visor?.ativa ? A.visor : null; if (!vis) { M.localToWorld(P0.set(-.03, .06, .08)); lasca(P0, V(-Math.cos(J.a), .6, Math.sin(J.a)), [1.4, .9, .3], 1); } // cápsula
     M.add(fogo); fogo.position.copy(PONTA[a.id]); fogo.rotation.z = Math.random() * 6; fogo.scale.setScalar(a.id === 'pistola' ? .7 : 1.1 + Math.random() * .3); fogo.visible = true; fogoT = .045; som.tiro(a.id); if (vis) { vis.disparo(a.id); vis.ponta(P0); } else { M.localToWorld(P0.copy(PONTA[a.id])); aoClarao?.(P0.x, P0.y, P0.z); }
     cam.getWorldDirection(dirC); // no toque a mira gruda um pouco em quem está quase no centro
-    if (J.x < 1000) { let melhor = toque ? .075 : .02, u = null; for (const p of gente.lista) { if (p.chao > 0 || p.x === undefined) continue; const v = V(p.x - cam.position.x, 1.25 - cam.position.y, p.z - cam.position.z), l = v.length(); if (l > T.alcance) continue; const ang = v.divideScalar(l).angleTo(dirC); if (ang < melhor) { melhor = ang; u = v; } } if (u) dirC.copy(u); }
+    if (J.x < 1000) { let melhor = toque ? .075 : .02, u = null; for (const p of gente.lista) { if (p.chao > 0 || p.x === undefined) continue; const v = V(p.x - cam.position.x, 1.25 - cam.position.y + altura(p.x, p.z) - altura(cam.position.x, cam.position.z), p.z - cam.position.z), l = v.length(); if (l > T.alcance) continue; const ang = v.divideScalar(l).angleTo(dirC); if (ang < melhor) { melhor = ang; u = v; } } if (u) dirC.copy(u); }
     const mortos = new Map(), onde = new Map(), ini = Math.hypot(cam.position.x - J.x, cam.position.z - J.z) + .25, peito = V(J.x, J.y + 1.42, J.z); if (postura) peito.set(J.x + postura.lx, J.y + postura.peito, J.z + postura.lz); let bateuCarro = null;
     for (let i = 0; i < T.chumbos; i++) {
-      const d = dirC.clone().add(V((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)).multiplyScalar(2 * T.abre * spread)).normalize(), o = cam.position.clone().addScaledVector(d, ini), r1 = raio(o, d, T.alcance); P1.copy(o).addScaledVector(d, r1.t); const d2 = P1.clone().sub(peito), L = d2.length(); d2.divideScalar(L); const r = raio(peito, d2, r1.tipo ? L + .4 : L); P1.copy(peito).addScaledVector(d2, r.t); if (i < 3) aoRaio?.(peito, d2, r.t);
+      const d = dirC.clone().add(V((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)).multiplyScalar(2 * T.abre * spread)).normalize(), o = cam.position.clone().addScaledVector(d, ini), r1 = mirado(o, d, T.alcance); P1.copy(r1.p); const d2 = P1.clone().sub(peito), L = d2.length(); d2.divideScalar(L); const r = raio(peito, d2, r1.tipo ? L + .4 : L); P1.copy(peito).addScaledVector(d2, r.t); if (i < 3) aoRaio?.(peito, d2, r.t);
       if (i % 2 === 0) { O.position.copy(P0); O.scale.set(1, 1, P0.distanceTo(P1)); O.lookAt(P1); O.updateMatrix(); tr.setMatrixAt(tk, O.matrix); tv[tk] = .06; tk = (tk + 1) % TR; tr.instanceMatrix.needsUpdate = true; }
       impacto(r, P1, d2, T.dano, T.chumbos === 1 || i < 3); if (r.tipo === 'carro') bateuCarro = r.quem; else if (r.tipo === 'alvo') alvos.bater(r.quem); else if (r.tipo === 'gente') { if (!onde.has(r.quem)) onde.set(r.quem, [P1.clone(), d2.clone()]); mortos.set(r.quem, (mortos.get(r.quem) || 0) + T.dano * (T.chumbos > 1 ? X(1.2 - r.t / 30, .25, 1) : 1)); }
     }
@@ -122,7 +126,7 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
   }
   // O que está na mira: 'gente', 'preso' (tem algo na frente do cano) ou nada
   function naMira(J) {
-    const a = naMao(); if (!a) return null; cam.getWorldDirection(dirC); const al = Math.min(ARMAS[a.id].alcance, 70), ini = Math.hypot(cam.position.x - J.x, cam.position.z - J.z) + .25, o = cam.position.clone().addScaledVector(dirC, ini), r1 = raio(o, dirC, al), q = V(J.x + (postura?.lx || 0), J.y + (postura?.peito || 1.42), J.z + (postura?.lz || 0)), d = o.addScaledVector(dirC, r1.t).sub(q), L = d.length(); d.divideScalar(L);
+    const a = naMao(); if (!a) return null; cam.getWorldDirection(dirC); const al = Math.min(ARMAS[a.id].alcance, 70), ini = Math.hypot(cam.position.x - J.x, cam.position.z - J.z) + .25, o = cam.position.clone().addScaledVector(dirC, ini), r1 = mirado(o, dirC, al), q = V(J.x + (postura?.lx || 0), J.y + (postura?.peito || 1.42), J.z + (postura?.lz || 0)), d = r1.p.clone().sub(q), L = d.length(); d.divideScalar(L);
     const r = raio(q, d, L); return r.t < L - .7 && r.t < 6 && r.tipo && r.tipo !== 'gente' ? 'preso' : r1.tipo === 'gente' || r1.tipo === 'alvo' ? 'gente' : null;
   }
   function efeitos(dt) {

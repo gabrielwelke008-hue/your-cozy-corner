@@ -1,4 +1,5 @@
 // Efeitos de imagem: névoa dourada, poças com reflexo, brilho, raios de sol, cor de cinema, poeira, grama e pássaros.
+import { altura } from './relevo.js';
 import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
 import { sorteio } from './texturas.js';
@@ -140,12 +141,13 @@ export function criarImagem(r, cena, cam, dirSol, ocultar) {
       k += mix(vec3(-.004, .006, .022), vec3(.03, .012, -.022), smoothstep(.1, .8, l)); k += noite * mix(vec3(-.012, .004, .03), vec3(.035, .008, -.02), smoothstep(.08, .6, l)); vec2 e = u - .5; k *= 1. - dot(e, e) * .55; gl_FragColor.rgb = k; }`, { b: { value: null }, g: { value: null }, fr: { value: 0 }, corre: { value: 0 }, noite: clima.noite });
   const pinta = (m, tex, dest) => { quad.material = m; m.uniforms.t.value = tex; r.setRenderTarget(dest); r.render(quad, qc); };
   const rc = new THREE.PerspectiveCamera(), d = new THREE.Vector3(), sp = new THREE.Vector3(), viés = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); let w4 = 1, h4 = 1, quadro = 0, conta = 1;
-  const o = { correr: v => fim.uniforms.corre.value = v, nivel: C.qualidade.nivel,
+  const o = { sobe: 0, correr: v => fim.uniforms.corre.value = v, nivel: C.qualidade.nivel,
     tamanho() { const q = r.getDrawingBufferSize(new THREE.Vector2()); A.setSize(q.x, q.y); w4 = Math.max(1, q.x >> 2); h4 = Math.max(1, q.y >> 2); B.forEach(x => x.setSize(w4, h4)); E.setSize(Math.max(1, Math.round(q.x * .4)), Math.max(1, Math.round(q.y * .4))); quadro = 0; },
-    desenhar() {
+    desenhar() { const y0 = cam.position.y, h = o.dentro ? 0 : altura(cam.position.x, cam.position.z) + o.sobe; cam.position.y += h; o.antes?.(h); pintar(h); cam.position.y = y0; o.depois?.(); } };
+  function pintar(h) {
       const usa = o.nivel > 1; espelho.liga.value = 0; r.shadowMap.autoUpdate = false; if (usa || (conta = (conta + 1) % 2) === 0) r.shadowMap.needsUpdate = true; // sombra a cada 2 quadros nos níveis leves
       if (usa && quadro++ % 2 === 0) { // espelho das poças, dia sim dia não
-        cam.updateMatrixWorld(); cam.getWorldDirection(d); rc.position.set(cam.position.x, -cam.position.y, cam.position.z); rc.up.set(0, -1, 0); rc.lookAt(rc.position.x + d.x, rc.position.y - d.y, rc.position.z + d.z); rc.projectionMatrix.copy(cam.projectionMatrix); rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); rc.updateMatrixWorld();
+        cam.updateMatrixWorld(); cam.getWorldDirection(d); rc.position.set(cam.position.x, 2 * h - cam.position.y, cam.position.z); rc.up.set(0, -1, 0); rc.lookAt(rc.position.x + d.x, rc.position.y - d.y, rc.position.z + d.z); rc.projectionMatrix.copy(cam.projectionMatrix); rc.projectionMatrixInverse.copy(cam.projectionMatrixInverse); rc.updateMatrixWorld();
         const viu = ocultar.map(x => x.visible); ocultar.forEach(x => x.visible = false); const s = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; espelho.tex.value = null; r.setRenderTarget(E); r.render(cena, rc); r.shadowMap.autoUpdate = s; ocultar.forEach((x, i) => x.visible = viu[i]);
         espelho.mat.value.copy(viés).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
       }
@@ -157,6 +159,6 @@ export function criarImagem(r, cena, cam, dirSol, ocultar) {
       raios.uniforms.s.value.set(sp.x * .5 + .5, sp.y * .5 + .5); if (f > .1) pinta(raios, B[0].texture, B[2]);
       for (const e of [1, 2.2]) { borra.uniforms.p.value.set(e / w4, 0); pinta(borra, B[0].texture, B[1]); borra.uniforms.p.value.set(0, e / h4); pinta(borra, B[1].texture, B[0]); }
       fim.uniforms.b.value = B[0].texture; fim.uniforms.g.value = B[2].texture; pinta(fim, A.texture, null);
-    } };
+    }
   return o;
 }

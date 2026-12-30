@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
 import { ceu, bola } from './texturas.js';
 import { clima, noChao, ORDEM } from './efeitos.js';
+import { altura } from './relevo.js';
 
 const L = C.luz, cor = c => new THREE.Color(c);
 // alto = altura do sol; aceso = janelas, letreiros e postes; noite = 0 a 1
@@ -20,7 +21,7 @@ export function criarTempo({ r, cena, sol, dirSol, postes, hora = 17.6 }) {
     fragmentShader: 'varying vec3 d; uniform sampler2D a, b; uniform float t, noite; float hs(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.y); } void main(){ vec3 n = normalize(d); vec2 u = vec2(atan(n.z, n.x) * .15915494 + .5, asin(clamp(n.y, -1., 1.)) * .31830989 + .5); gl_FragColor = vec4(mix(textureLod(a, u, 0.).rgb, textureLod(b, u, 0.).rgb, t), 1.); if (noite > .3 && n.y > .06) { vec2 q = n.xz / (n.y + .35) * 46., c = floor(q), f = fract(q) - .5; float h = hs(c + 200.); vec2 o = vec2(hs(c + 71.), hs(c + 143.)) - .5; if (h > .72) gl_FragColor.rgb += vec3(.95, .97, 1.) * smoothstep(.075, .0, length(f - o * .8)) * (h - .72) * 5. * noite * smoothstep(.06, .3, n.y); }\n#include <colorspace_fragment>\n}' });
   const domo = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), mat); domo.frustumCulled = false; domo.renderOrder = -100; cena.add(domo); cena.background = null;
   // Postes: poça de luz no chão, halo na lâmpada e algumas luzes de verdade que acompanham o jogador
-  const chao = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bola('255,190,110'), color: 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, fog: false }), postes.length), M = new THREE.Matrix4(), halo = new Float32Array(postes.length * 3);
+  const chao = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1, 4, 4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bola('255,190,110'), color: 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, fog: false }), postes.length), M = new THREE.Matrix4(), halo = new Float32Array(postes.length * 3);
   postes.forEach((p, i) => { chao.setMatrixAt(i, M.makeScale(p.r * 2, 1, p.r * 2).setPosition(p.x, p.chao + .035, p.z)); halo.set([p.x, p.k ? -40 : p.y - .1, p.z], i * 3); }); chao.computeBoundingSphere(); noChao(chao, ORDEM.luz); const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(halo, 3)); const hm = new THREE.PointsMaterial({ map: bola('255,205,140'), color: 0, size: 2.3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), halos = new THREE.Points(hg, hm); cena.add(chao, halos);
   const luzes = [...Array(C.qualidade.luzes)].map(() => { const l = new THREE.PointLight(0xffb870, 0, 17, 1.5); l.position.y = 6; cena.add(l); return { l, p: null, f: 0 }; });
   const farol = new THREE.SpotLight(0xffe6bd, 0, 55, .6, 1, 1.15); cena.add(farol, farol.target);
@@ -36,9 +37,9 @@ export function criarTempo({ r, cena, sol, dirSol, postes, hora = 17.6 }) {
         cena.fog.color.copy(F.nevoa); cena.fog.far = L.neblinaLonge * F.longe; r.toneMappingExposure = F.exp; clima.noite.value = o.noite = F.noite; clima.aceso.value = F.aceso; chao.visible = halos.visible = F.noite > .02; chao.material.color.setRGB(.62, .44, .26).multiplyScalar(F.noite); hm.color.setRGB(1, .72, .42).multiplyScalar(F.noite * .8);
       }
       if (claro > 0 && (claro -= dt) <= 0) luzes[0].l.intensity = 0;
-      for (const q of luzes) { if (claro > 0 && q === luzes[0]) continue; if (q.p) { const d = Math.hypot(q.p.x - x, q.p.z - z); if (d > 34 || o.noite < .02) q.quer = 0; else q.quer = 1; } if ((!q.p || q.f < .02 && !q.quer) && o.noite > .02) { let m = null, md = 32; for (const p of postes) { const d = Math.hypot(p.x - x, p.z - z); if (d < md && !luzes.some(k => k.p === p && k !== q)) { md = d; m = p; } } q.p = m; q.quer = m ? 1 : 0; if (m) q.l.position.set(m.x, m.y - .3, m.z); } q.f += ((q.quer || 0) - q.f) * (1 - Math.exp(-5 * dt)); q.l.intensity = q.f * o.noite * 95 * (q.p?.k || 1); }
-      farol.intensity = carro && !carro.apagado ? 150 * Math.max(o.noite, .06) : 0; if (carro) { const s = Math.sin(carro.a), c = Math.cos(carro.a); farol.position.set(carro.x + s * 1.9, carro.y + .85, carro.z + c * 1.9); farol.target.position.set(carro.x + s * 18, carro.y - .1, carro.z + c * 18); }
+      for (const q of luzes) { if (claro > 0 && q === luzes[0]) continue; if (q.p) { const d = Math.hypot(q.p.x - x, q.p.z - z); if (d > 34 || o.noite < .02) q.quer = 0; else q.quer = 1; } if ((!q.p || q.f < .02 && !q.quer) && o.noite > .02) { let m = null, md = 32; for (const p of postes) { const d = Math.hypot(p.x - x, p.z - z); if (d < md && !luzes.some(k => k.p === p && k !== q)) { md = d; m = p; } } q.p = m; q.quer = m ? 1 : 0; if (m) q.l.position.set(m.x, m.y - .3 + altura(m.x, m.z), m.z); } q.f += ((q.quer || 0) - q.f) * (1 - Math.exp(-5 * dt)); q.l.intensity = q.f * o.noite * 95 * (q.p?.k || 1); }
+      farol.intensity = carro && !carro.apagado ? 150 * Math.max(o.noite, .06) : 0; if (carro) { const s = Math.sin(carro.a), c = Math.cos(carro.a); const xa = carro.x + s * 1.9, za = carro.z + c * 1.9, xb = carro.x + s * 18, zb = carro.z + c * 18; farol.position.set(xa, carro.y + .85 + altura(xa, za), za); farol.target.position.set(xb, carro.y - .1 + altura(xb, zb), zb); }
     } };
-  o.clarao = (x, y, z) => { const q = luzes[0]; q.l.position.set(x, y, z); q.l.intensity = 26; q.p = null; q.f = 0; claro = .05; }; // clarão do tiro usa uma das luzes dos postes
+  o.clarao = (x, y, z) => { const q = luzes[0]; q.l.position.set(x, y + altura(x, z), z); q.l.intensity = 26; q.p = null; q.f = 0; claro = .05; }; // clarão do tiro usa uma das luzes dos postes
   return o;
 }
