@@ -18,6 +18,7 @@ export function criarEfeitos(cena) {
     const m = furos.pega(); (u.alvo || cena).attach(m); m.position.copy(u.fim).addScaledVector(u.n, .012); if (u.alvo) u.alvo.worldToLocal(m.position); m.rotation.set(0, 0, 0); m.lookAt(q.copy(u.fim).addScaledVector(u.n, 2)); m.scale.setScalar(1.3); m.visible = true; if (u.alvo) u.alvo.userData.g = 1; };
   return {
     clarao, balas: balas.L,
+    impacto(p, f) { fumo(p, 0xf2e6d2, .22 + f * .04, .12, .3 + f * .13, .8); for (let i = 0; i < 3 + f * 2; i++) { const a = fagulhas.pega(); a.position.copy(p); a.userData.v = new THREE.Vector3(r() * (3 + f), .6 + Math.random() * (1.5 + f * .4), r() * (3 + f)); a.userData.t = .16 + Math.random() * .12; a.visible = true; } },
     tiro(boca, fim, { forte, acerta, alvo, n, lado }) {
       clarao.position.copy(boca); clarao.material.rotation = Math.random() * 6; clarao.scale.setScalar((forte ? .62 : .5) * (.85 + Math.random() * .3)); clarao.userData.t = .07; clarao.visible = true; fumo(boca, 0xe9e9e4, .5, .1, .42, .5);
       const b = balas.pega(), u = b.userData; u.de = boca.clone(); u.fim = fim.clone(); u.l = boca.distanceTo(fim); u.k = 0; u.novo = true; u.acerta = acerta; u.alvo = alvo; u.n = n; b.lookAt(0, 0, 0); b.position.copy(boca); b.lookAt(fim); b.visible = true;

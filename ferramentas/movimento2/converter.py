@@ -14,6 +14,7 @@ CLIPES = {
     'pulo': ('Jump_1', 'ar'), 'caindo': ('Falling_Idle', 'caindo'), 'pousa': ('Falling_To_Landing', 'ar'),
     'agacha_pose': ('Crouch_Idle', 'parado'), 'agacha_anda': ('Crouched_Walking', 'ciclo'), 'desliza': ('Running_Slide', 'vai'),
     'escala': ('Sprint_To_Wall_Climb', 'sobe'), 'escada': ('Ascending_Stairs', 'escada'), 'passa': ('Jumping', 'vai'),
+    'soco_esq': ('Punching', 'vai'), 'soco_dir': ('Cross_Punch', 'vai'), 'chute': ('Strike_Foward_Jog', 'vai'), 'voadora': ('Drop_Kick', 'vai'), 'guarda': ('Fighting_Idle', 'parado'), 'apanha': ('Standing_React_Large_From_Right', 'vai'), 'apanha_baixo': ('Kick_To_The_Groin', 'vai'), 'cai': ('Shoulder_Hit_And_Fall', 'vai'), 'derrubado': ('Knocked_Down', 'vai'), 'levanta': ('Getting_Up', 'vai'),
     'rifle_parado': ('Rifle_Idle', 'parado'), 'rifle_mira': ('Rifle_Aiming_Idle', 'parado'), 'rifle_corre': ('Rifle_Run', 'ciclo'), 'rifle_corre_mira': ('Rifle_Run_1', 'ciclo'),
     'rifle_freia': ('Rifle_Run_To_Stop', 'vai'), 'recarrega': ('Reloading', 'parado'), 'recarrega_corre': ('Reload', 'parado'), 'recarrega_agacha': ('Reload_1', 'parado'),
     'pega': ('Grabbing_Pistol', 'gira'), 'pistola_pulo': ('pistol_jump', 'ar'), 'pistola_ajoelha': ('pistol_stand_to_kneel', 'parado'), 'pistola_levanta': ('pistol_kneel_to_stand', 'parado'), 'pistola_joelho': ('pistol_kneeling_idle', 'parado'),
