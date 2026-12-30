@@ -14,7 +14,7 @@ CLIPES = {
     'pulo': ('Jump_1', 'ar'), 'caindo': ('Falling_Idle', 'caindo'), 'pousa': ('Falling_To_Landing', 'ar'),
     'agacha_pose': ('Crouch_Idle', 'parado'), 'agacha_anda': ('Crouched_Walking', 'ciclo'), 'desliza': ('Running_Slide', 'vai'),
     'escala': ('Sprint_To_Wall_Climb', 'sobe'), 'escada': ('Ascending_Stairs', 'escada'), 'passa': ('Jumping', 'vai'),
-    'soco_esq': ('Punching', 'vai'), 'soco_dir': ('Cross_Punch', 'vai'), 'chute': ('Strike_Foward_Jog', 'vai'), 'voadora': ('Drop_Kick', 'vai'), 'chute_alto': ('Mma_Kick', 'vai'), 'chute_giro': ('Roundhouse_Kick', 'vai'), 'chute_frente': ('Standing_Melee_Kick', 'vai'), 'guarda': ('Fighting_Idle', 'parado'), 'apanha': ('Standing_React_Large_From_Right', 'vai'), 'apanha_baixo': ('Kick_To_The_Groin', 'vai'), 'cai': ('Shoulder_Hit_And_Fall', 'vai'), 'derrubado': ('Knocked_Down', 'vai'), 'levanta': ('Getting_Up', 'vai'), 'senta': ('Sitting_Idle', 'parado'),
+    'soco_esq': ('Punching', 'vai'), 'soco_dir': ('Cross_Punch', 'vai'), 'chute': ('Strike_Foward_Jog', 'vai'), 'voadora': ('Drop_Kick', 'vai'), 'chute_alto': ('Mma_Kick', 'vai'), 'chute_giro': ('Roundhouse_Kick', 'vai'), 'chute_frente': ('Standing_Melee_Kick', 'vai'), 'guarda': ('Fighting_Idle', 'parado'), 'apanha': ('Standing_React_Large_From_Right', 'vai'), 'apanha_baixo': ('Kick_To_The_Groin', 'vai'), 'cai': ('Shoulder_Hit_And_Fall', 'vai'), 'derrubado': ('Knocked_Down', 'vai'), 'levanta': ('Getting_Up', 'vai'), 'senta': ('Sitting_Idle', 'parado'), 'inquieto': ('Offensive_Idle', 'parado'), 'triste': ('Sad_Idle_1', 'parado'), 'chuta_chao': ('Sad_Idle', 'parado'),
     'rifle_parado': ('Rifle_Idle', 'parado'), 'rifle_mira': ('Rifle_Aiming_Idle', 'parado'), 'rifle_corre': ('Rifle_Run', 'ciclo'), 'rifle_corre_mira': ('Rifle_Run_1', 'ciclo'),
     'rifle_freia': ('Rifle_Run_To_Stop', 'vai'), 'recarrega': ('Reloading', 'parado'), 'recarrega_corre': ('Reload', 'parado'), 'recarrega_agacha': ('Reload_1', 'parado'),
     'pega': ('Grabbing_Pistol', 'gira'), 'pistola_pulo': ('pistol_jump', 'ar'), 'pistola_ajoelha': ('pistol_stand_to_kneel', 'parado'), 'pistola_levanta': ('pistol_kneel_to_stand', 'parado'), 'pistola_joelho': ('pistol_kneeling_idle', 'parado'),
@@ -89,7 +89,7 @@ for nome, (arq, tipo) in CLIPES.items():
     if tipo in ('arco', 'gira'):  # o corpo gira em volta de onde ele está
         H2 = np.stack([H[:, 0] - raiz[:, 0], H[:, 1] - raiz[:, 1], H[:, 2] - raiz[:, 2]], -1); gr = -raiz[:, 3] - (math.atan2(*c['vai']) if tipo == 'arco' and 'tras' not in nome else math.atan2(-c['vai'][0], -c['vai'][1]) if tipo == 'arco' else 0); H2 = giraY(H2, gr); gq = np.stack([0 * u, np.sin(gr / 2), 0 * u, np.cos(gr / 2)], -1)  # o passo sai reto para a frente (ou para trás); Q[:, h] = mult(gq, Q[:, h])
     if tipo in ('ciclo', 'arco', 'escada'): H2[:, [0, 2]] -= H2[:-1, [0, 2]].mean(0)
-    else: H2[:, [0, 2]] -= H2[:, [0, 2]].mean(0) if tipo == 'parado' else H2[0, [0, 2]]
+    else: H2[:, [0, 2]] -= H2[:, [0, 2]].mean(0) if tipo == 'parado' and nome not in ('inquieto', 'triste', 'chuta_chao') else H2[0, [0, 2]]
     P2 = lugares(Q, H2)
     if tipo in ('ciclo', 'arco', 'escada'):  # emenda perfeita e medidas do passo
         n = F - 1; w = np.clip(1 - (n - t) / 5, 0, 1); dH = H2[0] - H2[-1]; H2 = H2 + w[:, None] * dH

@@ -3,11 +3,13 @@ import * as THREE from 'three';
 import { GOLPES, SEQ, RAIO } from './golpes.js';
 const V = THREE.Vector3, Q = THREE.Quaternion, lim = THREE.MathUtils.clamp, S = THREE.MathUtils.smoothstep, volta = a => Math.atan2(Math.sin(a), Math.cos(a)), UP = new V(0, 1, 0);
 const VEL = { anda: 1.65, corre: 4.5, dispara: 6.3, mira: 2.5, miraLado: 2.3, miraTras: 1.95, miraCorre: 3.9, agacha: 1.45 }, G = 16, PULO = 4.2, PEGA = 40;
+// parado e sem arma por um tempo, faz uma destas sequências, uma de cada vez: [animação, nome na tela]
+const OCIO = [[['inquieto', 'Inquieto']], [['triste', 'Triste'], ['chuta_chao', 'Triste'], ['triste', 'Triste']]], ESPERA = 5;
 export class Controle {
-  constructor(corpo, mundo, armas) { Object.assign(this, { c: corpo, m: mundo, armas }); this.p = new V(0, 0, 0); this.v = new V(); this.y = 0; this.vy = 0; this.a = 0; this.w = 0; this.chao = true; this.arma = 'nada'; this.mira = false; this.agachado = false; this.rapido = false; this.ac = null; this.rec = null; this.ar = null; this.joelho = 0; this.pesoMira = 0; this.lx = this.lz = 0; this.parado = 0; this.eventos = []; this.torce = 0; this.tempo = 0; this.vAnt = new V(); this.municao = { pistola: 12, rifle: 30 }; this.nome = ''; this.passoGiro = 0; this.miraAte = 0; }
+  constructor(corpo, mundo, armas) { Object.assign(this, { c: corpo, m: mundo, armas }); this.p = new V(0, 0, 0); this.v = new V(); this.y = 0; this.vy = 0; this.a = 0; this.w = 0; this.chao = true; this.arma = 'nada'; this.mira = false; this.agachado = false; this.rapido = false; this.ac = null; this.rec = null; this.ar = null; this.joelho = 0; this.pesoMira = 0; this.lx = this.lz = 0; this.parado = 0; this.eventos = []; this.torce = 0; this.tempo = 0; this.vAnt = new V(); this.municao = { pistola: 12, rifle: 30 }; this.nome = ''; this.passoGiro = 0; this.miraAte = 0; this.oc = null; this.espera = this.vezOcio = this.voltando = 0; }
   get mirando() { return this.arma !== 'nada' && (this.mira || this.tempo < this.miraAte); }
   // animação que acontece uma vez e carrega o corpo junto
-  agir(n, o = {}) { const c = this.c.D.clipes[n]; this.ac = { n, t: (o.de || 0) / 30, fim: (o.ate || c.f - 1) / 30, p: this.p.clone(), y: this.y, a: this.a, r0: c.raiz ? c.raiz[o.de || 0] : [0, 0, 0, 0], esc: o.esc || 1, sai: o.sai, livre: o.livre || 1e9, ritmo: o.ritmo || 1, entra: o.entra ?? .15, teto: c.altura }; }
+  agir(n, o = {}) { this.oc = null; this.espera = 0; const c = this.c.D.clipes[n]; this.ac = { n, t: (o.de || 0) / 30, fim: (o.ate || c.f - 1) / 30, p: this.p.clone(), y: this.y, a: this.a, r0: c.raiz ? c.raiz[o.de || 0] : [0, 0, 0, 0], esc: o.esc || 1, sai: o.sai, livre: o.livre || 1e9, ritmo: o.ritmo || 1, entra: o.entra ?? .15, teto: c.altura }; }
   // sentar no chão: a descida é o levantar de trás para a frente; a arma fica guardada até ele se levantar
   get sentado() { return !!this.ac && this.ac.n === 'senta'; }
   sentar() {
@@ -94,6 +96,11 @@ export class Controle {
       if (!sobe) for (const n in P) { const w = P[n][0]; if (n !== 'parado' && n !== 'rifle_parado') passo += w * c.passo(n); } if (!sobe && v < 1.5) passo /= Math.max(.01, S(v, .05, 1.2)); if (this.w && v < .4 && L > .08) tempo = .12;
     }
     this.guarda = (this.guarda || 0) + ((this.arma === 'nada' && !this.agachado && !this.ar && this.tempo < (this.guardaAte || 0) ? 1 : 0) - (this.guarda || 0)) * (1 - Math.exp(-dt * 7)); if (this.guarda > .02 && !this.agachado && !this.ar) for (const [o, B] of [[P, 'parado'], [T, 'parado']]) if (o[B]) { const w = o[B][0]; o[B][0] = w * (1 - this.guarda); bota(o, 'guarda', w * this.guarda, tt); } // fica em guarda um tempinho depois da briga
+    // ocioso: qualquer comando interrompe na hora
+    if (L > .08 || v > .05 || this.arma !== 'nada' || this.agachado || this.ar || !this.chao || this.levanta || this.guarda > .02) { if (this.oc) this.vezOcio++; this.oc = null; this.espera = 0; }
+    else if (!this.oc && (this.espera += dt) > ESPERA) this.oc = { l: OCIO[this.vezOcio % OCIO.length], i: 0, t: 0 };
+    if (this.oc) { const q = this.oc; q.t += dt; if (q.t >= c.dur(q.l[q.i][0]) - (q.i === q.l.length - 1 ? .3 : 0)) { q.t -= c.dur(q.l[q.i][0]); q.i++; } if (q.i >= q.l.length) { this.oc = null; this.espera = 0; this.vezOcio++; this.voltando = .8; } else { const [n, nome] = q.l[q.i]; for (const o of [P, T]) { delete o.parado; bota(o, n, 1, q.t); } this.nome = nome; if (!q.i) tempo = tempoT = .45; } }
+    if (this.voltando > 0) { this.voltando = L > .08 ? 0 : this.voltando - dt; tempo = tempoT = .45; }
     if (this.levanta && !this.agachado && !this.ar) { for (const n in P) P[n][0] *= 1 - S(this.levanta, 0, .5); bota(P, 'escala', S(this.levanta, 0, .5), 54 / 30); for (const n in T) T[n][0] *= 1 - S(this.levanta, .1, .55); bota(T, 'escala', S(this.levanta, .1, .55), 54 / 30); }
     this.baixo = (this.baixo || 0) + (baixo - (this.baixo || 0)) * (1 - Math.exp(-dt * 9)); this.jaAgachado = this.agachado && this.joelho * 1.7 >= 1;
     if (this.rec) { const r = this.rec; r.t += dt * r.ritmo; const w = S(r.t, 0, .2); for (const n in T) T[n][0] *= 1 - w; bota(T, r.n, w, r.t); tempoT = .1; this.nome = 'Recarregando'; if (r.t >= c.dur(r.n) - .15) { this.rec = null; this.municao.rifle = 30; } if (this.arma !== 'rifle') this.rec = null; }
