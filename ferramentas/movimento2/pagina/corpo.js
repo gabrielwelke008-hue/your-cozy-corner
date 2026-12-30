@@ -26,11 +26,11 @@ export class Corpo {
     this.A = new Float32Array(this.B * 4); this.qt = new Q(); this.hq = new Q(); this.pe = [0, 0]; this.baixa = 0; this.tranco = 0; this.olha = 0; this.sola = [0, 0];
     this.o.LeftFoot.parent.updateWorldMatrix(true, false); this.mira = 0; this.apoio = 0; this.erroMira = 0;
   }
-  dur(n) { return (this.D.clipes[n].f - 1) / 30; }
+  dur(n) { const c = this.D.clipes[n]; return (c.f - 1) / (c.fps || 30); }
   passo(n) { const c = this.D.clipes[n]; return c.anda && Math.hypot(...c.anda) > .1 ? Math.hypot(c.anda[0], c.anda[2]) : c.pe ? Math.hypot(...c.pe) : 1; }
   // soma um quadro (com meio-termo entre dois) na pose
   soma(n, t, p, pernas, A, h) {
-    const D = this.D, c = D.clipes[n], ciclo = c.fase !== undefined; let f = t * 30; const m = c.f - 1; f = ciclo || c.tipo === 'parado' && c.volta !== false ? ((f % m) + m) % m : lim(f, 0, m); const a = Math.floor(f), k = f - a, i = (c.i + a), j = c.i + Math.min(m, a + 1), G = D.giro, B = this.B;
+    const D = this.D, c = D.clipes[n], ciclo = c.fase !== undefined; let f = t * (c.fps || 30); const m = c.f - 1; f = ciclo || c.tipo === 'parado' && c.volta !== false ? ((f % m) + m) % m : lim(f, 0, m); const a = Math.floor(f), k = f - a, i = (c.i + a), j = c.i + Math.min(m, a + 1), G = D.giro, B = this.B;
     for (let b = 0; b < B; b++) {
       const eh = this.perna[b]; if (eh !== pernas && b) continue; if (!b && !pernas) { this.junta(this.qt, G, i, j, k, p, 0); continue; }
       const o = b * 4, u = (i * B + b) * 4, w = (j * B + b) * 4; let x = G[u] + (G[w] - G[u]) * k, y = G[u + 1] + (G[w + 1] - G[u + 1]) * k, z = G[u + 2] + (G[w + 2] - G[u + 2]) * k, e = G[u + 3] + (G[w + 3] - G[u + 3]) * k; const s = (x * A[o] + y * A[o + 1] + z * A[o + 2] + e * A[o + 3] < 0 ? -p : p) / 32767; A[o] += x * s; A[o + 1] += y * s; A[o + 2] += z * s; A[o + 3] += e * s;
