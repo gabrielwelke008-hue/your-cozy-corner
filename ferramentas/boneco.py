@@ -307,6 +307,12 @@ def exportar(E, ms, arq, clipes):
         b = io.BytesIO(); m['atlas'].save(b, 'PNG'); g.j['images'].append({'name': m['nome'], 'mimeType': 'image/png', 'bufferView': g.vista(b.getvalue())}); g.j['textures'].append({'sampler': 0, 'source': k}); g.j['materials'].append({'name': m['nome'], 'pbrMetallicRoughness': {'baseColorTexture': {'index': k}, 'metallicFactor': 0, 'roughnessFactor': .75}, 'alphaMode': 'MASK', 'alphaCutoff': .4, 'doubleSided': True})
         a = {'POSITION': g.ac(P.astype('<f4'), 'VEC3', 34962, True), 'NORMAL': g.ac(m['N'].astype('<f4'), 'VEC3', 34962), 'TEXCOORD_0': g.ac(m['UV'].astype('<f4'), 'VEC2', 34962), 'COLOR_0': g.ac(m['C'].astype('<f4'), 'VEC3', 34962), '_PARTE': g.ac(m['PT'].astype('<f4'), 'SCALAR', 34962), 'JOINTS_0': g.ac(m['J'].astype('u1'), 'VEC4', 34962), 'WEIGHTS_0': g.ac(m['W'].astype('<f4'), 'VEC4', 34962)}
         g.j['meshes'].append({'name': m['nome'], 'primitives': [{'attributes': a, 'indices': g.ac(m['X'].astype('<u4').ravel(), 'SCALAR', 34963), 'material': k}]}); g.j['nodes'].append({'name': m['nome'], 'mesh': k, 'skin': 0}); g.j['nodes'][0]['children'].append(len(g.j['nodes']) - 1)
+    animar(g, E, J, ix, ordem, clipes)
+    for n in g.j['nodes']:
+        if not n.get('children'): n.pop('children', None)
+    g.grava(arq); print(arq, len(g.b) // 1024, 'KB cru; escala da perna', round(float(rz), 3))
+
+def animar(g, E, J, ix, ordem, clipes):
     # animações: os giros valem como estão; a altura do quadril acompanha o tamanho da perna; o pé segue a canela
     perna = lambda P: np.linalg.norm(P['UpperLeg.L'] - P['LowerLeg.L']) + np.linalg.norm(P['LowerLeg.L'] - P['Foot.L']); raizR = 'Bone' if E.sem else 'Root'; mundo = {}
     def W0(i): n = E.N[i]; M = np.eye(4); M[:3, :3] = q2m(n['r']) * np.array(n['s']); M[:3, 3] = n['t']; return W0(n['p']) @ M if n['p'] >= 0 else M
@@ -351,9 +357,6 @@ def exportar(E, ms, arq, clipes):
         poe('Body', 'translation', ts, np.array(bp))
         for l in '.L', '.R': poe('Foot' + l, 'translation', ts, np.array(fp[l])); poe('Foot' + l, 'rotation', ts, np.array(fr[l]))
         g.j['animations'].append(a)
-    for n in g.j['nodes']:
-        if not n.get('children'): n.pop('children', None)
-    g.grava(arq); print(arq, len(g.b) // 1024, 'KB cru; escala da perna', round(float(rz), 3))
 
 if __name__ == '__main__':
     E = Esqueleto(sys.argv[2]); R = json.load(open(sys.argv[4])); exportar(E, [montar(E, r) for r in R['bonecos']], sys.argv[3], R['clipes'])

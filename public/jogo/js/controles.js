@@ -8,7 +8,7 @@ export function criarControles(area) {
   let joy = null, cam = null, toqueMapa = null;
   const zera = () => { joy = null; e.jx = e.jy = 0; pino.style.transform = ''; base.style.left = base.style.top = ''; }; zera();
   area.addEventListener('pointerdown', p => {
-    const t = ponto(p); { const m = $('radar'), h = palco.clientHeight; if (m.offsetParent !== null || m.offsetWidth) { if (t.x < 12 + 172 && t.y > h - 142) { toqueMapa = { id: p.pointerId, x: t.x, y: t.y, t: performance.now() }; if (p.pointerType === 'mouse' && !document.pointerLockElement) return; } } } // toque curto no mapa abre o mapa; arrastar anda
+    const t = ponto(p); { const m = $('radar'), h = palco.clientHeight; if (m.offsetParent !== null || m.offsetWidth) { if (t.x < 12 + 124 && t.y > h - 108) { toqueMapa = { id: p.pointerId, x: t.x, y: t.y, t: performance.now() }; if (p.pointerType === 'mouse' && !document.pointerLockElement) return; } } } // toque curto no mapa abre o mapa; arrastar anda
     try { area.setPointerCapture(p.pointerId); } catch {}
     if (p.pointerType === 'mouse' && !document.pointerLockElement) { try { area.requestPointerLock?.()?.catch?.(() => {}); } catch {} }
     if (p.pointerType !== 'mouse' && t.x < palco.clientWidth * .5 && !joy) { joy = { id: p.pointerId, x: t.x, y: t.y }; base.style.left = t.x + 'px'; base.style.top = t.y + 'px'; }

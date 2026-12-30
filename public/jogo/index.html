@@ -16,9 +16,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d98a55;color:#fff8ea;
 #jogo{position:fixed;inset:0;touch-action:none}
 canvas{display:block}
 #jogo>canvas{width:100%;height:100%}
-#radar{position:fixed;left:12px;bottom:10px;width:172px;height:132px;pointer-events:none}
+#radar{position:fixed;left:12px;bottom:10px;width:114px;height:86px;pointer-events:none}
 #radar:focus-visible{outline:3px solid #fff}
-#base{position:fixed;width:124px;height:124px;margin:-62px;border-radius:50%;background:#17120e55;border:2px solid #fff8ea88;pointer-events:none;left:262px;top:calc(100% - 92px)}
+#base{position:fixed;width:124px;height:124px;margin:-62px;border-radius:50%;background:#17120e55;border:2px solid #fff8ea88;pointer-events:none;left:206px;top:calc(100% - 92px)}
 #pino{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff8eacc}
 .bt{position:fixed;border:2px solid #fff8ea99;border-radius:50%;background:#17120e77;color:#fff8ea;font:inherit;touch-action:none;padding:0}
 .bt.on{background:#e2502f}
@@ -33,7 +33,7 @@ canvas{display:block}
 #status .din{display:flex;align-items:center;justify-content:flex-end;gap:7px;font:700 23px/1.12 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.02em}#status .din b{font:inherit}#status .din svg{width:16px;height:16px}#status .din.c svg{fill:#a48bff}#status .din.d svg{fill:#7fd68a}
 #barras{position:fixed;left:14px;top:14px;display:grid;gap:4px;pointer-events:none}#barras div{display:flex;align-items:center;gap:6px}#barras svg{width:14px;height:14px;padding:2px;border-radius:50%;background:#0d0d10cc;box-sizing:content-box}
 #barras i{position:relative;display:block;height:8px;background:#0d0d1099;box-shadow:0 0 0 1px #0006}#barras u{display:block;height:100%}#barras .s i{width:132px}#barras .e i{width:108px}#barras .f i{width:92px}#barras .s svg{fill:#f7a8bd}#barras .s u{background:#f7a8bd}#barras .e svg{fill:#7fe3c4}#barras .e u{background:#7fe3c4}#barras .f svg{fill:#a48bff}#barras .f u{background:#a48bff}#barras .pouco u{background:#ff5a4a}#barras em{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(115deg,#0009 0 3px,#fff3 3px 5px)}
-.ic{width:44px;height:44px;top:84px;border-radius:12px}.ic svg{fill:currentColor!important;stroke:none!important}#ajustes{left:14px}#bolsa{left:66px}#palco:not(.ajustando) #som,#palco:not(.ajustando) #graf,#palco:not(.ajustando) #hora{display:none}
+.ic{width:44px;height:44px;top:84px;border-radius:12px}.ic svg{fill:currentColor!important;stroke:none!important}#ajustes{left:14px}#bolsa{left:66px}#visual{left:16px;top:188px;width:auto;height:44px;border-radius:22px;padding:0 16px}#palco:not(.ajustando) #visual,#palco:not(.ajustando) #som,#palco:not(.ajustando) #graf,#palco:not(.ajustando) #hora{display:none}
 #focar{right:162px;bottom:150px;width:56px;height:56px}#focar svg{fill:#c9b8ff;stroke:none}#focar.on{background:#6a4fd0}.dirigindo #focar{right:30px;bottom:auto;top:122px}#roxo{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(ellipse at center,transparent 38%,#4b2fb0aa)}.focando #roxo{opacity:1}
 #roda{position:fixed;inset:0;background:#0b0c12a6;-webkit-backdrop-filter:blur(7px) saturate(.8);backdrop-filter:blur(7px) saturate(.8);touch-action:manipulation;font-family:'Barlow Condensed',Barlow,sans-serif;z-index:2}.naroda .bt,.naroda #radar,.naroda #base,.naroda #mira,.naroda #muni,.naroda #giro,.naroda #dica{display:none!important}.naroda #barras,.naroda #status{z-index:3}
 #rabas{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex}#rabas button{font:700 17px/1 'Barlow Condensed',Barlow,sans-serif;letter-spacing:.04em;border:0;background:none;color:#fff;height:44px;padding:0 4px;cursor:pointer}#rabas span{display:block;padding:5px 9px;background:#0007}#rabas [aria-pressed=true] span{background:#fff;color:#111}
@@ -63,6 +63,13 @@ canvas{display:block}
 .bt svg{display:block;width:62%;height:62%;margin:auto;pointer-events:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.bt svg .c{fill:currentColor;stroke:none}
 .dirigindo #agacha,.dirigindo #fogo{display:none!important}
 .dirigindo #arma,.dirigindo #recarga,.dirigindo #mirar,.dirigindo #mira{display:none}
+#provador{position:fixed;inset:0;z-index:3;touch-action:none}#provador[hidden]{display:none}#pvgira{position:absolute;inset:0;cursor:grab;touch-action:none}
+#pvlado{position:absolute;right:0;top:0;bottom:0;width:47%;display:flex;flex-direction:column;gap:8px;padding:12px max(14px,env(safe-area-inset-right)) 12px 14px;background:linear-gradient(90deg,#120e1a00,#120e1ad9 9%,#120e1af2);touch-action:manipulation;color:#fff8ea}
+#pvlado header{display:flex;align-items:center;gap:12px}#pvlado h2{font:400 24px/1 Anton,Impact,sans-serif;margin:0}#pvdin{margin-left:auto;font:700 21px/1 'Barlow Condensed',sans-serif;color:#7fe3a0}#pvlado button{font:inherit;color:inherit;border:0;cursor:pointer}#pvlado button:focus-visible{outline:3px solid #fff}#pvlado #pvfecha,#pvlado #pvcompra{background:#e2502f;border-radius:10px;min-height:44px;padding:0 16px}#pvlado #pvcompra:disabled{background:#4a3e4e;color:#d8cbd8}#pvcompra[hidden]{display:none}
+#pvabas{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:none}#pvlado #pvabas button{flex:none;min-height:44px;padding:0 11px;background:#fff1;border-radius:8px;font-weight:600}#pvlado #pvabas .on{background:#fff8ea;color:#1b1420}
+#pvlista{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:7px;align-content:start}#pvlado #pvlista button{display:grid;grid-template-columns:26px 1fr;column-gap:9px;align-items:center;text-align:left;min-height:52px;padding:6px 9px;background:#fff1;border-radius:10px;border:2px solid transparent}#pvlado #pvlista .usa{border-color:#fff8ea;background:#fff3}#pvlista i{width:22px;height:22px;border-radius:50%;border:2px solid #fff9;grid-row:1/3}#pvlista span{font-size:15px;line-height:1.15;font-weight:600;align-self:end}#pvlista small{font-size:13px;color:#dccfe0;align-self:start}#pvlista small:empty{display:none}#pvlista span:has(+small:empty){grid-row:1/3;align-self:center}
+.provando .bt,.provando #radar,.provando #base,.provando #mira,.provando #muni,.provando #giro,.provando #dica,.provando #barras,.provando #status,.provando #acao{display:none!important}
+@media (max-aspect-ratio:1/1){#palco:not(.virado) #pvlado{width:100%;top:46%;background:#120e1af2}}
 #painel{position:fixed;inset:0;display:grid;place-items:center;background:#17120e99;padding:10px;touch-action:manipulation}
 #painel>div{width:min(720px,100%);max-height:100%;overflow:auto;background:#2a211b;border-radius:14px;padding:14px 16px 16px}
 #painel header{display:flex;align-items:center;gap:14px;margin-bottom:10px}#painel h2{font:400 26px/1.1 Anton,Impact,sans-serif;margin:0}#pdin{margin-left:auto;font:400 22px/1 Anton,Impact,sans-serif;color:#f0b13c}
@@ -93,10 +100,10 @@ canvas{display:block}
 <body>
 <div id="palco">
 <div id="jogo"></div>
-<canvas id="radar" width="344" height="264" role="button" tabindex="0" aria-label="Abrir o mapa"></canvas>
+<canvas id="radar" width="228" height="172" role="button" tabindex="0" aria-label="Abrir o mapa"></canvas>
 <div id="dica"></div>
 <div id="base"><div id="pino"></div></div>
-<button class="bt" id="som">Som</button>
+<button class="bt" id="visual">Visual</button><button class="bt" id="som">Som</button>
 <div id="barras"><div class="s" id="bs"><i><u id="saude"></u></i></div><div class="e" id="be"><i><u id="energia"></u><em id="semfome"></em></i></div><div class="f" id="bf"><i><u id="foco"></u></i></div></div>
 <button class="bt ic" id="ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 6h16v2.500H4zM4 11h16v2.500H4zM4 16h16v2.500H4z"/></svg></button><button class="bt ic" id="bolsa" aria-label="Armas e itens"></button>
 <div id="roxo"></div>
@@ -126,6 +133,7 @@ canvas{display:block}
 <button class="bt" id="pular">Pular</button>
 <div id="mapa" hidden role="dialog" aria-label="Mapa da cidade"><canvas id="mapac"></canvas><div id="mfiltros"></div><div id="mdir"><button id="mfecha">Fechar</button><button id="mlimpa" hidden>Tirar destino</button><button id="mmais" aria-label="Aproximar">+</button><button id="mmenos" aria-label="Afastar">−</button></div><p id="mdica">Toque em um lugar para marcar o destino</p><p id="mcred">Movimento: 100STYLE, de Ian Mason (CC BY 4.0, adaptado) e CMU Mocap</p></div>
 <div id="roda" hidden role="dialog" aria-label="Armas e itens"><div id="rlugares"></div><div id="rcentro"></div><div id="rabas"><button id="rarmas"><span>ARMAS</span></button><button id="ritens"><span>ITENS</span></button></div><button id="rfecha">Fechar</button></div>
+<div id="provador" hidden role="dialog" aria-label="Visual do personagem"><div id="pvgira" aria-label="Arraste para girar"></div><div id="pvlado"><header><h2 id="pvtit"></h2><span id="pvdin"></span><button id="pvfecha">Pronto</button></header><nav id="pvabas"></nav><div id="pvlista"></div><button id="pvcompra" hidden></button></div></div>
 <div id="painel" hidden><div role="dialog" aria-labelledby="ptit"><header><h2 id="ptit"></h2><span id="pdin"></span><button id="pfecha">Fechar</button></header><div id="itens"></div></div></div>
 <div id="fim" role="status"><h2 id="fimt"></h2><p id="fimp"></p></div>
 <div id="capa"><h1>Jogo do bairro</h1><p id="msg">Carregando o bairro</p><div id="barra"><i></i></div></div>

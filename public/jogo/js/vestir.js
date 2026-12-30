@@ -12,8 +12,11 @@ const caveira = () => tela(256, 256, g => {
 });
 
 export function criarVestir(heroi, luzI) {
-  const m = heroi.malha, a = m.geometry.attributes, N = a.position.count, nomes = m.skeleton.bones.map(b => b.name), idx = m.geometry.index, dono = new Array(N), parte = new Uint8Array(N);
-  for (let i = 0; i < N; i++) { let k = 0; for (let j = 1; j < 4; j++) if (a.skinWeight.getComponent(i, j) > a.skinWeight.getComponent(i, k)) k = j; dono[i] = nomes[a.skinIndex.getComponent(i, k)]; parte[i] = Math.round(a._parte.getX(i)); }
+  const m = heroi.malha, nomes = m.skeleton.bones.map(b => b.name), C = heroi.corpo.pecas, fontes = [C.corpo, C.camiseta], N0 = C.corpo.geometry.attributes.position.count, N = N0 + C.camiseta.geometry.attributes.position.count, dono = new Array(N), parte = new Uint8Array(N), E = .9716, D = [0, .9086, .0687];
+  // molde: pele (parte 0) e camiseta (parte 1) juntas, na medida em que as peças foram desenhadas
+  const a = { position: new THREE.BufferAttribute(new Float32Array(N * 3), 3), normal: new THREE.BufferAttribute(new Float32Array(N * 3), 3), skinIndex: new THREE.BufferAttribute(new Uint16Array(N * 4), 4), skinWeight: new THREE.BufferAttribute(new Float32Array(N * 4), 4) }, lista = []; let q0 = 0;
+  fontes.forEach((f, p) => { const g = f.geometry, t = g.attributes, [si, sw] = g.userData.de; for (let i = 0; i < t.position.count; i++) { const o = q0 + i; a.position.setXYZ(o, (t.position.getX(i) - D[0]) / E, (t.position.getY(i) - D[1]) / E, (t.position.getZ(i) - D[2]) / E); a.normal.setXYZ(o, t.normal.getX(i), t.normal.getY(i), t.normal.getZ(i)); let k = 0; for (let j = 0; j < 4; j++) { a.skinIndex.setComponent(o, j, t.skinIndex.getComponent(i, j)); a.skinWeight.setComponent(o, j, t.skinWeight.getComponent(i, j)); if (sw.getComponent(i, j) > sw.getComponent(i, k)) k = j; } dono[o] = nomes[si.getComponent(i, k)]; parte[o] = p; } for (let i = 0; i < g.index.count; i++) lista.push(q0 + g.index.getX(i)); q0 += t.position.count; });
+  const idx = { count: lista.length, getX: i => lista[i] };
   const osso = n => nomes.indexOf(n), braco = i => parte[i] === 0 && /^(Upper|Lower)Arm/.test(dono[i]) && Math.abs(a.position.getX(i)) < .772;
 
   // copia os triângulos escolhidos, empurrando cada ponto para fora
@@ -23,12 +26,12 @@ export function criarVestir(heroi, luzI) {
     P.forEach((i, k) => { v.fromBufferAttribute(a.position, i); w.fromBufferAttribute(a.normal, i).normalize(); move(v, w, i); p.set([v.x, v.y, v.z], k * 3); n.set([w.x, w.y, w.z], k * 3); for (let j = 0; j < 4; j++) { si[k * 4 + j] = a.skinIndex.getComponent(i, j); sw[k * 4 + j] = a.skinWeight.getComponent(i, j); } });
     return geo(p, n, si, sw, I);
   }
-  const geo = (p, n, si, sw, I) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setIndex(I); return g; };
+  const geo = (p, n, si, sw, I) => { const g = new THREE.BufferGeometry(); for (let i = 0; i < p.length; i++) p[i] = p[i] * E + D[i % 3]; g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setIndex(I); return g; };
   // tecido: o desenho (furos, costuras, bolso) sai da posição do ponto no corpo em pé
   function tecido(corte, uni = {}) {
     const q = new THREE.MeshStandardMaterial({ roughness: .94, envMapIntensity: .55, side: THREE.DoubleSide });
     luzInterna(q, luzI); const antes = q.onBeforeCompile;
-    q.onBeforeCompile = (s, r) => { antes.call(q, s, r); Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB; uniform sampler2D pano; uniform float usaPano;\nfloat risco(float d, float l) { return 1. - smoothstep(l * .4, l, abs(d)); }').replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 b = vB; float ax = abs(b.x);\n' + corte + '\n}'); };
+    q.onBeforeCompile = (s, r) => { antes.call(q, s, r); Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = (position - vec3(0., .9086, .0687)) / .9716;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB; uniform sampler2D pano; uniform float usaPano;\nfloat risco(float d, float l) { return 1. - smoothstep(l * .4, l, abs(d)); }').replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 b = vB; float ax = abs(b.x);\n' + corte + '\n}'); };
     q.customProgramCacheKey = () => corte; return q;
   }
   function peca(g, mat) { const s = new THREE.SkinnedMesh(g, mat); s.frustumCulled = false; s.castShadow = s.receiveShadow = true; s.visible = false; m.parent.add(s); s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); s.bind(m.skeleton, m.bindMatrix); return s; }
@@ -62,11 +65,9 @@ export function criarVestir(heroi, luzI) {
   colete.material.color.set(0x23272b);
   pano.value = caveira();
 
-  // o que fica escondido debaixo da peça sai do desenho, para nada furar o pano
-  const listas = {}; function corpo(chave, some) { if (!listas[chave]) { const l = []; for (let t = 0; t < idx.count; t += 3) { const q = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)]; if (!q.every(some)) l.push(...q); } listas[chave] = chave === '00' ? idx : new THREE.BufferAttribute(new (N > 65535 ? Uint32Array : Uint16Array)(l), 1); } if (m.geometry.index !== listas[chave]) m.geometry.setIndex(listas[chave]); }
   const o = { mascara, moletom, capuz, colete, por({ mascara: k, moletom: t, colete: c }) {
     mascara.visible = !!k; if (k) { mascara.material.color.set(k.cor); usaPano.value = k.caveira ? 1 : 0; } moletom.visible = capuz.visible = !!t; if (t) moletom.material.color.set(t.cor); colete.visible = !!c; const f = t ? 1.018 : 1; colete.scale.set(m.scale.x * f, m.scale.y, m.scale.z * f);
-    corpo((k ? 1 : 0) + '' + (t ? 1 : 0), i => !!k && parte[i] === 4 || !!t && (parte[i] === 1 || braco(i)));
+    heroi.corpo.cobrir({ camisa: !!t, capuz: !!t, cabelo: !!k, chave: t ? 'm' : '', some: t ? i => braco(i) : null }); // o que fica debaixo da peça sai do desenho
   } };
   return o;
 }

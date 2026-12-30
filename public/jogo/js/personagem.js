@@ -7,6 +7,8 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { CONFIG } from './config.js';
 import { foto, misturar, Queda } from './queda.js';
 import { Movimento } from './movimento.js';
+import { porApoio } from './apoio.js';
+import { criarCorpo } from './corpo.js';
 
 const carregador = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 export const carregar = url => carregador.loadAsync(url);
@@ -22,7 +24,7 @@ export function tingir(malha, cores) {
 export function preparar(raiz, nome, cores = {}) {
   const ms = []; raiz.traverse(m => { if (m.isSkinnedMesh) ms.push(m); }); const usa = nome ? ms.find(m => m.name === nome) : ms[0], longe = ms.find(m => m.name === usa.name + '_longe'); for (const m of ms) if (m !== usa && m !== longe) m.removeFromParent();
   for (const m of [usa, longe]) { if (!m) continue; const g = new THREE.BufferGeometry(), o = m.geometry; for (const k in o.attributes) g.setAttribute(k, o.attributes[k]); const c = o.attributes.color, f = new Float32Array(c.count * 3); for (let i = 0; i < c.count; i++) { f[i * 3] = c.getX(i); f[i * 3 + 1] = c.getY(i); f[i * 3 + 2] = c.getZ(i); } g.setAttribute('color', new THREE.BufferAttribute(f, 3)); g.setIndex(o.index); m.geometry = g; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.material.vertexColors = true; m.material.roughness = .74; m.material.side = THREE.FrontSide; m.material.envMapIntensity = .8; }
-  if (longe) { longe.visible = false; longe.castShadow = false; usa.userData.longe = longe; } tingir(usa, cores); return usa;
+  if (longe) { longe.visible = false; longe.castShadow = false; usa.userData.longe = longe; } porApoio(usa); tingir(usa, cores); return usa;
 }
 
 // Gira um osso até ele apontar para o filho na direção dada (no mundo).
@@ -42,8 +44,7 @@ export function criarAtendente(gltf, camisa, corpo = 'h2') {
 export class Personagem {
   constructor(gltf, gravado) {
     const C = CONFIG.jogador; this.grupo = new THREE.Group(); this.grupo.rotation.order = 'YXZ'; this.modelo = gltf.scene; this.grupo.add(this.modelo);
-    this.malha = preparar(this.modelo, null, C.cores);
-    const cx = new THREE.Box3().setFromObject(this.modelo, true); this.modelo.scale.multiplyScalar(C.altura / (cx.max.y - cx.min.y));
+    this.corpo = criarCorpo(this.modelo); this.malha = this.corpo.malha; this.modelo.scale.multiplyScalar(C.altura / 1.82);
     this.mixer = new THREE.AnimationMixer(this.modelo);
     const acao = n => this.mixer.clipAction(gltf.animations.find(a => a.name.endsWith('|' + n)));
     this.a = { parado: acao('Idle_Neutral'), andar: acao('Walk'), correr: acao('Run') };
@@ -53,8 +54,7 @@ export class Personagem {
     this.mov = new Movimento(gravado, this.osso, this.modelo); this.dedos = null; this.quer = { x: 0, z: 0, a: 0 };
     this.peso = { andar: 0, correr: 0 }; this.ar = 0; this.cai = 0; this.pouso = 0; this.giroSuave = 0; this.fase = 0;
   }
-  // Troca a cor das roupas: { parte: cor }
-  vestir(cores) { tingir(this.malha, cores); }
+  vestir(q) { this.corpo.vestir(q); }
   soco() { return this.mov.soco(); }
 
   // Leva a mão até um ponto do mundo, dobrando o cotovelo (peso 0 a 1).

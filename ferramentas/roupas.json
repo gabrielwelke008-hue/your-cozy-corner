@@ -1,0 +1,219 @@
+{
+ "corpo": {
+  "nome": "heroi",
+  "sexo": "male",
+  "etnia": {
+   "caucasian": 0.88,
+   "african": 0.12
+  },
+  "musculo": 0.66,
+  "peso": 0.42,
+  "altura": 1.8,
+  "pele": {
+   "young_caucasian_male": 1
+  },
+  "barba": 0.3,
+  "olhos": "darkbrown",
+  "sobrancelha": "eyebrow008",
+  "formas": {
+   "torso/torso-vshape-incr": 0.55,
+   "torso/torso-muscle-dorsi-incr": 0.3,
+   "torso/torso-muscle-pectoral-incr": 0.35,
+   "torso/torso-scale-horiz-incr": 0.18,
+   "stomach/stomach-tone-incr": 0.6,
+   "hip/hip-scale-horiz-decr": 0.22,
+   "buttocks/buttocks-volume-incr": 0.3,
+   "neck/neck-scale-horiz-incr": 0.25,
+   "neck/neck-scale-depth-incr": 0.2,
+   "head/head-scale-horiz-decr": 0.2,
+   "head/head-oval": 0.35,
+   "chin/chin-bones-incr": 0.5,
+   "chin/chin-width-incr": 0.35,
+   "cheek/l-cheek-bones-incr": 0.35,
+   "cheek/r-cheek-bones-incr": 0.35,
+   "cheek/l-cheek-volume-decr": 0.25,
+   "cheek/r-cheek-volume-decr": 0.25,
+   "armslegs/l-upperarm-shoulder-muscle-incr": 0.45,
+   "armslegs/l-upperarm-muscle-incr": 0.45,
+   "armslegs/l-lowerarm-muscle-incr": 0.5,
+   "armslegs/l-upperleg-muscle-incr": 0.45,
+   "armslegs/l-lowerleg-muscle-incr": 0.4,
+   "armslegs/l-hand-scale-incr": 0.12,
+   "armslegs/r-upperarm-shoulder-muscle-incr": 0.45,
+   "armslegs/r-upperarm-muscle-incr": 0.45,
+   "armslegs/r-lowerarm-muscle-incr": 0.5,
+   "armslegs/r-upperleg-muscle-incr": 0.45,
+   "armslegs/r-lowerleg-muscle-incr": 0.4,
+   "armslegs/r-hand-scale-incr": 0.12,
+   "armslegs/l-upperleg-scale-horiz-incr": 0.12,
+   "armslegs/l-upperleg-scale-depth-incr": 0.12,
+   "armslegs/l-lowerleg-scale-horiz-incr": 0.1,
+   "armslegs/l-lowerleg-scale-depth-incr": 0.1,
+   "armslegs/r-upperleg-scale-horiz-incr": 0.12,
+   "armslegs/r-upperleg-scale-depth-incr": 0.12,
+   "armslegs/r-lowerleg-scale-horiz-incr": 0.1,
+   "armslegs/r-lowerleg-scale-depth-incr": 0.1
+  },
+  "nasce": "culturalibre_hair_02",
+  "tam": 2048,
+  "tri": 9000
+ },
+ "pecas": [
+  {
+   "nome": "camiseta",
+   "tipo": "camisa",
+   "de": "male_casualsuit06",
+   "lisa": 1,
+   "base": 1,
+   "tri": 3000,
+   "folga": 0.02
+  },
+  {
+   "nome": "jeans",
+   "tipo": "calca",
+   "de": "male_casualsuit06",
+   "cinza": 1.15,
+   "base": 1,
+   "tri": 1712
+  },
+  {
+   "nome": "tenis",
+   "tipo": "sapato",
+   "de": "shoes05",
+   "base": 1,
+   "tri": 1500,
+   "tam": 512
+  },
+  {
+   "nome": "franja",
+   "tipo": "cabelo",
+   "de": "short02",
+   "base": 1,
+   "tri": 3400
+  },
+  {
+   "nome": "time",
+   "tipo": "camisa",
+   "de": "male_casualsuit04",
+   "time": [
+    [
+     238,
+     196,
+     40
+    ],
+    [
+     24,
+     112,
+     58
+    ]
+   ],
+   "tri": 1600,
+   "folga": 0.02
+  },
+  {
+   "nome": "regata",
+   "tipo": "camisa",
+   "de": "male_casualsuit06",
+   "lisa": 1,
+   "regata": 0.25,
+   "tri": 2400,
+   "folga": 0.02
+  },
+  {
+   "nome": "manga",
+   "tipo": "camisa",
+   "de": "male_casualsuit02",
+   "lisa": 1,
+   "tri": 2400,
+   "folga": 0.02
+  },
+  {
+   "nome": "botao",
+   "tipo": "camisa",
+   "de": "male_casualsuit03",
+   "tri": 3000
+  },
+  {
+   "nome": "jaqueta",
+   "tipo": "camisa",
+   "de": "male_casualsuit05",
+   "tri": 4300
+  },
+  {
+   "nome": "paleto",
+   "tipo": "camisa",
+   "de": "male_elegantsuit01",
+   "tri": 5000
+  },
+  {
+   "nome": "macacao",
+   "tipo": "camisa",
+   "de": "male_worksuit01",
+   "inteiro": 1,
+   "tri": 5000
+  },
+  {
+   "nome": "social",
+   "tipo": "calca",
+   "de": "male_elegantsuit01",
+   "tri": 2000
+  },
+  {
+   "nome": "bermuda",
+   "tipo": "calca",
+   "de": "male_casualsuit06",
+   "cinza": 1.15,
+   "corta": 0.12,
+   "tri": 1400
+  },
+  {
+   "nome": "bota",
+   "tipo": "sapato",
+   "de": "shoes01",
+   "tri": 1500,
+   "tam": 512
+  },
+  {
+   "nome": "sapato",
+   "tipo": "sapato",
+   "de": "shoes04",
+   "tri": 1800,
+   "tam": 512
+  },
+  {
+   "nome": "curto",
+   "tipo": "cabelo",
+   "de": "short01",
+   "tri": 3400
+  },
+  {
+   "nome": "lado",
+   "tipo": "cabelo",
+   "de": "culturalibre_hair_02",
+   "tri": 3400
+  },
+  {
+   "nome": "tras",
+   "tipo": "cabelo",
+   "de": "short04",
+   "tri": 1050
+  },
+  {
+   "nome": "black",
+   "tipo": "cabelo",
+   "de": "afro01",
+   "tri": 2192
+  },
+  {
+   "nome": "rabo",
+   "tipo": "cabelo",
+   "de": "ponytail01",
+   "tri": 4000
+  }
+ ],
+ "clipes": {
+  "Idle_Neutral": "Idle_Neutral",
+  "Walk": "Walk",
+  "Run": "Run"
+ }
+}
