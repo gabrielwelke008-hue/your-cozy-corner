@@ -29,6 +29,18 @@ function manchas(g, w, h, n, cor, r0, r1) {
   }
 }
 
+// Relevo: transforma um desenho em tons de cinza (claro = alto) em normal map.
+function relevo(n, forca, desenha) {
+  const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); desenha(g, n);
+  const s = g.getImageData(0, 0, n, n).data, o = g.createImageData(n, n), h = (x, y) => s[(((y + n) % n) * n + (x + n) % n) * 4] / 255;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = (h(x - 1, y) - h(x + 1, y)) * forca, b = (h(x, y + 1) - h(x, y - 1)) * forca, l = Math.hypot(a, b, 1), i = (y * n + x) * 4; o.data[i] = (a / l * .5 + .5) * 255; o.data[i + 1] = (b / l * .5 + .5) * 255; o.data[i + 2] = (1 / l * .5 + .5) * 255; o.data[i + 3] = 255; }
+  g.putImageData(o, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+export const relevoAsfalto = () => relevo(512, 1.6, (g, n) => { g.fillStyle = '#888'; g.fillRect(0, 0, n, n); manchas(g, n, n, 40, 'rgba(40,40,40,0.25)', 20, 80); granulado(g, n, n, 150); });
+export const relevoCalcada = () => relevo(512, 3, (g, n) => { g.fillStyle = '#aaa'; g.fillRect(0, 0, n, n); granulado(g, n, n, 28); g.fillStyle = '#222'; for (const p of [0, 256]) { g.fillRect(p, 0, 5, n); g.fillRect(0, p, n, 5); } });
+export const degrade = () => tela(4, 64, (g) => { const q = g.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(.6, 'rgba(0,0,0,.18)'); q.addColorStop(1, 'rgba(0,0,0,.62)'); g.clearRect(0, 0, 4, 64); g.fillStyle = q; g.fillRect(0, 0, 4, 64); });
+export const bola = (c = '0,0,0') => tela(64, 64, (g) => { const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, `rgba(${c},.85)`); q.addColorStop(.5, `rgba(${c},.5)`); q.addColorStop(1, `rgba(${c},0)`); g.clearRect(0, 0, 64, 64); g.fillStyle = q; g.fillRect(0, 0, 64, 64); });
+
 export const asfalto = () => tela(1024, 1024, (g, w, h) => {
   g.fillStyle = '#67635f'; g.fillRect(0, 0, w, h);
   manchas(g, w, h, 40, 'rgba(35,32,30,0.22)', 40, 190); manchas(g, w, h, 30, 'rgba(160,150,138,0.16)', 40, 200);
@@ -84,7 +96,11 @@ export function fachada(cor, estilo) {
     }
   });
   const rough = tela(256, 256, (g) => { g.fillStyle = 'rgb(0,235,0)'; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgb(0,30,0)'; for (const [x, y, a, b] of J) g.fillRect(x / 4, y / 4, a / 4, b / 4); }, false);
-  return { map, rough };
+  const luz = tela(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); for (const [x, y, a, b] of J) { const q = g.createLinearGradient(0, y / 4, 0, (y + b) / 4); q.addColorStop(0, '#ffd08a'); q.addColorStop(1, '#d9822f'); g.fillStyle = q; g.fillRect(x / 4, y / 4, a / 4, b / 4); g.fillStyle = '#1a0f06'; g.fillRect((x + a / 2) / 4 - 1, y / 4, 2.5, b / 4); g.fillRect(x / 4, (y + b * .42) / 4, a / 4, 2); } });
+  const nor = relevo(512, estilo === 'tijolo' ? 2.6 : 2, (g, n) => {
+    g.fillStyle = '#b0b0b0'; g.fillRect(0, 0, n, n); if (estilo === 'tijolo') { g.fillStyle = '#555'; for (let y = 0, k = 0; y < n; y += 8, k++) { g.fillRect(0, y, n, 1.6); for (let x = -(k % 2) * 12; x < n; x += 24) g.fillRect(x, y, 1.6, 8); } } granulado(g, n, n, 22);
+    g.fillStyle = '#fff'; for (const y of [0, 256]) g.fillRect(0, y, n, 7); for (const [x, y, a, b] of J) { g.fillStyle = '#fff'; g.fillRect(x / 2 - 7, y / 2 - 7, a / 2 + 14, b / 2 + 14); g.fillRect(x / 2 - 12, (y + b) / 2 + 6, a / 2 + 24, 8); g.fillStyle = '#333'; g.fillRect(x / 2, y / 2, a / 2, b / 2); } });
+  return { map, rough, luz, nor };
 }
 
 // Atlas de lojas: 8 frentes, 2 colunas x 4 linhas.
@@ -108,6 +124,8 @@ export const lojas = () => tela(2048, 2048, (g) => {
   function porta(g, x) { g.fillStyle = '#2e241c'; g.fillRect(x, 164, 204, 348); g.fillStyle = '#54666e'; g.fillRect(x + 22, 186, 160, 220); g.fillStyle = '#d6b46a'; g.fillRect(x + 164, 420, 12, 40); }
 });
 
+export const lojasAcesas = () => tela(1024, 1024, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); LOJAS.forEach(([nome, , letra], n) => { g.save(); g.translate((n % 2) * 512, (n >> 1) * 256); g.fillStyle = letra; g.globalAlpha = .55; g.font = '46px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nome, 256, 37.5); g.globalAlpha = 1; if (nome !== 'OFICINA') for (const x of [26, 333]) { const q = g.createLinearGradient(0, 88, 0, 221); q.addColorStop(0, '#ffcf85'); q.addColorStop(1, '#6b3a14'); g.fillStyle = q; g.fillRect(x, 88, 153, 133); g.fillStyle = 'rgba(20,8,0,.7)'; for (let i = 0; i < 9; i++) { const b = 14 + (i * 37 + n * 13) % 34; g.fillRect(x + 7 + i * 16, 221 - b, 12, b); } } g.restore(); }); });
+
 export const folha = () => tela(128, 512, (g, w, h) => {
   g.clearRect(0, 0, w, h);
   for (let y = 12; y < h; y += 7) { const l = 60 * Math.sin(Math.PI * Math.min(1, .12 + y / h * .9)) + 4; for (const s of [-1, 1]) { g.strokeStyle = ['#5d7a35', '#738c40', '#46632a'][y % 3]; g.lineWidth = 5.5; g.beginPath(); g.moveTo(64, y); g.quadraticCurveTo(64 + s * l * .5, y - 5, 64 + s * l, y - 26); g.stroke(); } }
@@ -128,7 +146,8 @@ export function ceu(dir) {
       c = mix(c, [255, 214, 150], Math.pow(lim(s), 7) * .75);
       if (sy > .02) { const px = dx / (sy + .18) * 2.1, pz = dz / (sy + .18) * 2.1; let n = 0, f = 1, m = .5; for (let o = 0; o < 5; o++) { n += ru(px * f + 9, pz * f * 1.5 + 4) * m; f *= 2.1; m *= .5; } const q = lim((n - .5) * 4.2) * lim(sy * 7); c = mix(c, mix([214, 168, 150], [255, 238, 212], lim(.35 + s * .7 + (n - .6))), q * .85); }
       c = mix(c, [255, 250, 225], lim((s - .9975) * 900));
-      if (sy < 0) c = [186, 148, 116];
+      { const s0 = Math.max(0, dx * dir.x + dz * dir.z); for (const [q, al, cor] of [[3, .1, [196, 142, 122]], [7, .055, [138, 98, 104]]]) { const al2 = (ru(Math.cos(lo) * q + 20, Math.sin(lo) * q + 20) * .7 + ru(Math.cos(lo) * q * 4 + 9, Math.sin(lo) * q * 4) * .3) * al * 1.7; if (sy < al2) c = mix(cor, [255, 196, 128], Math.pow(s0, 6) * .7); } }
+      if (sy < 0) c = [150, 112, 92];
       const i = (y * W + x) * 4; a[i] = c[0]; a[i + 1] = c[1]; a[i + 2] = c[2]; a[i + 3] = 255;
     } g.putImageData(im, 0, 0);
   });

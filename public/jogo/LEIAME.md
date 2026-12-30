@@ -9,6 +9,8 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/mundo.js` | mapa: quarteirões, prédios, palmeiras, carros |
 | `js/personagem.js` | boneco, animações, pulo, pedestres |
 | `js/controles.js` | joystick, botões, teclado |
+| `js/efeitos.js` | névoa, poças com reflexo, brilho, raios de sol, cor, grama, poeira |
+| `js/som.js` | vento, passos e motor, feitos por código |
 | `js/main.js` | junta tudo: câmera, colisão, radar |
 | `js/lib/` | Three.js r170 (MIT), não mexer |
 | `modelos/` | bonecos 3D (.glb) |

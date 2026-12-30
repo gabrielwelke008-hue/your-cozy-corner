@@ -4,6 +4,9 @@ import { ceu } from './texturas.js';
 import { criarMundo, caixas } from './mundo.js';
 import { Personagem, carregar, criarPedestres } from './personagem.js';
 import { criarControles } from './controles.js';
+import * as FX from './efeitos.js';
+import { criarSom } from './som.js';
+import { bola } from './texturas.js';
 
 const $ = i => document.getElementById(i), area = $('jogo'), barra = v => $('barra').firstChild.style.width = v + '%';
 const respira = () => new Promise(r => setTimeout(r, 30));
@@ -13,17 +16,21 @@ async function iniciar(salvo) {
   let dpr = Math.min(devicePixelRatio, C.qualidade.dprMax); r.setPixelRatio(dpr);
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = C.luz.exposicao; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; area.append(r.domElement);
   const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(C.camera.fov, 1, .1, 600), dirSol = new THREE.Vector3(...C.luz.direcao).normalize();
-  const tamanho = () => { const w = $('palco').clientWidth, h = $('palco').clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? C.camera.fov + 6 : C.camera.fov; cam.updateProjectionMatrix(); }; addEventListener('resize', tamanho); tamanho();
-  barra(10); await respira();
+  let img; const tamanho = () => { const w = $('palco').clientWidth, h = $('palco').clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? C.camera.fov + 6 : C.camera.fov; cam.updateProjectionMatrix(); img?.tamanho(); }; addEventListener('resize', tamanho); tamanho();
+  FX.nevoaDourada(dirSol); barra(10); await respira();
   await Promise.race([document.fonts.load('92px Anton').catch(() => {}), new Promise(k => setTimeout(k, 2500))]);
 
   const panorama = ceu(dirSol); cena.background = panorama; const pm = new THREE.PMREMGenerator(r); cena.environment = pm.fromEquirectangular(panorama).texture; cena.environmentIntensity = C.luz.ambiente;
   cena.fog = new THREE.Fog(C.luz.neblina, C.luz.neblinaPerto, C.luz.neblinaLonge);
   const sol = new THREE.DirectionalLight(C.luz.sol, C.luz.forcaSol); sol.castShadow = true; sol.shadow.mapSize.setScalar(C.qualidade.sombra); const sc = sol.shadow.camera; sc.left = sc.bottom = -34; sc.right = sc.top = 34; sc.near = 1; sc.far = 190; sol.shadow.bias = -.0006; sol.shadow.normalBias = .04; cena.add(sol, sol.target);
   barra(35); await respira();
-  const mundo = criarMundo(cena); barra(60); await respira();
+  const mundo = criarMundo(cena, dirSol); barra(60); await respira();
   const [gj, gp] = await Promise.all([carregar('modelos/personagem.glb'), carregar('modelos/pedestre.glb')]); barra(90);
   const heroi = new Personagem(gj), gente = criarPedestres(cena, gp); cena.add(heroi.grupo);
+  const vento = FX.ar(cena), som = criarSom(); img = FX.criarImagem(r, cena, cam, dirSol, [...vento.esconde, mundo.relva]); img.tamanho();
+  // sombra de contato embaixo do boneco e dos pedestres
+  const pes = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bola(), transparent: true, opacity: .6, depthWrite: false }), gente.lista.length + 1), pm4 = new THREE.Matrix4(); pes.frustumCulled = false; cena.add(pes); let meia = 0;
+  $('som').addEventListener('click', () => { $('som').textContent = som.alternar() ? 'Sem som' : 'Som'; });
 
   const ctl = criarControles(area), J = { x: 0, y: .16, z: 6, vx: 0, vz: 0, vy: 0, a: Math.PI, chao: true, foraT: 0, ...(salvo?.J || {}) }; ctl.yaw = salvo?.yaw ?? 0;
   globalThis.claude?.hot?.snapshot(() => ({ J: { x: J.x, y: J.y, z: J.z, a: J.a }, yaw: ctl.yaw }));
@@ -62,11 +69,14 @@ async function iniciar(salvo) {
     const ox = J.x, oz = J.z; J.x += J.vx * dt; J.z += J.vz * dt; empurra();
     J.foraT = J.chao ? 0 : J.foraT + dt; ctl.pulo = Math.max(0, ctl.pulo - dt); if (ctl.pulo > 0 && J.foraT < .1 && J.vy <= 0) { J.vy = K.pulo; J.chao = false; J.foraT = 1; ctl.pulo = 0; ctl.mexeu = true; }
     const h = piso(J.x, J.z, J.y); if (J.chao && J.y - h > .35) J.chao = false;
-    if (J.chao) { J.y = h; J.vy = 0; } else { J.vy -= K.gravidade * dt; J.y += J.vy * dt; if (J.y <= h && J.vy <= 0) { heroi.pouso = Math.min(1, -J.vy / 7); J.y = h; J.vy = 0; J.chao = true; } }
-    if (ctl.soco) { heroi.soco(); ctl.soco = false; }
+    if (J.chao) { J.y = h; J.vy = 0; } else { J.vy -= K.gravidade * dt; J.y += J.vy * dt; if (J.y <= h && J.vy <= 0) { heroi.pouso = Math.min(1, -J.vy / 7); som.pouso(heroi.pouso); J.y = h; J.vy = 0; J.chao = true; } }
+    if (ctl.soco) { heroi.soco(); som.soco(); ctl.soco = false; }
     const real = Math.min(Math.hypot(J.x - ox, J.z - oz) / dt, Math.hypot(J.vx, J.vz));
     yS = J.chao ? yS + (J.y - yS) * (1 - Math.exp(-18 * dt)) : J.y; heroi.grupo.position.set(J.x, yS, J.z); heroi.grupo.rotation.y = J.a; heroi.atualizar(dt, real, J.chao, J.vy, giro);
-    mundo.transito.atualizar(dt, J); gente.atualizar(dt, J);
+    mundo.transito.atualizar(dt, J); gente.atualizar(dt, J); FX.relogio.value += dt;
+    const ps = Math.floor(heroi.fase * 2); if (ps !== meia) { meia = ps; if (J.chao && real > .4) som.passo(real); }
+    let perto = null; for (const q of mundo.transito.lista) { q.d = Math.hypot(q.x - J.x, q.z - J.z); if (!perto || q.d < perto.d) perto = q; } if (perto) som.carros(perto.d, perto.v);
+    const t = Math.max(.3, .95 - (J.y - h) * .4); pes.setMatrixAt(0, pm4.makeScale(t, 1, t).setPosition(J.x, (J.chao ? yS : h) + .045, J.z)); gente.lista.forEach((q, i) => pes.setMatrixAt(i + 1, pm4.makeScale(.9, 1, .9).setPosition(q.x, .205, q.z))); pes.instanceMatrix.needsUpdate = true;
     dir.set(s * Math.cos(ctl.pitch), Math.sin(ctl.pitch), c * Math.cos(ctl.pitch)); lado.set(c, 0, -s).multiplyScalar(C.camera.lado);
     alvo.x += (J.x - alvo.x) * (1 - Math.exp(-16 * dt)); alvo.z += (J.z - alvo.z) * (1 - Math.exp(-16 * dt)); alvo.y += (yS + C.camera.altura - alvo.y) * (1 - Math.exp(-9 * dt));
     let max = C.camera.distancia + real * .12; if (dir.y < 0) max = Math.min(max, (alvo.y - .3) / -dir.y); const L = livre(alvo, dir, max); dist = L < dist ? L : dist + (L - dist) * (1 - Math.exp(-4 * dt));
@@ -76,13 +86,13 @@ async function iniciar(salvo) {
   const toque = matchMedia('(pointer:coarse)').matches; $('dica').textContent = toque ? 'Jogue com o celular deitado. Arraste à esquerda para andar, até o fim para correr. Arraste à direita para olhar.' : 'WASD anda, Shift corre, Espaço pula, F soca, mouse arrasta a câmera.';
   let ant = 0, some = 0;
   function quadro(t) {
-    const bruto = (t - ant) / 1000; ant = t; let dt = Math.min(.1, bruto || .016); while (dt > 0) { const p = Math.min(dt, 1 / 30); passo(p); dt -= p; } r.render(cena, cam); if (quadros++ % 3 === 0) radar();
+    const bruto = (t - ant) / 1000; ant = t; let dt = Math.min(.1, bruto || .016); while (dt > 0) { const p = Math.min(dt, 1 / 30); passo(p); dt -= p; } vento.atualizar(dpr); img.desenhar(); if (quadros++ % 3 === 0) radar();
     if (ctl.mexeu && !some) { some = 1; setTimeout(() => $('dica').style.opacity = 0, 4000); }
     // celular mais fraco: baixa a resolução sozinho até rodar liso
-    if (bruto < .25) { tq += bruto; if (++lento >= 60) { if (tq / lento > 1 / 38 && dpr > .8) { dpr = Math.max(.8, dpr * .85); r.setPixelRatio(dpr); tamanho(); } lento = tq = 0; } }
+    if (bruto < .25) { tq += bruto; if (++lento >= 60) { if (tq / lento > 1 / 38) { if (dpr > 1.1) dpr = Math.max(1.1, dpr * .85); else if (img.nivel) img.nivel--; else dpr = Math.max(.75, dpr * .85); r.setPixelRatio(dpr); tamanho(); } lento = tq = 0; } }
   }
-  passo(1 / 60); r.render(cena, cam); barra(100); r.setAnimationLoop(quadro); $('capa').style.opacity = 0; setTimeout(() => $('capa').remove(), 650);
-  globalThis.__jogo = { J, ctl, heroi, r, cena, passo, cam, gente, mundo };
+  passo(1 / 60); img.desenhar(); barra(100); r.setAnimationLoop(quadro); $('capa').style.opacity = 0; setTimeout(() => $('capa').remove(), 650);
+  globalThis.__jogo = { J, ctl, heroi, r, cena, passo, cam, gente, mundo, img };
 }
 const boot = s => iniciar(s || {}).catch(e => { console.error(e); $('msg').textContent = 'Não consegui abrir o jogo neste aparelho. ' + e.message; });
 const h = globalThis.claude?.hot; h?.ready ? h.ready(boot) : boot(h?.data);

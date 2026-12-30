@@ -8,9 +8,10 @@ export const CONFIG = {
     esconder: /^Backpack/,
   },
   camera: { distancia: 3.7, altura: 1.55, lado: 0.35, fov: 62, sensibilidade: 0.0052 },
-  luz: { sol: 0xffd6a0, forcaSol: 3.6, ambiente: 0.62, direcao: [0.62, 0.5, 0.42], exposicao: 0.95, neblina: 0xdcb793, neblinaPerto: 45, neblinaLonge: 270 },
+  luz: { sol: 0xffbf7a, forcaSol: 5.2, ambiente: 0.8, direcao: [0.24, 0.33, -1], exposicao: 0.8, neblina: 0xb98a72, neblinaPerto: 12, neblinaLonge: 330 },
+  imagem: { brilho: 0.55, raios: 0.5, saturacao: 1.1 },
   mundo: { semente: 11, passo: 62, quadra: 46, raioQuadras: 2, limite: 99 },
   pedestres: 9,
   transito: 5,
-  qualidade: { dprMax: 1.75, sombra: 2048 },
+  qualidade: { nivel: 2, dprMax: 1.5, sombra: 2048, grama: 11000 },
 };
