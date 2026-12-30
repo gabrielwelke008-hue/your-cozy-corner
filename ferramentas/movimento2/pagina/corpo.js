@@ -63,10 +63,10 @@ export class Corpo {
     c.parent.getWorldQuaternion(q3).invert(); c.quaternion.copy(q3.multiply(qc)); c.updateMatrixWorld(true);
   }
   // pés: sobem ou descem com o chão de verdade (degrau, rampa, meio-fio)
-  pisar(chao, y, dt, liga) {
+  pisar(chao, y, dt, liga, abaixa = 0) { // abaixa: anda com o quadril mais baixo e os joelhos dobrados, com os pés no mesmo lugar
     const L = [['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase'], ['RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']].map(l => l.map(n => this.o[n])), P = L.map(l => [new V().setFromMatrixPosition(l[2].matrixWorld), new V().setFromMatrixPosition(l[3].matrixWorld)]); let desce = 0;
     P.forEach((p, i) => { const h = Math.max(chao((p[0].x + p[1].x) / 2, (p[0].z + p[1].z) / 2, y + .45), chao(p[0].x, p[0].z, y + .45)) - y, alvo = liga ? lim(h, -.42, .45) : 0; this.pe[i] += (alvo - this.pe[i]) * (1 - Math.exp(-dt * 16)); desce = Math.min(desce, this.pe[i]); });
-    this.baixa += (desce - this.baixa) * (1 - Math.exp(-dt * 12)); if (Math.abs(this.baixa) + Math.abs(this.pe[0]) + Math.abs(this.pe[1]) < .003) return; this.b[0].position.y += this.baixa; this.mundo();
+    this.baixa += (desce - this.baixa) * (1 - Math.exp(-dt * 12)); if (abaixa + Math.abs(this.baixa) + Math.abs(this.pe[0]) + Math.abs(this.pe[1]) < .003) return; this.b[0].position.y += this.baixa - abaixa; this.mundo();
     P.forEach((p, i) => { p[0].y += this.pe[i]; this.alcanca(L[i][0], L[i][1], L[i][2], p[0], 1, X.clone().applyQuaternion(this.g.quaternion)); });
   }
 }
