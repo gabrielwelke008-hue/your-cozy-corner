@@ -57,9 +57,9 @@ export class Controle {
       if (A.n !== 'caindo') { bota(P, A.n, 1 - cai, f / 30); bota(T, this.arma !== 'nada' && !(pis && A.correndo && !mirando) ? (rif ? 'rifle_mira' : 'pistola_pulo') : A.correndo ? 'pulo' : 'parado', (1 - cai) * (A.correndo || this.arma !== 'nada' ? 1 : .35), this.arma !== 'nada' ? (rif ? tt : lim(f, 0, 60) / 30) : A.correndo ? f / 30 : tt); if (!A.correndo && this.arma === 'nada') bota(T, 'pulo', (1 - cai) * .65, lim(1 + (f - 15) * .55, 1, 25) / 30); }
       bota(P, 'caindo', cai, tt); bota(T, rif ? 'rifle_mira' : 'caindo', cai, tt); c.fase += dt * .8;
     } else if (this.agachado) {
-      const mv = S(v, .08, .5), am = mirando ? mv : 0; this.joelho = v > .3 ? 0 : this.joelho + dt; const j = lim(this.joelho * 1.7, 0, 1); passo = c.passo('agacha_anda'); this.nome = mv > .5 ? 'Agachado andando' : 'Agachado'; tempo = .2; tempoT = .22;
-      bota(P, 'agacha_anda', mv - am); if (am) { this.passosMira(bota, P, am, 0); baixo = am; passo = this.passoMira; } const desce = !this.jaAgachado; if (this.pesoMira > .3 || mirando) bota(P, j < 1 && desce ? 'pistola_ajoelha' : 'pistola_joelho', 1 - mv, j < 1 && desce ? j * .99 : tt); else bota(P, 'agacha_pose', 1 - mv, 0);
-      if (rif) bota(T, mirando ? 'recarrega_agacha' : 'rifle_parado', 1, mirando ? 0 : tt); else if (mirando) bota(T, 'pistola_joelho', 1, tt); else { bota(T, 'agacha_anda', mv); bota(T, 'agacha_pose', 1 - mv, 0); }
+      const mv = S(v, .08, .5), am = mirando ? mv : 0; this.joelho = v > .3 ? 0 : this.joelho + dt; passo = c.passo('agacha_anda'); this.nome = mv > .5 ? 'Agachado andando' : 'Agachado'; tempo = .2; tempoT = .22;
+      bota(P, 'agacha_anda', mv - am); if (am) { this.passosMira(bota, P, am, 0); baixo = am; passo = this.passoMira; } bota(P, 'agacha_pose', 1 - mv, tt); // parado: a mesma pose com ou sem arma
+      if (rif) bota(T, mirando ? 'recarrega_agacha' : 'rifle_parado', 1, mirando ? 0 : tt); else if (mirando) bota(T, 'pistola_joelho', 1, tt); else { bota(T, 'agacha_anda', mv); bota(T, 'agacha_pose', 1 - mv, tt); }
       if (v > .1 && !am) { let an = Math.atan2(this.lx, this.lz); if (Math.abs(an) > 1.75) { ritmo = -1; an = volta(an + Math.PI); } torce = lim(an, -1.2, 1.2) * mv; }
     } else if (mirando) {
       const mv = S(v, .1, .8), co = lim((v - 2.7) / 1.1, 0, 1); this.nome = mv > .5 ? 'Mirando e andando' : 'Mirando'; tempo = .14; tempoT = .13;
