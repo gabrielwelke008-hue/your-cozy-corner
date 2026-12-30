@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jogo do bairro</title>
+<meta name="claude:search" content="Protótipo de jogo 3D em terceira pessoa que roda no navegador do celular. A pessoa anda, corre e pula por um bairro ensolarado com prédios, lojas, palmeiras, carros e pedestres, usando joystick na tela ou teclado. Mundo aberto no estilo dos jogos de cidade dos anos 2000.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#d98a55;color:#fff8ea;font:600 16px/1.4 Barlow,system-ui,sans-serif;color-scheme:dark;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#jogo{position:fixed;inset:0;touch-action:none}
+canvas{display:block}
+#jogo>canvas{width:100%;height:100%}
+#radar{position:fixed;left:16px;top:16px;width:104px;height:104px;border-radius:50%;border:3px solid #17120e;pointer-events:none}
+#base{position:fixed;width:124px;height:124px;margin:-62px;border-radius:50%;background:#17120e55;border:2px solid #fff8ea88;pointer-events:none;left:98px;top:calc(100% - 104px)}
+#pino{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff8eacc}
+.bt{position:fixed;border:2px solid #fff8ea99;border-radius:50%;background:#17120e77;color:#fff8ea;font:inherit;touch-action:none;padding:0}
+.bt.on{background:#e2502f}
+.bt:focus-visible{outline:3px solid #fff}
+#pular{right:24px;bottom:42px;width:88px;height:88px}
+#soco{right:122px;bottom:26px;width:66px;height:66px}
+#dica{position:fixed;left:50%;top:18px;transform:translateX(-50%);max-width:calc(100% - 280px);text-align:center;text-shadow:0 1px 4px #000a;transition:opacity .8s;pointer-events:none}
+#capa{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:linear-gradient(#4d6f94,#e0a26c 62%,#d2693f);transition:opacity .6s}
+#capa h1{font:400 52px/1.05 Anton,Impact,sans-serif;margin:0}
+#capa p{margin:0;max-width:34ch}
+#barra{width:220px;height:8px;background:#17120e55;border-radius:4px;overflow:hidden}
+#barra i{display:block;height:100%;width:0;background:#fff8ea;transition:width .3s}
+@media(max-width:480px){#dica{left:134px;right:14px;transform:none;max-width:none;text-align:left;font-size:15px}}
+@media(hover:hover) and (pointer:fine){#base{opacity:.45}}
+</style>
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js","three/addons/":"./js/lib/"}}</script>
+</head>
+<body>
+<div id="jogo"></div>
+<canvas id="radar" width="208" height="208" aria-label="Radar"></canvas>
+<div id="dica"></div>
+<div id="base"><div id="pino"></div></div>
+<button class="bt" id="soco">Soco</button>
+<button class="bt" id="pular">Pular</button>
+<div id="capa"><h1>Jogo do bairro</h1><p id="msg">Carregando o bairro</p><div id="barra"><i></i></div></div>
+<script>addEventListener('error',e=>{const m=document.getElementById('msg');if(m)m.textContent='Não consegui abrir o jogo neste aparelho. '+(e.message||'Confira a internet e recarregue.')},true)</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
