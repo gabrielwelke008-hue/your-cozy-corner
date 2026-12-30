@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG as C } from './config.js';
 import { sorteio, ramo, petalas } from './texturas.js';
-import { translucida } from './efeitos.js';
+import { translucida, ORDEM } from './efeitos.js';
 
 // cor da copa, porte, achatamento e cor das pétalas no chão
 const ESPECIES = { oiti: { cor: [0x4f6b2c, 0x5f7a34, 0x6f7d38], porte: 1.08, alt: .92 }, ipe: { cor: [0xf2b21c, 0xf6c437], porte: .95, alt: 1, chao: 0xf0b428 }, rosa: { cor: [0xd977a6, 0xc864a0], porte: .95, alt: 1, chao: 0xd97fae }, arbusto: { cor: [0x4a6a2c, 0x67803a, 0x7a7a34], porte: .3, alt: .8 } };
@@ -36,7 +36,7 @@ export function plantar(cena, pos, dirSol, solido) {
       I[0].setMatrixAt(i, o.matrix); I[0].setColorAt(i, cor.set(E.cor[Math.floor(R() * E.cor.length)]).multiplyScalar(E.chao ? 1.1 : arb ? .85 : 1.4)); if (arb) return;
       I[1].setMatrixAt(t++, o.matrix); solido(x, z, .5, .5, 5); if (E.chao) { o.position.y = y + .03; o.scale.setScalar(s * .9); o.updateMatrix(); chao.setMatrixAt(f, o.matrix); chao.setColorAt(f++, cor.set(E.chao)); }
     });
-    if (chao) I.push(chao); for (const m of I) { m.castShadow = m !== chao; m.receiveShadow = m !== I[0]; m.computeBoundingSphere(); cena.add(m); malhas.push(m); }
+    if (chao) { chao.renderOrder = ORDEM.chao + 1; I.push(chao); } for (const m of I) { m.castShadow = m !== chao; m.receiveShadow = m !== I[0]; m.computeBoundingSphere(); cena.add(m); malhas.push(m); }
   }
   return malhas;
 }

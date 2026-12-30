@@ -204,7 +204,7 @@ export function criarMundo(cena, dirSol) {
   const setores = [];
   for (const k in lotes) {
     const n = k.split('@')[0], L = lotes[k], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(L.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(L.u, 2)); if (mats[n].vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(L.c, 3)); g.setIndex(L.i);
-    const m = new THREE.Mesh(g, mats[n]); m.receiveShadow = n !== 'sombra'; m.castShadow = !/asfalto|calcada|grama|faixas|lojas|lojas2|sombra|tela/.test(n); cena.add(m); if (!k.endsWith('geral')) { g.computeBoundingSphere(); setores.push(m); }
+    const m = new THREE.Mesh(g, mats[n]); m.receiveShadow = n !== 'sombra'; m.castShadow = !/asfalto|calcada|grama|faixas|lojas|lojas2|sombra|tela/.test(n); if (n === 'sombra') FX.noChao(m, FX.ORDEM.sombra); else if (!m.material.transparent) m.renderOrder = FX.ORDEM.chao; cena.add(m); if (!k.endsWith('geral')) { g.computeBoundingSphere(); setores.push(m); }
   }
   // Verde: parte das palmeiras vira árvore de copa, e o gramado entre a cidade e a rodovia ganha um bosque
   const RA = T.sorteio(19), verdes = [], ficam = [], sorte = () => { const k = RA(); return k < .6 ? 'oiti' : k < .82 ? 'ipe' : 'rosa'; };

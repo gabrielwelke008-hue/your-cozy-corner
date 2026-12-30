@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
 import { ceu, bola } from './texturas.js';
-import { clima } from './efeitos.js';
+import { clima, noChao, ORDEM } from './efeitos.js';
 
 const L = C.luz, cor = c => new THREE.Color(c);
 // alto = altura do sol; aceso = janelas, letreiros e postes; noite = 0 a 1
@@ -21,7 +21,7 @@ export function criarTempo({ r, cena, sol, dirSol, postes, hora = 17.6 }) {
   const domo = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), mat); domo.frustumCulled = false; domo.renderOrder = -100; cena.add(domo); cena.background = null;
   // Postes: poça de luz no chão, halo na lâmpada e algumas luzes de verdade que acompanham o jogador
   const chao = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: bola('255,190,110'), color: 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, fog: false }), postes.length), M = new THREE.Matrix4(), halo = new Float32Array(postes.length * 3);
-  postes.forEach((p, i) => { chao.setMatrixAt(i, M.makeScale(p.r * 2, 1, p.r * 2).setPosition(p.x, p.chao + .035, p.z)); halo.set([p.x, p.k ? -40 : p.y - .1, p.z], i * 3); }); chao.computeBoundingSphere(); const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(halo, 3)); const hm = new THREE.PointsMaterial({ map: bola('255,205,140'), color: 0, size: 2.3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), halos = new THREE.Points(hg, hm); cena.add(chao, halos);
+  postes.forEach((p, i) => { chao.setMatrixAt(i, M.makeScale(p.r * 2, 1, p.r * 2).setPosition(p.x, p.chao + .035, p.z)); halo.set([p.x, p.k ? -40 : p.y - .1, p.z], i * 3); }); chao.computeBoundingSphere(); noChao(chao, ORDEM.luz); const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(halo, 3)); const hm = new THREE.PointsMaterial({ map: bola('255,205,140'), color: 0, size: 2.3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), halos = new THREE.Points(hg, hm); cena.add(chao, halos);
   const luzes = [...Array(C.qualidade.luzes)].map(() => { const l = new THREE.PointLight(0xffb870, 0, 17, 1.5); l.position.y = 6; cena.add(l); return { l, p: null, f: 0 }; });
   const farol = new THREE.SpotLight(0xffe6bd, 0, 55, .6, 1, 1.15); cena.add(farol, farol.target);
   const F = { sol: cor(0), nevoa: cor(0) }, mistura = (a, b, t) => { for (const k in a) if (a[k].isColor) F[k].copy(a[k]).lerp(b[k], t); else F[k] = a[k] + (b[k] - a[k]) * t; }; let amb0 = -1, conta = 0, claro = 0;

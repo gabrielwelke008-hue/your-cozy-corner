@@ -81,7 +81,7 @@ export function criarPolicia({ delegacias, cena, frota, gente, central: c, camer
   const podeAtirar = p => c.nivel >= 2 && !rendido && (armadoAgora() || c.nivel >= 4 && J.veic && Math.hypot(J.vx, J.vz) > 5 && dist(p, J) < 32 || c.nivel >= 5);
   const passeavel = (x, z) => !gente.ocupado(x, z, .3);
   function policial(p, u, dt) {
-    p.t += dt; if (p.morto || p.chao > 0) { p.chao -= dt; gente.animar(p, dt); if (p.chao <= 0) { if (p.morto) { if (dist(p, J) > 45) { u.pol = u.pol.filter(o => o !== p); sumir(p); } else p.chao = 3; } else gente.toca(p, 'parado'); } return; }
+    p.t += dt; if (p.morto || p.chao > 0) { p.chao -= dt; gente.animar(p, dt); if (p.chao <= 0) { if (p.morto) { if (dist(p, J) > 45) { u.pol = u.pol.filter(o => o !== p); sumir(p); } else p.chao = 3; } else gente.toca(p, 'parado'); } return; } if (p.tonto > 0) return gente.tontear(p, dt); /* levou um golpe: perde a vez */
     const d = dist(p, J), P = p.perfil; if ((p.olha = (p.olha || 0) - dt) <= 0) { p.olha = .2; olhar(u, p, .2); }
     const v = u.v, dv = dist(p, v); p.pose = null; const ir = (x, z, vel) => gente.mover(p, x, z, vel, dt);
     // sem ocorrência, ou o suspeito foi embora de carro: volta para a viatura

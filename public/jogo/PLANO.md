@@ -85,4 +85,6 @@ Próximo do mapa:
 - Farol liga/desliga (botão ou L): `J.visivel` muda o alcance da visão da polícia e das câmeras.
 - Fome 45 min; consumo por carro (`gasto`).
 - `casa.js`: casa do jogador perto da praça (letra C). Dois andares, porta, escada (`rampa`), varanda, carro na garagem. Dormir, comer, guarda-roupa, TV. Sólidos do andar de cima ficam em lista própria com `y0`.
+- `golpes.js`: peso dos golpes e tiros. No contato: estalo seco, sangue, mancha no chão, vítima vai para trás, quem bateu recua, tremida e pausa curta. O 3º soco seguido derruba.
+- Luz, sombra e mancha no chão usam `noChao`/`ORDEM` (`efeitos.js`): são pintadas logo depois do chão, antes do carro. Sombra do carro tem o formato dele (`sombraCarro`).
 - Próximos: loja de roupas com peças, personagem novo.

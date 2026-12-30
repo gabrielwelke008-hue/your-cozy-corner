@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { solido } from './mundo.js';
-import { luzInterna, clima } from './efeitos.js';
+import { luzInterna, clima, ORDEM } from './efeitos.js';
 import { tela, sorteio } from './texturas.js';
 
 const T = .22, A = 3.2, TETO = 6.15, F0 = 4.6, F1 = 12.1, L = 5; // térreo, andar de cima, forro, frente, fundos, meia largura
@@ -90,7 +90,7 @@ export function criarCasa({ cena, lote, som }) {
 
   // ---- Malhas
   const junta = (l, m, sombra) => { const o = new THREE.Mesh(mergeGeometries(l), m); o.castShadow = sombra; o.receiveShadow = true; g.add(o); return o; }, brilho = { value: .5 };
-  junta(fora, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), true); const dentroM = junta(int, luzInterna(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, envMapIntensity: .4 }), brilho), false);
+  junta(fora, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), true).renderOrder = ORDEM.chao; const dentroM = junta(int, luzInterna(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .72, envMapIntensity: .4 }), brilho), false);
   const vid = junta(vidro, new THREE.MeshStandardMaterial({ color: 0x9fc0c8, transparent: true, opacity: .2, roughness: .06, metalness: .1, envMapIntensity: 1.6, depthWrite: false }), false); vid.receiveShadow = false; const lamp = new THREE.MeshBasicMaterial({ color: 0xffffff }); junta(luz, lamp, false);
   const tab = tela(512, 512, c => { for (let i = 0; i < 8; i++) { let x = -((i * 173) % 256); while (x < 512) { const w = 200 + R() * 120, k = 135 + R() * 34; c.fillStyle = `rgb(${k + 22},${k * .74 + 14},${k * .5 + 6})`; c.fillRect(x, i * 64, w, 64); c.strokeStyle = 'rgba(60,34,16,.16)'; for (let q = 0; q < 7; q++) { const y = i * 64 + R() * 64; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + w * .3, y + R() * 8 - 4, x + w * .7, y + R() * 8 - 4, x + w, y); c.stroke(); } c.fillStyle = 'rgba(40,22,10,.55)'; c.fillRect(x, i * 64, 2, 64); x += w; } c.fillStyle = 'rgba(40,22,10,.5)'; c.fillRect(0, i * 64, 512, 2); } }); tab.wrapS = tab.wrapT = THREE.RepeatWrapping; tab.anisotropy = 4;
   const pl = []; for (const [a, b, c, d, y] of [[-L, L, F0, F1, T], [-L, VAO[0], F0, F1, A], [VAO[0], L, F0, VAO[2], A], [VAO[0], L, VAO[3], F1, A]]) { const q = new THREE.PlaneGeometry(b - a, d - c).rotateX(-Math.PI / 2).translate((a + b) / 2, y, -(c + d) / 2), p = q.attributes.position; for (let i = 0; i < p.count; i++) q.attributes.uv.setXY(i, p.getX(i) / 2, p.getZ(i) / 2); pl.push(q); } junta(pl, luzInterna(new THREE.MeshStandardMaterial({ map: tab, roughness: .42, envMapIntensity: .4 }), brilho), false);

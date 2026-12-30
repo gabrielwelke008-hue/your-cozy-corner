@@ -83,6 +83,10 @@ export function molhar(m) {
 }
 
 // Luz de dentro da loja: a sala fica na sombra do prédio, então ela traz a própria luz (forca 0 a 1).
+// Luz, sombra e mancha pintadas no chão: desenham logo depois do chão e antes de todo o resto.
+// Assim pneu, pé e poste ficam por cima, e nada parece enterrado.
+export const ORDEM = { chao: -9, luz: -7, sombra: -6, mancha: -5 };
+export function noChao(malha, ordem) { const m = malha.material; m.transparent = false; m.depthWrite = false; m.polygonOffset = false; if (m.blending === THREE.NormalBlending) { m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; } malha.renderOrder = ordem; return malha; }
 export function luzInterna(m, forca = { value: 1 }) {
   m.onBeforeCompile = s => { s.uniforms.forcaI = forca; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float forcaI;').replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * vec3(.98, .88, .72) * forcaI * (.5 + .38 * max(0., dot(normal, normalize(mat3(viewMatrix) * vec3(.25, .9, .35)))) + .16 * dot(normal, normalize(mat3(viewMatrix) * vec3(.8, 0., .5))));\n#include <opaque_fragment>'); }; return m;
 }
