@@ -41,10 +41,14 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/queda.js` | queda com física, proteção da cabeça e levantar |
 | `js/escalada.js` | agarrar beirada, andar pendurado, saltar entre beiradas e subir |
 | `js/main.js` | junta tudo: câmera, colisão, radar |
-| `js/lib/` | Three.js r170 (MIT), não mexer |
-| `modelos/` | bonecos 3D (.glb) |
+| `js/corpo.js` | corpo do jogador em peças: busca a roupa na hora de vestir e solta a que saiu |
+| `js/imagens.js` | imagens das pessoas: `.ktx2` comprimida na memória de vídeo, ou `.webp` se o aparelho não aceitar |
+| `js/apoio.js` | ossos de apoio que seguram o volume das juntas |
+| `js/vestir.js`, `js/provador.js` | máscara, moletom e colete; provador |
+| `js/lib/` | Three.js r170 (MIT), ktx-parse e zstddec (MIT), Basis Universal (Apache 2.0, licença na pasta), não mexer |
+| `modelos/` | bonecos 3D (.glb); `pecas/` uma roupa por arquivo; `tex/` imagens |
 
-Corpos, rostos, cabelos e roupas: dados do MakeHuman, CC0 1.0, montados por `ferramentas/boneco.py` e comprimidos por `ferramentas/apertar.mjs`. Animações dos pedestres: Quaternius (https://quaternius.com), CC0 1.0. Uso comercial livre.
+Corpos, rostos, cabelos e roupas: dados do MakeHuman, CC0 1.0, montados por `ferramentas/boneco.py` e comprimidos por `ferramentas/apertar.mjs`. O corpo do jogador: `pecas.py`, depois `apertar_pecas.mjs`, depois `separar.mjs`. Testes de junta e de roupa em `ferramentas/testes/`. Animações dos pedestres: Quaternius (https://quaternius.com), CC0 1.0. Uso comercial livre.
 
 Movimento do jogador (`modelos/movimentos.glb`, montado por `ferramentas/movimento.py`): gravações de pessoas reais do CMU Graphics Lab Motion Capture Database (http://mocap.cs.cmu.edu, uso livre) e do 100STYLE Dataset, de Ian Mason, licença CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adaptadas ao nosso boneco. O crédito do 100STYLE é obrigatório: fica aqui e no mapa do jogo.
 

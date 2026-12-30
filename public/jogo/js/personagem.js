@@ -42,9 +42,9 @@ export function criarAtendente(gltf, camisa, corpo = 'h2') {
 }
 
 export class Personagem {
-  constructor(gltf, gravado) {
+  constructor(gltf, gravado, imagens) {
     const C = CONFIG.jogador; this.grupo = new THREE.Group(); this.grupo.rotation.order = 'YXZ'; this.modelo = gltf.scene; this.grupo.add(this.modelo);
-    this.corpo = criarCorpo(this.modelo); this.malha = this.corpo.malha; this.modelo.scale.multiplyScalar(C.altura / 1.82);
+    this.corpo = criarCorpo(this.modelo, imagens, n => carregar(`modelos/pecas/${n}.glb`)); this.malha = this.corpo.malha; this.modelo.scale.multiplyScalar(C.altura / 1.82);
     this.mixer = new THREE.AnimationMixer(this.modelo);
     const acao = n => this.mixer.clipAction(gltf.animations.find(a => a.name.endsWith('|' + n)));
     this.a = { parado: acao('Idle_Neutral'), andar: acao('Walk'), correr: acao('Run') };
@@ -57,8 +57,17 @@ export class Personagem {
   vestir(q) { this.corpo.vestir(q); }
   soco() { return this.mov.soco(); }
 
+  // A clavícula acompanha o braço: sobe quando ele passa da altura do ombro e vem para a frente quando ele alcança longe.
+  // Sem isso o ombro fica parado e a axila vira uma teia. Chamar duas vezes no mesmo quadro não soma.
+  clavicula(s, alvo, peso) {
+    const o = this.osso['Shoulder' + s], u = this.osso['UpperArm' + s], t = this.osso.Chest || this.osso.Torso; if (!o || !t || peso < .02) return; const G = (this.clav ??= {})[s] ??= { de: new THREE.Quaternion(), foi: new THREE.Quaternion() }; if (o.quaternion.equals(G.foi)) { o.quaternion.copy(G.de); o.updateMatrixWorld(true); } else G.de.copy(o.quaternion);
+    const l = s === 'L' ? 1 : -1, S = THREE.MathUtils.smoothstep, cima = (this.osso.Neck || t).getWorldPosition(w1).sub(t.getWorldPosition(w2)).normalize().clone(), lado = this.osso.UpperArmL.getWorldPosition(w1).sub(this.osso.UpperArmR.getWorldPosition(w2)).multiplyScalar(l).normalize().clone(), frente = lado.clone().cross(cima).multiplyScalar(l).normalize(), d = u.getWorldPosition(new THREE.Vector3()).sub(alvo).negate(); d.normalize();
+    const sobe = S(d.dot(cima), -.15, 1) * .5 * peso, vem = S(d.dot(frente), .35, 1) * (.18 + .16 * Math.max(0, -d.dot(lado))) * peso; if (sobe) this.dobra('Shoulder' + s, l * sobe, frente); if (vem) this.dobra('Shoulder' + s, -l * vem, cima); G.foi.copy(o.quaternion);
+  }
+
   // Leva a mão até um ponto do mundo, dobrando o cotovelo (peso 0 a 1).
   braco(s, alvo, peso) {
+    this.clavicula(s, alvo, peso);
     const u = this.osso['UpperArm' + s], l = this.osso['LowerArm' + s], p = this.osso['Wrist' + s], a = u.getWorldPosition(new THREE.Vector3()), b = l.getWorldPosition(new THREE.Vector3()), c = p.getWorldPosition(new THREE.Vector3()), t = c.clone().lerp(alvo, peso), la = a.distanceTo(b), lb = b.distanceTo(c), d = t.clone().sub(a), D = Math.min(d.length(), (la + lb) * .995); d.normalize(); t.copy(a).addScaledVector(d, D);
     const polo = new THREE.Vector3(s === 'L' ? .7 : -.7, -1, -.25).transformDirection(this.grupo.matrixWorld); polo.addScaledVector(d, -polo.dot(d)).normalize(); const cs = THREE.MathUtils.clamp((la * la + D * D - lb * lb) / (2 * la * D), -1, 1), e = a.clone().addScaledVector(d, la * cs).addScaledVector(polo, la * Math.sqrt(1 - cs * cs));
     apontar(u, l, e.clone().sub(a).normalize()); l.getWorldPosition(b); apontar(l, p, t.sub(b).normalize());

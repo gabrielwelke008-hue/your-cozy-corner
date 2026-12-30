@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 
 // [pai, filho, até onde vai a mistura em volta da junta (m), quanto a junta empurra para fora ao dobrar (m)]
-const JUNTAS = [['Shoulder', 'UpperArm', 0, .012], ['UpperArm', 'LowerArm', .075, .03], ['Hips', 'UpperLeg', 0, .05], ['UpperLeg', 'LowerLeg', .11, .042]];
+const JUNTAS = [['Shoulder', 'UpperArm', 0, .012], ['UpperArm', 'LowerArm', .05, .012], ['Hips', 'UpperLeg', 0, .075], ['UpperLeg', 'LowerLeg', .085, .016]];
 const S = THREE.MathUtils.smoothstep, lim = THREE.MathUtils.clamp;
 const prontos = new WeakMap();
 

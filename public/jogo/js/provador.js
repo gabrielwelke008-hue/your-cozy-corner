@@ -20,7 +20,7 @@ export function criarProvador({ C, r, heroi, traje, vestir, tem, paga, som, dinh
     $('pvlista').replaceChildren(...(tira ? [cartao('Sem ' + (aba === 'moletom' ? 'moletom' : 'máscara'), null, traje[aba] === null, '', () => { traje[aba] = null; })] : []), ...l.map(([q, i]) => cartao(q[0], aba === 'cabelo' ? cor(C.coresCabelo[traje.corCabelo][2]) : cor(aba === 'pele' ? new T.Color(q[2]).multiply(new T.Color(0xe8b494)) : q[2]), traje[aba] === i, loja ? meu(aba, i) ? 'Sua' : `R$ ${q[3]}` : '', () => { traje[aba] = i; if (aba === 'camisa' && loja) traje.moletom = null; })));
     const i = traje[aba], falta = loja && i !== null && !meu(aba, i), p = $('pvcompra'); p.hidden = !falta; if (falta) { const q = lista[i]; p.textContent = tem() >= q[3] ? `Comprar por R$ ${q[3]}` : `Faltam R$ ${Math.ceil(q[3] - tem())}`; p.disabled = tem() < q[3]; }
   }
-  function cartao(nome, c, usa, sub, f) { const b = document.createElement('button'), s = document.createElement('i'), n = document.createElement('span'), e = document.createElement('small'); b.className = usa ? 'usa' : ''; b.setAttribute('aria-pressed', usa); if (c) s.style.background = c; n.textContent = nome; e.textContent = usa && !sub ? 'Usando' : sub; b.append(s, n, e); b.addEventListener('click', () => { f(); vestir(); som.pano(); desenhar(); }); return b; }
+  function cartao(nome, c, usa, sub, f) { const b = document.createElement('button'), s = document.createElement('i'), n = document.createElement('span'), e = document.createElement('small'); b.className = usa ? 'usa' : ''; b.setAttribute('aria-pressed', usa); if (c) s.style.background = c; n.textContent = nome; e.textContent = usa && !heroi.corpo.completo ? 'Trazendo…' : usa && !sub ? 'Usando' : sub; b.append(s, n, e); b.addEventListener('click', () => { f(); vestir(); som.pano(); desenhar(); }); return b; }
   $('pvcompra').addEventListener('click', () => { const q = C[ABAS.find(a => a[0] === aba)[2]][traje[aba]]; if (tem() < q[3]) return; paga(q[3]); (traje.tem ??= []).push(aba + traje[aba]); som.caixa(); desenhar(); });
   const o = {
     aberto: false,
@@ -38,7 +38,7 @@ export function criarProvador({ C, r, heroi, traje, vestir, tem, paga, som, dinh
       r.setRenderTarget(null); r.toneMapping = T.ACESFilmicToneMapping; r.render(cena, cam);
     },
   };
-  const alvo = $('pvgira'); alvo.addEventListener('pointerdown', e => { gira = [e.clientX, e.clientY]; alvo.setPointerCapture(e.pointerId); }); alvo.addEventListener('pointermove', e => { if (!gira) return; const v = $('palco').classList.contains('virado'); giro += (v ? e.clientY - gira[1] : e.clientX - gira[0]) * .011; gira = [e.clientX, e.clientY]; }); for (const n of ['pointerup', 'pointercancel']) alvo.addEventListener(n, () => gira = null);
+  heroi.corpo.aoMudar = () => { if (o.aberto) desenhar(); }; const alvo = $('pvgira'); alvo.addEventListener('pointerdown', e => { gira = [e.clientX, e.clientY]; alvo.setPointerCapture(e.pointerId); }); alvo.addEventListener('pointermove', e => { if (!gira) return; const v = $('palco').classList.contains('virado'); giro += (v ? e.clientY - gira[1] : e.clientX - gira[0]) * .011; gira = [e.clientX, e.clientY]; }); for (const n of ['pointerup', 'pointercancel']) alvo.addEventListener(n, () => gira = null);
   $('pvfecha').addEventListener('click', () => { som.clique(); o.fechar(); }); addEventListener('keydown', e => { if (o.aberto && e.key === 'Escape') o.fechar(); });
   return o;
 }

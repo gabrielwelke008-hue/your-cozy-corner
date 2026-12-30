@@ -11,6 +11,12 @@ const caveira = () => tela(256, 256, g => {
   g.fillRect(84, 183, 88, 4); for (let i = 0; i < 8; i++) g.fillRect(87 + i * 11.5, 168, 3, 34); g.beginPath(); g.ellipse(128, 240, 22, 10, 0, 0, 7); g.fill();
 });
 
+// Roupa salva que não existe mais (ou veio estragada) volta para a primeira da lista, em vez de travar o jogo
+export function arrumarTraje(t, C) {
+  for (const [k, l, vazio] of [['camisa', 'roupas', 0], ['calca', 'calcas', 0], ['sapato', 'sapatos', 0], ['cabelo', 'cabelos', 0], ['corCabelo', 'coresCabelo', 0], ['pele', 'peles', 0], ['mascara', 'mascaras', null], ['moletom', 'moletons', null]]) if (!(t[k] === null && vazio === null) && !(Number.isInteger(t[k]) && C[l][t[k]])) t[k] = vazio;
+  if (t.tem !== undefined && !Array.isArray(t.tem)) delete t.tem; return t;
+}
+
 export function criarVestir(heroi, luzI) {
   const m = heroi.malha, nomes = m.skeleton.bones.map(b => b.name), C = heroi.corpo.pecas, fontes = [C.corpo, C.camiseta], N0 = C.corpo.geometry.attributes.position.count, N = N0 + C.camiseta.geometry.attributes.position.count, dono = new Array(N), parte = new Uint8Array(N), E = .9716, D = [0, .9086, .0687];
   // molde: pele (parte 0) e camiseta (parte 1) juntas, na medida em que as peças foram desenhadas
@@ -31,7 +37,7 @@ export function criarVestir(heroi, luzI) {
   function tecido(corte, uni = {}) {
     const q = new THREE.MeshStandardMaterial({ roughness: .94, envMapIntensity: .55, side: THREE.DoubleSide });
     luzInterna(q, luzI); const antes = q.onBeforeCompile;
-    q.onBeforeCompile = (s, r) => { antes.call(q, s, r); Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = (position - vec3(0., .9086, .0687)) / .9716;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB; uniform sampler2D pano; uniform float usaPano;\nfloat risco(float d, float l) { return 1. - smoothstep(l * .4, l, abs(d)); }').replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 b = vB; float ax = abs(b.x);\n' + corte + '\n}'); };
+    q.onBeforeCompile = (s, r) => { antes.call(q, s, r); Object.assign(s.uniforms, uni); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;' + (uni.folga ? ' uniform float folga;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = (position - vec3(0., .9086, .0687)) / .9716;' + (uni.folga ? '\ntransformed += normal * folga;' : '')); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vB; uniform sampler2D pano; uniform float usaPano;\nfloat risco(float d, float l) { return 1. - smoothstep(l * .4, l, abs(d)); }').replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 b = vB; float ax = abs(b.x);\n' + corte + '\n}'); };
     q.customProgramCacheKey = () => corte; return q;
   }
   function peca(g, mat) { const s = new THREE.SkinnedMesh(g, mat); s.frustumCulled = false; s.castShadow = s.receiveShadow = true; s.visible = false; m.parent.add(s); s.position.copy(m.position); s.quaternion.copy(m.quaternion); s.scale.copy(m.scale); s.bind(m.skeleton, m.bindMatrix); return s; }
@@ -60,13 +66,14 @@ export function criarVestir(heroi, luzI) {
   const capuz = peca(cap, tecido(`
     vec2 o = vec2(ax / .079, (b.y - .79) / (b.y > .79 ? .125 : .138)); float d = dot(o, o); if (b.z > -.03 && d < 1.) discard; if (b.y < .628) discard; diffuseColor.rgb *= 1. - .35 * risco(d - 1.22, .07) * step(-.03, b.z); if (!gl_FrontFacing) diffuseColor.rgb *= .45;`));
   capuz.material.color = moletom.material.color;
+  const folga = { value: 0 }; // o colete abre para caber por cima de roupa grossa
   const colete = peca(casca(i => parte[i] === 1 && a.position.getY(i) > .13 && Math.abs(a.position.getX(i)) < .21, (v, w) => { const f = .034 + .008 * S(Math.abs(v.z), .04, .1); v.addScaledVector(w, f); }), tecido(`
-    if (ax > .168 - .03 * smoothstep(.4, .52, b.y) || b.y < .155 || (b.y > .53 && ax < .062) ) discard; float e = 0.; if (b.y < .46) { e = max(e, risco(fract((b.y - .16) / .052) - .5, .13)); if (b.y < .3) e = max(e, max(risco(ax - .05, .004), risco(ax - .13, .004))); } e = max(e, risco(b.y - .5, .006)); diffuseColor.rgb *= 1. - .45 * e; diffuseColor.rgb *= .88 + .12 * sin(b.x * 900.) * sin(b.y * 900.);`));
+    if (ax > .168 - .03 * smoothstep(.4, .52, b.y) || b.y < .155 || (b.y > .53 && ax < .062) ) discard; float e = 0.; if (b.y < .46) { e = max(e, risco(fract((b.y - .16) / .052) - .5, .13)); if (b.y < .3) e = max(e, max(risco(ax - .05, .004), risco(ax - .13, .004))); } e = max(e, risco(b.y - .5, .006)); diffuseColor.rgb *= 1. - .45 * e; diffuseColor.rgb *= .88 + .12 * sin(b.x * 900.) * sin(b.y * 900.);`, { folga }));
   colete.material.color.set(0x23272b);
   pano.value = caveira();
 
-  const o = { mascara, moletom, capuz, colete, por({ mascara: k, moletom: t, colete: c }) {
-    mascara.visible = !!k; if (k) { mascara.material.color.set(k.cor); usaPano.value = k.caveira ? 1 : 0; } moletom.visible = capuz.visible = !!t; if (t) moletom.material.color.set(t.cor); colete.visible = !!c; const f = t ? 1.018 : 1; colete.scale.set(m.scale.x * f, m.scale.y, m.scale.z * f);
+  const o = { mascara, moletom, capuz, colete, por({ mascara: k, moletom: t, colete: c, grossa = 0 }) {
+    mascara.visible = !!k; if (k) { mascara.material.color.set(k.cor); usaPano.value = k.caveira ? 1 : 0; } moletom.visible = capuz.visible = !!t; if (t) moletom.material.color.set(t.cor); colete.visible = !!c; folga.value = t ? .012 : grossa;
     heroi.corpo.cobrir({ camisa: !!t, capuz: !!t, cabelo: !!k, chave: t ? 'm' : '', some: t ? i => braco(i) : null }); // o que fica debaixo da peça sai do desenho
   } };
   return o;

@@ -93,4 +93,6 @@ Próximo do mapa:
 - `menu.js`: roda de armas e itens (botão do colete ou Tab), mundo a 6% enquanto aberta. `vestir.js`: máscara, moletom e colete são cascas do próprio corpo. `granada.js`. `icones.js`: ícones de menu, radar e mapa.
 - Barras: saúde, energia (correr; a fome baixa o máximo) e foco (câmera lenta). `ritmo` em main.js escala o tempo do quadro. Embaixo do mapa: fome, colete, tanque. Dinheiro: conta (segura) e carteira.
 - Máscara tira o rosto da descrição e moletom troca a camisa; a polícia estranha máscara a menos de 16 m.
-- Próximos: loja de roupas com peças, personagem novo.
+- Corpo em peças: arquivo principal com pele, rosto e 4 peças de reserva; o resto vem sob demanda. Ficam 3 peças fora de uso prontas (`GUARDA`), o resto sai da memória.
+- Pesos: `alisar` em `pecas.py` cuida de quadril e ombro; `JUNTAS` em `apoio.js` cuida de joelho e cotovelo; `clavicula` em `personagem.js` sobe o ombro com o braço. Depois de mexer, rodar `ferramentas/testes/juntas.cjs` e `roupas.cjs`.
+- Falta: medir em iPhone de verdade; pesos dos pedestres ainda são os antigos.

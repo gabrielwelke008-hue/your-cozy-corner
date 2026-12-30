@@ -43,6 +43,21 @@ def cabelo_raspado(v, T, U, uv, it):
         l0 = ((X[1, 1] - X[2, 1]) * (x - X[2, 0]) + (X[2, 0] - X[1, 0]) * (y - X[2, 1])) / D; l1 = ((X[2, 1] - X[0, 1]) * (x - X[2, 0]) + (X[0, 0] - X[2, 0]) * (y - X[2, 1])) / D; l2 = 1 - l0 - l1; k = (l0 > -.05) & (l1 > -.05) & (l2 > -.05) & (x < 2048) & (y < 2048) & (x >= 0) & (y >= 0); tem[y[k], x[k]] = 1; g[y[k], x[k]] = np.maximum(g[y[k], x[k]], (l0 * f[a[0]] + l1 * f[a[1]] + l2 * f[a[2]])[k])
     bl = lambda q: np.asarray(Image.fromarray(np.uint8(np.clip(q, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(5))).astype(float); g = np.where(bl(tem) > 8, bl(g) / np.maximum(bl(tem), 8), 0); R = np.random.default_rng(4); n = np.asarray(Image.fromarray(np.uint8(R.random((2048, 2048)) * 255)).filter(ImageFilter.GaussianBlur(.6))).astype(float); n = (n - n.mean()) / n.std(); return np.clip(g * (1 + n * .13), 0, 1)
 
+def alisar(WB, v, gi):
+    """Passa os pesos aos poucos de um osso para o outro no quadril e no ombro. Os dados originais têm mais ossos nessas partes;
+    juntando num osso só a troca fica seca, e a dobra serrilha (glúteo) ou vira teia (axila). Vale para o corpo e, por ele, para toda roupa."""
+    from scipy.sparse import coo_matrix, diags; from scipy.spatial import cKDTree
+    Q = np.asarray(BA['faceVerts']).reshape(-1, 4); a = np.concatenate([Q[:, [0, 1, 2, 3]].ravel(), Q[:, [1, 2, 3, 0]].ravel()]); b = np.concatenate([Q[:, [1, 2, 3, 0]].ravel(), Q[:, [0, 1, 2, 3]].ravel()]); n = len(v)
+    A = coo_matrix((np.ones(len(a)), (a, b)), shape=(n, n)).tocsr(); A.data[:] = 1; viz = np.asarray(A.sum(1)).ravel(); A = diags(1 / np.maximum(1, viz)) @ A; pele = viz > 0; perto = cKDTree(v[pele]); J = lambda k: v[BM['joints'][k + '____head']].mean(0); W = WB.copy(); S = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1))
+    for l in '.L', '.R':
+        for c, raio, voltas, grupos in ((J('upperleg01' + l), 2.6, 60, ['Hips', 'Abdomen', 'UpperLeg.L', 'UpperLeg.R']), (J('upperarm01' + l), 2.3, 36, ['Chest', 'Torso', 'Neck', 'Shoulder' + l, 'UpperArm' + l])):
+            ix = [gi[g] for g in grupos]; m = S((raio - np.linalg.norm(v - c, axis=1)) / (raio * .55))[:, None]; tot = W[:, ix].sum(1, keepdims=True); X = W[:, ix].copy()
+            for _ in range(voltas): X = X + m * (.6 * (A @ X) - .6 * X)
+            W[pele[:, None] & np.isin(np.arange(W.shape[1]), ix)] = (X * tot / np.maximum(1e-9, X.sum(1, keepdims=True)))[:, np.argsort(ix)][pele].ravel()
+    # pontos que só a roupa usa (não fazem parte da pele): acompanham a pele mais próxima
+    s = np.where(~pele)[0]; d, k = perto.query(v[s], 6); p = 1 / np.maximum(1e-4, d); p /= p.sum(1, keepdims=True); de = np.where(pele)[0][k]; W[s] = np.maximum(0, WB[s] + ((W[de] - WB[de]) * p[..., None]).sum(1))
+    return W / np.maximum(1e-9, W.sum(1))[:, None]
+
 def fio(im): a = np.asarray(im.convert('RGBA')).copy(); a[..., :3] = 150; return Image.fromarray(a)  # sobrancelha: o jogo pinta
 
 def trata(q, im):
@@ -59,13 +74,13 @@ def main(dados, esq, saida, resto, rec):
     E = Esqueleto(esq); R = json.load(open(rec)); r = R['corpo']; v = corpo(r); G = posar(E, v); gn = sorted(G); gi = {g: i for i, g in enumerate(gn)}
     WB = np.zeros((len(v), len(gn))); of, bo, va = BA['wOff'], BA['wBone'], BA['wVal']; gb = np.array([gi[grupo(b['name'], E.sem)] for b in BM['bones']])
     np.add.at(WB, (np.repeat(np.arange(len(v)), np.diff(of[:len(v) + 1])), gb[bo[:of[len(v)]]]), va[:of[len(v)]]); WB /= np.maximum(1e-9, WB.sum(1))[:, None]
-    ordem = list(E.nome); oi = {g: i for i, g in enumerate(ordem)}; para = np.array([oi[g if not g.startswith('meio') else 'LowerArm' + g[4:]] for g in gn])
+    WS = alisar(WB, v, gi); ordem = list(E.nome); oi = {g: i for i, g in enumerate(ordem)}; para = np.array([oi[g if not g.startswith('meio') else 'LowerArm' + g[4:]] for g in gn])
     T0, U0 = poligonos(np.full(BM['faceCount'], 4), BA['faceVerts'], BA['faceUVs']); uvb = BA['uvs'].reshape(-1, 2); inteiro = (T0 < 13380).all(1); T0, U0 = T0[inteiro], U0[inteiro]
     chao = None
     pes = deformar(G, gn, v, WB)[:13380]; ytopo = pes[:, 1].max(); sola = {}
     saidas = []; oculta = np.zeros((len(v), len(R['pecas'])), bool); ini = []
     for k, q in enumerate(R['pecas']):
-        L = {'camisa': 'outfits', 'calca': 'outfits', 'sapato': 'shoes', 'cabelo': 'hair', 'chapeu': 'hats'}[q['tipo']]; it = item(L, q['de']); m, A = pacote(it['file']); p, ref, w = vestir(m, A, v); T, U = poligonos(A['faceSizes'], A['faceVerts'], A['faceUVs']); W = np.maximum((WB[ref] * w[..., None]).sum(1), 0); uv = A['uvs'].reshape(-1, 2); dv = A['deleteVerts'] if 'deleteVerts' in A else np.zeros(0, int); dv = dv.astype(int)
+        L = {'camisa': 'outfits', 'calca': 'outfits', 'sapato': 'shoes', 'cabelo': 'hair', 'chapeu': 'hats'}[q['tipo']]; it = item(L, q['de']); m, A = pacote(it['file']); p, ref, w = vestir(m, A, v); T, U = poligonos(A['faceSizes'], A['faceVerts'], A['faceUVs']); W = np.maximum((WB[ref] * w[..., None]).sum(1), 0); Wl = np.maximum((WS[ref] * w[..., None]).sum(1), 0); uv = A['uvs'].reshape(-1, 2); dv = A['deleteVerts'] if 'deleteVerts' in A else np.zeros(0, int); dv = dv.astype(int)
         if q['tipo'] in ('camisa', 'calca') and not q.get('inteiro'):
             rz = soltas(T, len(p)); ys, h = v[:13380, 1].min(), np.ptp(v[:13380, 1]); alto = np.zeros(len(p), bool)
             for c in np.unique(rz): s = rz == c; alto[s] = p[s][:, 1].min() > ys + h * .4 and p[s][:, 1].max() > ys + h * .68
@@ -83,16 +98,16 @@ def main(dados, esq, saida, resto, rec):
         if q['tipo'] == 'sapato' and q['de'] in ('shoes02', 'shoes03', 'shoes05', 'shoes06'): k_ = ~((uv[U][:, :, 0].min(1) > .76) & (uv[U][:, :, 1].max(1) < .27)); T, U = T[k_], U[k_]
         if q['tipo'] == 'sapato' and q['de'] in ('shoes01', 'shoes04'): f = p[T][:, :, 1].max(1) < v[BM['joints']['foot.L____head']].mean(0)[1] + .22; T, U = T[f], U[f]  # sem a meia
         if q['tipo'] == 'sapato': dv = dv[v[dv][:, 1] < min(v[BM['joints']['foot.L____head']].mean(0)[1] + .05, p[T][:, :, 1].max() - .12)]
-        if q['tipo'] == 'sapato': W = W * 0; W[:, [gi['Foot.L'], gi['Foot.R']]] = np.stack([p[:, 0] > 0, p[:, 0] <= 0], 1)
-        oculta[dv, k] = True; q['bit'] = k; n = normais(p, T); p = p + n * q.get('folga', 0); mt = it['material']; dif = trata(q, textura((mt.get('solid') if q.get('lisa') else None) or mt['diffuse'])) if q['tipo'] != 'cabelo' else textura(mt.get('dye') or mt['diffuse']); saidas.append((q, p, n, T, U, uv, W, dif, textura(mt['normal']) if mt.get('normal') else None, mt))
+        if q['tipo'] == 'sapato': W = W * 0; W[:, [gi['Foot.L'], gi['Foot.R']]] = np.stack([p[:, 0] > 0, p[:, 0] <= 0], 1); Wl = W
+        oculta[dv, k] = True; q['bit'] = k; n = normais(p, T); p = p + n * q.get('folga', 0); mt = it['material']; dif = trata(q, textura((mt.get('solid') if q.get('lisa') else None) or mt['diffuse'])) if q['tipo'] != 'cabelo' else textura(mt.get('dye') or mt['diffuse']); saidas.append((q, p, n, T, U, uv, W, dif, textura(mt['normal']) if mt.get('normal') else None, mt, Wl))
     # corpo inteiro com rosto
     n0 = normais(v, T0); pele = pele_img(r, v, T0, U0, uvb); mi = Image.new('L', (2048, 2048)); d = ImageDraw.Draw(mi)
     for u in U0: d.polygon([(uvb[k][0] * 2048, (1 - uvb[k][1]) * 2048) for k in u], fill=255)
     pele = espalha(pele, np.asarray(mi.filter(ImageFilter.MinFilter(5))) > 0)
     capa = Image.fromarray(np.uint8(pele)); capa.putalpha(Image.fromarray(np.uint8(255 - 135 * cabelo_raspado(v, T0, U0, uvb, item('hair', r['nasce'])))))
-    saidas.insert(0, ({'nome': 'corpo', 'tipo': 'corpo', 'tam': r.get('tam', 2048), 'tri': r.get('tri', 9000), 'base': 1}, v, n0, T0, U0, uvb, WB, capa, None, {}))
+    saidas.insert(0, ({'nome': 'corpo', 'tipo': 'corpo', 'tam': r.get('tam', 2048), 'tri': r.get('tri', 9000), 'base': 1}, v, n0, T0, U0, uvb, WB, capa, None, {}, WS))
     for nome, it, im in (('olho', {'file': CAT['eyeMesh']}, textura('eyes_' + r.get('olhos', 'darkbrown') + '.png')), ('cilio', item('eyelashes', r.get('cilio', 'eyelashes01')), None), ('sobrancelha', item('eyebrows', r['sobrancelha']), None)):
-        m, A = pacote(it['file']); p, ref, w = vestir(m, A, v); T, U = poligonos(A['faceSizes'], A['faceVerts'], A['faceUVs']); saidas.insert(1, ({'nome': nome, 'tipo': 'rosto', 'tam': 256, 'base': 1}, p, normais(p, T), T, U, A['uvs'].reshape(-1, 2), np.maximum((WB[ref] * w[..., None]).sum(1), 0), im or fio(textura(it['material']['diffuse'])), None, it.get('material', {})))
+        m, A = pacote(it['file']); p, ref, w = vestir(m, A, v); T, U = poligonos(A['faceSizes'], A['faceVerts'], A['faceUVs']); saidas.insert(1, ({'nome': nome, 'tipo': 'rosto', 'tam': 256, 'base': 1}, p, normais(p, T), T, U, A['uvs'].reshape(-1, 2), np.maximum((WB[ref] * w[..., None]).sum(1), 0), im or fio(textura(it['material']['diffuse'])), None, it.get('material', {}), np.maximum((WS[ref] * w[..., None]).sum(1), 0)))
     # medida: a sola do primeiro sapato encosta no chão, o topo da cabeça na altura pedida
     prontas = []; giro = {q: (A, 0 * o, 0 * o) for q, (A, o, _) in G.items()}
     for s in saidas: prontas.append((deformar(G, gn, s[1], s[6]), deformar(giro, gn, s[2], s[6])))
@@ -111,7 +126,7 @@ def gravar(saida, E, J, ordem, lista, bits, para, leva, clipes):
     g.j['skins'].append({'joints': [ix[n] for n in ordem], 'inverseBindMatrices': g.ac(np.array(ibm, '<f4').reshape(-1, 16), 'MAT4')})
     def img(im, nome, fmt): b = io.BytesIO(); im.save(b, fmt); g.j['images'].append({'name': nome, 'mimeType': 'image/png', 'bufferView': g.vista(b.getvalue())}); g.j['textures'].append({'sampler': 0, 'source': len(g.j['images']) - 1}); return len(g.j['textures']) - 1
     for s, (P, N) in lista:
-        q, p, n, T, U, uv, W, dif, nor, mt = s; par = np.stack([T.ravel(), U.ravel()], 1); un, inv = np.unique(par, axis=0, return_inverse=True); inv = inv.ravel(); vi, ui = un[:, 0], un[:, 1]; t = uv[ui].copy(); t[:, 1] = 1 - t[:, 1]; Wq = np.zeros((len(vi), len(ordem))); np.add.at(Wq.T, para, W[vi].T); jw = np.argsort(-Wq, 1)[:, :4]; ww = np.take_along_axis(Wq, jw, 1); ww /= np.maximum(1e-9, ww.sum(1))[:, None]; jw[ww == 0] = 0; N = N / np.maximum(1e-9, np.linalg.norm(N, axis=1))[:, None]
+        q, p, n, T, U, uv, _, dif, nor, mt, W = s; par = np.stack([T.ravel(), U.ravel()], 1); un, inv = np.unique(par, axis=0, return_inverse=True); inv = inv.ravel(); vi, ui = un[:, 0], un[:, 1]; t = uv[ui].copy(); t[:, 1] = 1 - t[:, 1]; Wq = np.zeros((len(vi), len(ordem))); np.add.at(Wq.T, para, W[vi].T); jw = np.argsort(-Wq, 1)[:, :4]; ww = np.take_along_axis(Wq, jw, 1); assert ww.sum(1).min() > .3, ('ponto sem osso', s[0], ww.sum(1).min()); ww /= np.maximum(1e-9, ww.sum(1))[:, None]; jw[ww == 0] = 0; N = N / np.maximum(1e-9, np.linalg.norm(N, axis=1))[:, None]
         tam = q.get('tam', 1024); dif = dif.convert('RGBA' if dif.mode in ('RGBA', 'LA', 'P') else 'RGB'); mask = dif.mode == 'RGBA' and np.asarray(dif)[..., 3].min() < 200; dif = dif if mask else dif.convert('RGB')
         if q['tipo'] == 'corpo': mask = False; dif = s[7]
         if mask: # espalha a cor por baixo do recorte
