@@ -46,6 +46,7 @@
 - [ ] Colete, atirar de dentro do carro
 - [x] Estragar carro a tiro: vidro trinca e estoura, furos na lataria, pneu murcha e o carro inclina
 - [x] Muros e caixas que quebram onde o tiro pega, campo de tiro com alvos, picape com caçamba
+- [x] Corpo atlético; tiro em terceira pessoa por trás do ombro, andar de lado mirando, mira que abre e fecha, anel de recarga, aviso de cano tapado
 - [x] Agachar, deitar, mergulhar, deslizar, inclinar, pular muro baixo e passar por cima do capô
 
 ## Mundo vivo (documento de 16 módulos, por etapas)

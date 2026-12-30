@@ -17,7 +17,7 @@ export const GEO = {
   doze: mergeGeometries([bx(.044, .07, .24, 0, .045, .1, ACO), cano(.014, .56, .068, .48, ACO), cano(.013, .44, .034, .42, PRETO), bx(.048, .046, .17, 0, .034, .4, PAU), bx(.034, .1, .045, 0, -.022, -.012, PAU, .5), bx(.036, .07, .16, 0, .02, -.1, PAU, .14), bx(.04, .1, .16, 0, -.004, -.25, PAU, .08), bx(.042, .106, .02, 0, -.01, -.335, PRETO), bx(.007, .014, .008, 0, .088, .74, 0xc9a24a), bx(.008, .022, .06, 0, .004, .045, PRETO)]),
   fuzil: mergeGeometries([bx(.042, .07, .3, 0, .05, .1, ACO), bx(.036, .024, .27, 0, .094, .09, PRETO), cano(.011, .42, .058, .52, ACO), cano(.011, .2, .092, .36, CINZA), bx(.046, .05, .18, 0, .052, .33, PAU), bx(.034, .026, .15, 0, .092, .33, PAU), bx(.03, .1, .044, 0, -.022, -.014, PAU, .3), bx(.028, .1, .06, 0, -.022, .135, PRETO, -.12), bx(.028, .09, .058, 0, -.1, .158, PRETO, -.34), bx(.036, .056, .13, 0, .03, -.1, PAU, .1), bx(.036, .1, .15, 0, .005, -.23, PAU, .12), bx(.038, .108, .015, 0, -.004, -.31, ACO), bx(.01, .05, .012, 0, .088, .69, PRETO), cano(.016, .05, .058, .74, PRETO), bx(.02, .016, .03, 0, .112, .2, PRETO)]),
 };
-const PONTA = { pistola: V(0, .062, .18), doze: V(0, .068, .78), fuzil: V(0, .058, .78) }, APOIO = { pistola: V(.045, -.045, -.055), doze: V(.055, -.04, .37), fuzil: V(.055, -.02, .3) }, PUNHO = V(-.016, -.022, -.082);
+const PONTA = { pistola: V(0, .062, .18), doze: V(0, .068, .78), fuzil: V(0, .058, .78) }, APOIO = { pistola: V(.045, -.045, -.055), doze: V(.055, -.04, .31), fuzil: V(.055, -.02, .25) }, PUNHO = V(-.016, -.022, -.082);
 
 function pose(p, f, up = V(0, 1, 0)) { const z = f.clone().normalize(), x = up.clone().cross(z).normalize(), y = z.clone().cross(x); return { p, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)) }; }
 const COSTAS = pose(V(-.13, 1.08, -.215), V(.5, .87, 0), V(-.87, .5, 0)), CINTURA = pose(V(-.19, 1.02, -.025), V(-.04, -1, .1), V(0, .1, 1)); // no coldre do quadril direito, cabo para trás
@@ -31,7 +31,7 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
   const alca = (() => { const P = [], I = [], n = 28, u = V(.15, .235, 0), w = u.clone().cross(V(0, 0, 1)).normalize().multiplyScalar(.018); for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, p = V(.0, 1.27, -.015).addScaledVector(u, Math.cos(a)).add(V(0, 0, Math.sin(a) * .165)); P.push(p.x + w.x, p.y + w.y, p.z, p.x - w.x, p.y - w.y, p.z); if (i < n) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x3a2f22, roughness: .9, side: THREE.DoubleSide })); m.matrixAutoUpdate = false; m.visible = false; heroi.grupo.add(m); return m; })();
 
   // curta e longa: { id, pente }. w: 0 guardada, 1 na mão
-  const A = { curta: null, longa: null, w: { curta: 0, longa: 0 }, quer: null, balas: { pistola: 0, doze: 0, fuzil: 0 }, mira: 0, recarga: 0 }; let espera = 0, coice = 0, m = 0, seco = false, desliza = 0, fogoT = 0;
+  const A = { curta: null, longa: null, w: { curta: 0, longa: 0 }, quer: null, balas: { pistola: 0, doze: 0, fuzil: 0 }, mira: 0, recarga: 0 }; let espera = 0, coice = 0, m = 0, pronto = 0, seco = false, desliza = 0, fogoT = 0;
   const naMao = () => A.quer && A.w[A.quer] > .97 ? A[A.quer] : null;
   function trocar() { if (A.recarga > 0) return; const l = [null, ...(A.curta ? ['curta'] : []), ...(A.longa ? ['longa'] : [])]; A.quer = l[(l.indexOf(A.quer) + 1) % l.length]; som.pano(); }
   const guardarTudo = () => { A.quer = null; A.recarga = 0; A.mira = 0; };
@@ -44,19 +44,21 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
   function posar(dt, vel, pitch, fase) {
     const g = heroi.grupo; g.updateMatrixWorld(true); G1.copy(g.matrixWorld).invert(); D.multiplyMatrices(G1, heroi.osso.Torso.matrixWorld); D1.multiplyMatrices(G1, heroi.osso.Hips.matrixWorld); if (!medido) { T0.copy(D).invert(); T1.copy(D1).invert(); medido = true; } D.multiply(T0); D1.multiply(T1);
     for (const l of ['curta', 'longa']) { const a = A[l], outro = l === 'curta' ? 'longa' : 'curta'; if (!a) { A.w[l] = 0; continue; } const vai = A.quer === l && A.w[outro] <= .01 ? 1 : 0; A.w[l] = X(A.w[l] + Math.sign(vai - A.w[l]) * dt / (ARMAS[a.id].saque), 0, 1); }
-    m += ((A.mira > 0 ? 1 : 0) - m) * (1 - Math.exp(-14 * dt)); coice *= Math.exp(-13 * dt); alca.visible = false; coldre.visible = !!A.curta; if (fogoT > 0 && (fogoT -= dt) <= 0) fogo.visible = false;
+    m += ((A.mira > 0 ? 1 : 0) - m) * (1 - Math.exp(-14 * dt)); pronto += ((A.pronta ? 1 : 0) - pronto) * (1 - Math.exp(-10 * dt)); coice *= Math.exp(-13 * dt); alca.visible = false; coldre.visible = !!A.curta; if (fogoT > 0 && (fogoT -= dt) <= 0) fogo.visible = false;
     for (const l of ['curta', 'longa']) {
       const a = A[l]; if (!a) continue; const w = A.w[l], longa = l === 'longa', M = malha[a.id], mao = S(w, 0, .35), vai = S(w, .35, 1), R = A.recarga > 0 && A.quer === l ? Math.sin(Math.PI * Math.min(1, A.recarga / ARMAS[a.id].recarga)) : 0;
       M.visible = true; if (longa && w < .5) { alca.visible = true; alca.matrix.copy(D); alca.matrixWorldNeedsUpdate = true; }
       // guardada: acompanha o tronco
       const H = longa ? COSTAS : CINTURA; O.position.copy(H.p); O.quaternion.copy(H.q); O.scale.set(1, 1, 1); O.updateMatrix(); O.matrix.premultiply(longa ? D : D1).decompose(O.position, O.quaternion, O.scale); if (!longa) { coldre.position.copy(O.position); coldre.quaternion.copy(O.quaternion); }
       if (vai > 0) {
-        const bal = Math.sin(fase * Math.PI * 4) * Math.min(1, vel / 4) * .03, B = postura?.baixo || 0, baixa = longa ? pose(V(-.17, 1.07 + bal, .2), V(.55, -.42 + R * .5, .68)) : pose(V(-.23, 1 + bal, .22), V(.12, -.55 + R * .9, .8)), c = Math.cos(pitch), s = -Math.sin(pitch);
-        const f = V(0, s, c), base = longa ? V(-.13, 1.42, .02) : V(-.03, 1.45, .06), kD = B > .01 && (base.lerp(base.clone().applyMatrix4(D), B), baixa.p.lerp(baixa.p.clone().applyMatrix4(D), B), postura.deita > .01 && (base.y = Math.max(base.y, .2 * postura.deita), baixa.p.lerp(V(-.1, .2, .62), postura.deita), baixa.q.slerp(pose(V(0, 0, 0), V(.12, .02, 1)).q, postura.deita)), 0), k = (longa ? .26 : .45) - coice * .06, alto = pose(base.addScaledVector(f, k), f.add(V(0, coice * .12 - R * .35, 0))); baixa.p.lerp(alto.p, m); baixa.q.slerp(alto.q, m); O.position.lerp(baixa.p, vai); O.quaternion.slerp(baixa.q, vai);
+        const bal = Math.sin(fase * Math.PI * 4) * Math.min(1, vel / 4) * .03, B = postura?.baixo || 0, N = pronto * (1 - B), baixa = longa ? pose(V(-.17 + .03 * N, 1.07 + bal * (1 - N * .6) + .24 * N, .2 + .04 * N), V(.55 - .47 * N, -.42 + R * .5 + .2 * N, .68 + .3 * N)) : pose(V(-.23 + .14 * N, 1 + bal * (1 - N * .6) + .22 * N, .22 + .27 * N), V(.12 - .1 * N, -.55 + R * .9 + .33 * N, .8 + .2 * N)), c = Math.cos(pitch), s = -Math.sin(pitch);
+        const f = V(0, s, c), base = longa ? V(-.13, 1.42 - .04 * (1 - B), .02) : V(-.03, 1.45, .06), kD = B > .01 && (base.lerp(base.clone().applyMatrix4(D), B), baixa.p.lerp(baixa.p.clone().applyMatrix4(D), B), postura.deita > .01 && (base.y = Math.max(base.y, .2 * postura.deita), baixa.p.lerp(V(-.1, .2, .62), postura.deita), baixa.q.slerp(pose(V(0, 0, 0), V(.12, .02, 1)).q, postura.deita)), 0), k = (longa ? .26 : .45) - coice * .06, alto = pose(base.addScaledVector(f, k), f.add(V(0, coice * .12 - R * .35, 0))); baixa.p.lerp(alto.p, m); baixa.q.slerp(alto.q, m); O.position.lerp(baixa.p, vai); O.quaternion.slerp(baixa.q, vai);
+        // a coronha encosta na frente do ombro, nunca atravessa o corpo
+        const enc = longa ? Math.max(m, pronto) * vai : 0; if (enc > .01) { const fr = V(0, 0, 1).applyQuaternion(O.quaternion), om = g.worldToLocal(heroi.osso.UpperArmR.getWorldPosition(V(0, 0, 0))); O.position.addScaledVector(fr, X(om.sub(O.position).dot(fr) + (a.id === 'doze' ? .345 : .318) + .03, 0, .26) * enc); }
       }
       M.position.copy(O.position); M.quaternion.copy(O.quaternion); M.updateMatrixWorld(true);
       if (mao > 0) { M.localToWorld(alvo.copy(PUNHO)); heroi.braco('R', alvo, mao); const Q = M.getWorldQuaternion(q), ey = V(0, 1, 0).applyQuaternion(Q); heroi.mao('R', V(.12, -.12, 1).normalize().applyQuaternion(Q), ey.clone().negate(), ey, 1.05, mao); }
-      const e = longa ? vai : vai * Math.max(m, R); if (e > .01) { alvo.copy(APOIO[a.id]); if (R > 0) alvo.add(V(.05, -.17 * R, -.12 * R)); if (a.id === 'doze') alvo.z -= .09 * desliza; M.localToWorld(alvo); heroi.braco('L', alvo, e); const Q = M.getWorldQuaternion(q); if (longa) { const ez = V(0, 0, 1).applyQuaternion(Q); heroi.mao('L', V(-.8, .1, .5).normalize().applyQuaternion(Q), ez.clone().negate(), ez, -.95, e * (1 - R)); } else { const ey = V(0, 1, 0).applyQuaternion(Q); heroi.mao('L', V(-.5, -.05, .85).normalize().applyQuaternion(Q), ey.clone().negate(), ey, -1, e * (1 - R)); } }
+      const e = longa ? vai : vai * Math.max(m, R, pronto); if (e > .01) { alvo.copy(APOIO[a.id]); if (R > 0) alvo.add(V(.05, -.17 * R, -.12 * R)); if (a.id === 'doze') alvo.z -= .09 * desliza; M.localToWorld(alvo); heroi.braco('L', alvo, e); const Q = M.getWorldQuaternion(q); if (longa) { const ez = V(0, 0, 1).applyQuaternion(Q); heroi.mao('L', V(-.8, .1, .5).normalize().applyQuaternion(Q), ez.clone().negate(), ez, -.95, e * (1 - R)); } else { const ey = V(0, 1, 0).applyQuaternion(Q); heroi.mao('L', V(-.5, -.05, .85).normalize().applyQuaternion(Q), ey.clone().negate(), ey, -1, e * (1 - R)); } }
     }
   }
 
@@ -108,21 +110,26 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
   }
   // risco de tiro de outra pessoa
   function tracar(ax, ay, az, bx, by, bz, limpo) { O.position.set(ax, ay, az); P1.set(bx, by, bz); O.scale.set(1, 1, O.position.distanceTo(P1)); O.lookAt(P1); O.updateMatrix(); tr.setMatrixAt(tk, O.matrix); tv[tk] = .06; tk = (tk + 1) % TR; tr.instanceMatrix.needsUpdate = true; if (!limpo) lasca(P1, V(0, .5, 0), [.6, .5, .4], 2); }
-  let abre = 0;
+  let abre = 0, anda = 0; const aberta = () => 1 + abre + anda; // quanto a mira está aberta
   // Um passo da lógica: segura = botão apertado, tocou = acabou de apertar
   function atualizar(dt, J, segura, mirar, livre) {
-    espera = Math.max(0, espera - dt); abre = Math.max(0, abre - dt * 2.4); A.mira = Math.max(0, A.mira - dt); const a = naMao();
+    espera = Math.max(0, espera - dt); abre = Math.max(0, abre - dt * 2.4); A.mira = Math.max(0, A.mira - dt); const a = naMao(); { const v = Math.hypot(J.vx, J.vz), q = (mirar ? 0 : .7) + Math.min(1.4, v * (mirar ? .18 : .26)) + (J.chao ? 0 : 1.2) - (postura?.baixo || 0) * .35; anda += (Math.max(mirar ? -.55 : 0, q) - anda) * (1 - Math.exp(-11 * dt)); }
     desliza = a?.id === 'doze' ? Math.sin(Math.PI * X((ARMAS.doze.cadencia - espera - .25) / .45, 0, 1)) * (espera > 0 ? 1 : 0) : 0; if (a?.id === 'doze' && espera > 0 && espera + dt >= .55 && espera < .55) som.pano();
     if (A.recarga > 0) { if (!a) A.recarga = 0; else if ((A.recarga -= dt) <= 0) { const n = Math.min(ARMAS[a.id].pente - a.pente, A.balas[a.id]); a.pente += n; A.balas[a.id] -= n; } }
     if (!segura) seco = false; if (!a || !livre) return; if (segura) A.mira = mirar ? .3 : 1.6; else if (mirar) A.mira = Math.max(A.mira, .2);
-    if (segura && espera <= 0 && A.recarga <= 0 && m > .72) { if (a.pente > 0) { disparar(a, J, 1 + abre); abre = Math.min(2.2, abre + .22); } else if (A.balas[a.id] > 0) recarregar(); else if (!seco) { seco = true; som.clique(); espera = .3; return 'vazia'; } }
+    if (segura && espera <= 0 && A.recarga <= 0 && m > .72) { if (a.pente > 0) { disparar(a, J, aberta()); abre = Math.min(2.2, abre + .22); } else if (A.balas[a.id] > 0) recarregar(); else if (!seco) { seco = true; som.clique(); espera = .3; return 'vazia'; } }
+  }
+  // O que está na mira: 'gente', 'preso' (tem algo na frente do cano) ou nada
+  function naMira(J) {
+    const a = naMao(); if (!a) return null; cam.getWorldDirection(dirC); const al = Math.min(ARMAS[a.id].alcance, 70), ini = Math.hypot(cam.position.x - J.x, cam.position.z - J.z) + .25, o = cam.position.clone().addScaledVector(dirC, ini), r1 = raio(o, dirC, al), q = V(J.x + (postura?.lx || 0), J.y + (postura?.peito || 1.42), J.z + (postura?.lz || 0)), d = o.addScaledVector(dirC, r1.t).sub(q), L = d.length(); d.divideScalar(L);
+    const r = raio(q, d, L); return r.t < L - .7 && r.t < 6 && r.tipo && r.tipo !== 'gente' ? 'preso' : r1.tipo === 'gente' || r1.tipo === 'alvo' ? 'gente' : null;
   }
   function efeitos(dt) {
     let mudou = false; for (let i = 0; i < TR; i++) if (tv[i] > 0 && (tv[i] -= dt) <= 0) { tr.setMatrixAt(i, D0); mudou = true; } if (mudou) tr.instanceMatrix.needsUpdate = true;
     let vivo = false; for (let i = 0; i < NP; i++) { const v = pv[i]; if (v.t > .6) { if (v.t < 9) { pp[i * 3 + 1] = -99; v.t = 9; vivo = true; } continue; } v.t += dt; v.y -= 9 * dt; pp[i * 3] += v.x * dt; pp[i * 3 + 1] += v.y * dt; pp[i * 3 + 2] += v.z * dt; vivo = true; } if (vivo) pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = true;
   }
   const D0 = new THREE.Matrix4().makeScale(0, 0, 0);
-  return { tracar, bala, A, naMao, trocar, guardarTudo, por, tirar, recarregar, posar, atualizar, efeitos, raio, malha, alca, mat };
+  return { aberta, naMira, tracar, bala, A, naMao, trocar, guardarTudo, por, tirar, recarregar, posar, atualizar, efeitos, raio, malha, alca, mat };
 }
 
 // Foto de cada arma, para os cartões da loja
