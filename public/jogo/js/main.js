@@ -139,7 +139,7 @@ async function iniciar(salvo) {
     const px = 68 / C.qualidade.sombra, qx = Math.round((J.x - s * 14) / px / 8) * px * 8, qz = Math.round((J.z - c * 14) / px / 8) * px * 8; sol.target.position.set(qx, 0, qz); sol.position.copy(sol.target.position).addScaledVector(dirSol, 95);
   }
   const toque = matchMedia('(pointer:coarse)').matches; $('dica').textContent = toque ? 'Jogue com o celular deitado. Arraste à esquerda para andar, até o fim para correr. Chegue perto de um carro ou moto para entrar.' : 'WASD anda, Shift corre, Espaço pula, F soca, E entra e sai de veículos, mouse olha.';
-  let ant = 0, some = 0, antes = null, espera = 2, teto = 1 / 45; const NOMES = ['leve', 'médio', 'alto'];
+  let ant = 0, some = 0, antes = null, espera = 1, teto = 1 / 45; const NOMES = ['leve', 'médio', 'alto'];
   function mudar(n, d) { img.nivel = n; dpr = d; r.setPixelRatio(d); tamanho(); $('graf').firstChild.textContent = 'Gráfico ' + NOMES[n]; }
   const pref = guarda('jogo-grafico'); mudar(pref === null ? C.qualidade.nivel : Math.max(0, Math.min(2, +pref || 0)), dpr);
   $('graf').addEventListener('click', () => { const n = (img.nivel + 1) % 3; guarda('jogo-grafico', n); antes = null; espera = 2; teto = 1 / 45; mudar(n, Math.min(devicePixelRatio, n ? C.qualidade.dprMax : 1)); });
@@ -147,7 +147,7 @@ async function iniciar(salvo) {
     const bruto = (t - ant) / 1000; ant = t; let dt = Math.min(.1, bruto || .016); while (dt > 0) { const p = Math.min(dt, 1 / 30); passo(p); dt -= p; } vento.atualizar(dpr); mundo.longe(J.x, J.z); frota.desenhar(J, Math.min(.1, bruto || .016), dpr, veic); img.desenhar(); if (quadros++ % 3 === 0) radar();
     if (ctl.mexeu && !some) { some = 1; setTimeout(() => $('dica').style.opacity = 0, 4000); }
     // Mede os quadros e alivia sozinho. Se baixar não adiantar, é limite do aparelho (economia de bateria trava em 30): devolve a qualidade.
-    if (bruto < .25) { tq += bruto; if (++lento >= 45) { const m = tq / lento; lento = tq = 0; $('fps').textContent = Math.round(1 / m) + ' fps'; const trava = m > .0305 && m < .036;
+    if (bruto < .25) { tq += bruto; if (++lento >= 30) { const m = tq / lento; lento = tq = 0; $('fps').textContent = Math.round(1 / m) + ' fps'; const trava = m > .0305 && m < .036;
       if (antes && trava && Math.abs(antes.m - m) < .002) { mudar(antes.nivel, antes.dpr); antes = null; teto = 1 / 26; } else if (espera > 0) espera--; else if (m > teto) { antes = trava ? { m, nivel: img.nivel, dpr } : null; if (dpr > 1.15) mudar(img.nivel, Math.max(1.1, dpr * .86)); else if (img.nivel) mudar(img.nivel - 1, dpr); else if (dpr > .75) mudar(0, Math.max(.75, dpr * .86)); espera = 1; } else antes = null; } }
   }
   passo(1 / 60); mundo.longe(J.x, J.z); frota.desenhar(J, .016, dpr, null); img.desenhar(); barra(100); r.setAnimationLoop(quadro); $('capa').style.opacity = 0; setTimeout(() => $('capa').remove(), 650);
