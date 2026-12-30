@@ -43,7 +43,10 @@
 - [x] Pistola escondida na cintura (escolha minha, o dono pode mudar)
 - [x] Nada de bazuca do nada
 - [x] Dano no jogador, saúde que volta com o tempo
-- [ ] Colete, atirar de dentro do carro, estragar carro a tiro
+- [ ] Colete, atirar de dentro do carro
+- [x] Estragar carro a tiro: vidro trinca e estoura, furos na lataria, pneu murcha e o carro inclina
+- [x] Muros e caixas que quebram onde o tiro pega, campo de tiro com alvos, picape com caçamba
+- [x] Agachar, deitar, mergulhar, deslizar, inclinar, pular muro baixo e passar por cima do capô
 
 ## Mundo vivo (documento de 16 módulos, por etapas)
 Etapa 1, feita:

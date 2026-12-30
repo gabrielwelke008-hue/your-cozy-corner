@@ -1,0 +1,27 @@
+// Campo de tiro: muros e caixas que quebram, alvos que caem e contam pontos. Também põe muros nos becos da cidade.
+import * as THREE from 'three';
+import { chaoEm, perto } from './mundo.js';
+import { sorteio, tela } from './texturas.js';
+
+export function criarCampo({ cena, mundo, quebra, som, avisar, premio }) {
+  const { x: X, z: Z, l: L } = mundo.campo, R = sorteio(31), V = (x, y, z) => new THREE.Vector3(x, y, z), m = (a, b, ...q) => quebra.muro(X + a, Z + b, ...q);
+  // casa em ruína: paredes com janelas e porta
+  const casa = (a, b) => { m(a - 1.9, b, 0, 1.6, 2.6); m(a - .4, b, 0, 1.4, .95); m(a - .4, b, 0, 1.4, .6, 'concreto', { base: 2.16, ancora: 'lados' }); m(a + 1, b, 0, 1.4, 2.6); m(a - 2.6, b + 1.55, 1, 2.9, 2.6); m(a + 1.6, b + 2.2, 1, 1.6, 2.6); };
+  casa(-11, -8); casa(8, 3); m(-4, 1, 0, 3, 1.1, 'tijolo'); m(1, -2.6, 1, 2.8, 1.9, 'tijolo'); m(-10, 12, 0, 3.2, 1.9, 'tijolo'); m(4, 8, 1, 3, 1.1, 'tijolo'); m(11.5, -12, 0, 3, 1.1, 'tijolo'); m(2.5, -9, 0, 2.6, 2.2); m(-6, 9, 1, 2.4, 1.1); m(13.5, -4.5, 1, 2.8, 2.2); m(-15, 2.5, 1, 3, 1.1, 'tijolo'); m(-4.5, -13.5, 1, 2.8, 1.1);
+  const c = (a, b, s, y) => quebra.caixote(X + a, Z + b, s, y === undefined ? undefined : .16 + y); c(-7.5, .8, .95); c(-6.5, .9, .95); c(-7, .8, .95, .95); c(5.4, 12, 1.05); c(3, 3.4, .95); c(10.8, 9.2, 1.05); c(-1, -7, 1.05); c(0, -7.1, .95); c(-.5, -7, .85, 1.05); c(-12.5, 6, .95); c(14.5, -13.6, 1.05); c(-16, -5, .95);
+  // becos: um muro baixo de tijolo e um alto de concreto em cada
+  for (const [x, z] of mundo.becos) for (const [t, w, h] of [['tijolo', 2.8, 1.1], ['concreto', 2.4, 1.9]]) for (let i = 0; i < 8; i++) { const a = x + (R() - .5) * 30, b = z + (R() - .5) * 2; if (perto(a, b).some(q => a > q.x0 - w / 2 - .4 && a < q.x1 + w / 2 + .4 && b > q.z0 - .5 && b < q.z1 + .5)) continue; quebra.muro(a, b, 0, w, h, t); break; }
+  quebra.pronto();
+
+  // Alvos: disco branco com miolo vermelho em um pé
+  const LUG = [[-13, -14.5], [-7, -16.5], [2, -16], [8.5, -15], [16, -12], [16.5, -1], [14.5, 8], [9, 16], [-1, 16.5], [-12, 15.5], [-16.5, 9], [6.5, -1.5]], tex = tela(128, 128, g => { for (const [r, k] of [[62, '#c9261a'], [54, '#f4f1ea'], [34, '#c9261a'], [24, '#f4f1ea'], [11, '#c9261a']]) { g.fillStyle = k; g.beginPath(); g.arc(64, 64, r, 0, 7); g.fill(); } });
+  const disco = new THREE.InstancedMesh(new THREE.CylinderGeometry(.27, .27, .025, 22).rotateX(Math.PI / 2).translate(0, .27, 0), [new THREE.MeshStandardMaterial({ color: 0xd8d4ca, roughness: .6 }), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }), new THREE.MeshStandardMaterial({ map: tex, roughness: .6 })], LUG.length), pe = new THREE.InstancedMesh(new THREE.CylinderGeometry(.022, .022, 1.2, 8).translate(0, .6, 0), new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: .5, metalness: .5 }), LUG.length), base = new THREE.InstancedMesh(new THREE.CylinderGeometry(.2, .23, .05, 14).translate(0, .025, 0), pe.material, LUG.length), O = new THREE.Object3D(); O.rotation.order = 'YXZ';
+  const l = LUG.map(([a, b], i) => ({ x: X + a, z: Z + b, y: chaoEm(X + a, Z + b) + (i % 3 === 1 ? -.35 : 0), a: Math.atan2(-a, -b), cai: 0, quer: 0, volta: 0, i })); for (const q of [disco, pe, base]) { q.castShadow = true; q.frustumCulled = true; cena.add(q); } let pts = 0, t0 = 0, relogio = 0, mudou = true;
+  const poe = () => { for (const q of l) { O.position.set(q.x, q.y + 1.2, q.z); O.rotation.set(q.cai * -1.5, q.a, 0); O.scale.set(1, 1, 1); O.updateMatrix(); disco.setMatrixAt(q.i, O.matrix); O.position.y = Math.max(.17, q.y); O.rotation.x = 0; O.scale.y = (q.y + 1.2 - O.position.y) / 1.2; O.updateMatrix(); pe.setMatrixAt(q.i, O.matrix); O.scale.y = 1; O.updateMatrix(); base.setMatrixAt(q.i, O.matrix); } for (const q of [disco, pe, base]) { q.instanceMatrix.needsUpdate = true; q.computeBoundingSphere(); } }; poe();
+  const alvos = {
+    lista: l, get pontos() { return pts; },
+    raio(o, d, max) { if (Math.hypot(o.x - X, o.z - Z) > 160) return null; let r = null, t = max; for (const q of l) { if (q.quer) continue; const nx = Math.sin(q.a), nz = Math.cos(q.a), v = d.x * nx + d.z * nz; if (Math.abs(v) < .05) continue; const k = ((q.x - o.x) * nx + (q.z - o.z) * nz) / v; if (k < 0 || k >= t) continue; const x = o.x + d.x * k - q.x, y = o.y + d.y * k - q.y - 1.47, z = o.z + d.z * k - q.z; if (x * x + y * y + z * z > .29 * .29) continue; t = k; r = { t: k, n: V(nx * -Math.sign(v), 0, nz * -Math.sign(v)), alvo: q, meio: x * x + y * y + z * z < .1 * .1 }; } return r; },
+    bater({ alvo: q, meio }) { if (q.quer) return; q.quer = 1; q.volta = 14; som.sino?.(meio); if (!pts || relogio - t0 > 45) { pts = 0; t0 = relogio; for (const o of l) if (o !== q && o.quer) { o.quer = 0; } } pts++; if (pts >= l.length) { const s = relogio - t0, g = Math.max(20, Math.round(90 - s * 1.4)); premio(g); avisar(`Todos os alvos em ${s.toFixed(1).replace('.', ',')} s! +R$ ${g}`); pts = 0; for (const o of l) o.volta = 3; } else avisar(`${meio ? 'Na mosca! ' : ''}Alvo ${pts} de ${l.length}`); },
+  };
+  return { alvos, dentro: (x, z) => Math.abs(x - X) < L && Math.abs(z - Z) < L, x: X, z: Z, atualizar(dt) { relogio += dt; let m = false; for (const q of l) { if (q.quer && pts === 0 && (q.volta -= dt) <= 0 || q.quer && relogio - t0 > 45) { q.quer = 0; pts = 0; } if (q.cai !== q.quer) { q.cai += Math.sign(q.quer - q.cai) * Math.min(dt * (q.quer ? 7 : 1.6), Math.abs(q.quer - q.cai)); m = true; } } if (m) poe(); } };
+}

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { CONFIG as C } from './config.js';
 import { sorteio } from './texturas.js';
+import { TIRO_V, TIRO_V2, TIRO_F, TIRO_F2, ligaTextura } from './estrago.js';
 
 export const relogio = { value: 0 }, clima = { noite: { value: 0 }, aceso: { value: 1 } }; // noite 0 a 1; aceso = força das janelas e lâmpadas
 const v3 = c => { const k = new THREE.Color(c); return `vec3(${k.r.toFixed(4)},${k.g.toFixed(4)},${k.b.toFixed(4)})`; };
@@ -48,12 +49,13 @@ export function entortar(m) { m.onBeforeCompile = s => { s.vertexShader = s.vert
 // Sujeira na lataria: sobe da saia para cima, em manchas, conforme o carro roda na terra.
 export function sujar(m) {
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float sujo; varying float vSujo; varying vec3 vLoc;' + AMASSA).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize(objectNormal + entortaN(position));').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSujo = sujo; vLoc = position; transformed += entorta(position);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSujo, vDan; varying vec3 vLoc;\n' + RUIDO).replace('#include <color_fragment>', `#include <color_fragment>
+    ligaTextura(s);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float sujo; varying float vSujo; varying vec3 vLoc;' + TIRO_V + AMASSA).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize(objectNormal + entortaN(position));').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSujo = sujo; vLoc = position;' + TIRO_V2 + ' transformed += entorta(position);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSujo, vDan; varying vec3 vLoc;\n' + RUIDO + TIRO_F).replace('#include <color_fragment>', `#include <color_fragment>
       if (vDan > .02) { float a = rn(vec2(vLoc.z * 5. + vLoc.x * 3., vLoc.y * 9.)) * .6 + rn(vec2(vLoc.z * 21., vLoc.y * 25. + vLoc.x * 17.)) * .4; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.075, .072, .07), smoothstep(.62, .5, a + .28 - vDan * .42) * min(1., vDan * 1.6)); } // tinta raspada
       float lama = 0.; if (vSujo > .01) { vec2 q = vec2(vLoc.z + vLoc.x * .7, vLoc.y + vLoc.x * .4); float n = rn(q * 3.1 + 50.) * .5 + rn(q * 9. + 20.) * .32 + rn(q * 27.) * .18;
-        float alto = vSujo * 1.25 + .12 + smoothstep(-.6, -2.2, vLoc.z) * vSujo * .3; lama = smoothstep(.02, .16, n * .75 - .3 + (alto - vLoc.y) * .62) * min(1., vSujo * 3.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .125, .068) * (.65 + .7 * n), lama * .94); }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .97, lama);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - lama;');
+        float alto = vSujo * 1.25 + .12 + smoothstep(-.6, -2.2, vLoc.z) * vSujo * .3; lama = smoothstep(.02, .16, n * .75 - .3 + (alto - vLoc.y) * .62) * min(1., vSujo * 3.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .125, .068) * (.65 + .7 * n), lama * .94); }` + TIRO_F2)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .97, max(lama, trinca * .7)); roughnessFactor = mix(roughnessFactor, .55, lataNua * .6);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - lama;');
   };
 }
 

@@ -22,7 +22,7 @@ const PONTA = { pistola: V(0, .062, .18), doze: V(0, .068, .78), fuzil: V(0, .05
 function pose(p, f, up = V(0, 1, 0)) { const z = f.clone().normalize(), x = up.clone().cross(z).normalize(), y = z.clone().cross(x); return { p, q: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)) }; }
 const COSTAS = pose(V(-.13, 1.08, -.215), V(.5, .87, 0), V(-.87, .5, 0)), CINTURA = pose(V(-.19, 1.02, -.025), V(-.04, -1, .1), V(0, .1, 1)); // no coldre do quadril direito, cabo para trás
 
-export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar, aoAcertar, aoRaio, luzI, aoClarao }) {
+export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar, aoAcertar, aoRaio, luzI, aoClarao, quebra, alvos, postura }) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .35, envMapIntensity: 1.3 }); luzInterna(mat, luzI); const malha = {}, fogo = new THREE.Mesh(mergeGeometries([new THREE.PlaneGeometry(.34, .34), new THREE.PlaneGeometry(.55, .2).rotateY(Math.PI / 2).translate(0, 0, .16), new THREE.PlaneGeometry(.55, .2).rotateY(Math.PI / 2).rotateZ(Math.PI / 2).translate(0, 0, .16)]), new THREE.MeshBasicMaterial({ map: bola('255,190,90'), color: new THREE.Color(6, 4.4, 2.4), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); fogo.visible = false;
   for (const id in GEO) { const m = malha[id] = new THREE.Mesh(GEO[id], mat); m.castShadow = true; m.visible = false; heroi.grupo.add(m); }
   // coldre de couro no quadril, com a presilha do cinto; aparece só com pistola
@@ -51,8 +51,8 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
       // guardada: acompanha o tronco
       const H = longa ? COSTAS : CINTURA; O.position.copy(H.p); O.quaternion.copy(H.q); O.scale.set(1, 1, 1); O.updateMatrix(); O.matrix.premultiply(longa ? D : D1).decompose(O.position, O.quaternion, O.scale); if (!longa) { coldre.position.copy(O.position); coldre.quaternion.copy(O.quaternion); }
       if (vai > 0) {
-        const bal = Math.sin(fase * Math.PI * 4) * Math.min(1, vel / 4) * .03, baixa = longa ? pose(V(-.17, 1.07 + bal, .2), V(.55, -.42 + R * .5, .68)) : pose(V(-.23, 1 + bal, .22), V(.12, -.55 + R * .9, .8)), c = Math.cos(pitch), s = -Math.sin(pitch);
-        const f = V(0, s, c), base = longa ? V(-.13, 1.42, .02) : V(-.03, 1.45, .06), k = (longa ? .26 : .45) - coice * .06, alto = pose(base.addScaledVector(f, k), f.add(V(0, coice * .12 - R * .35, 0))); baixa.p.lerp(alto.p, m); baixa.q.slerp(alto.q, m); O.position.lerp(baixa.p, vai); O.quaternion.slerp(baixa.q, vai);
+        const bal = Math.sin(fase * Math.PI * 4) * Math.min(1, vel / 4) * .03, B = postura?.baixo || 0, baixa = longa ? pose(V(-.17, 1.07 + bal, .2), V(.55, -.42 + R * .5, .68)) : pose(V(-.23, 1 + bal, .22), V(.12, -.55 + R * .9, .8)), c = Math.cos(pitch), s = -Math.sin(pitch);
+        const f = V(0, s, c), base = longa ? V(-.13, 1.42, .02) : V(-.03, 1.45, .06), kD = B > .01 && (base.lerp(base.clone().applyMatrix4(D), B), baixa.p.lerp(baixa.p.clone().applyMatrix4(D), B), postura.deita > .01 && (base.y = Math.max(base.y, .2 * postura.deita), baixa.p.lerp(V(-.1, .2, .62), postura.deita), baixa.q.slerp(pose(V(0, 0, 0), V(.12, .02, 1)).q, postura.deita)), 0), k = (longa ? .26 : .45) - coice * .06, alto = pose(base.addScaledVector(f, k), f.add(V(0, coice * .12 - R * .35, 0))); baixa.p.lerp(alto.p, m); baixa.q.slerp(alto.q, m); O.position.lerp(baixa.p, vai); O.quaternion.slerp(baixa.q, vai);
       }
       M.position.copy(O.position); M.quaternion.copy(O.quaternion); M.updateMatrixWorld(true);
       if (mao > 0) { M.localToWorld(alvo.copy(PUNHO)); heroi.braco('R', alvo, mao); const Q = M.getWorldQuaternion(q), ey = V(0, 1, 0).applyQuaternion(Q); heroi.mao('R', V(.12, -.12, 1).normalize().applyQuaternion(Q), ey.clone().negate(), ey, 1.05, mao); }
@@ -62,21 +62,35 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
 
   // ---- Tiro
   const TR = 14, tr = new THREE.InstancedMesh(new THREE.BoxGeometry(.018, .018, 1).translate(0, 0, .5), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.6, 1.8), transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false }), TR), tv = new Float32Array(TR); let tk = 0; tr.frustumCulled = false; cena.add(tr);
-  const NB = 70, furo = new THREE.InstancedMesh(new THREE.CircleGeometry(.045, 8), new THREE.MeshBasicMaterial({ color: 0x100d0b, transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), NB); let bk = 0; furo.frustumCulled = false; furo.count = 0; cena.add(furo);
+  const NB = 70, furo = new THREE.InstancedMesh(new THREE.PlaneGeometry(.2, .2), new THREE.MeshStandardMaterial({ map: furoTela(), roughness: 1, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }), NB); const furoDe = new Array(NB).fill(null); let bk = 0; furo.frustumCulled = false; furo.count = 0; cena.add(furo);
   const NP = 160, pp = new Float32Array(NP * 3).fill(-99), pc = new Float32Array(NP * 3), pv = [...Array(NP)].map(() => ({ t: 9, x: 0, y: 0, z: 0 })), pg = new THREE.BufferGeometry(); let pk = 0; pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3)); const pts = new THREE.Points(pg, new THREE.PointsMaterial({ size: .055, vertexColors: true })); pts.frustumCulled = false; cena.add(pts);
   for (let i = 0; i < TR; i++) tr.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
   function lasca(p, n, cor, qt) { for (let i = 0; i < qt; i++) { const v = pv[pk]; pp.set([p.x, p.y, p.z], pk * 3); pc.set(cor, pk * 3); v.t = 0; v.x = n.x * 2 + (Math.random() - .5) * 3; v.y = n.y * 2 + Math.random() * 2.6; v.z = n.z * 2 + (Math.random() - .5) * 3; pk = (pk + 1) % NP; } }
 
+  // Marca o que a bala acertou, seja de quem for o tiro
+  function impacto(r, P, d, dano, forte = true) {
+    const mad = r.quem?.caixote; if (r.tipo === 'parede' || r.tipo === 'chao') {
+      const cel = r.quem?.cel; if (!mad) { O.position.copy(P).addScaledVector(r.n, .008 + Math.random() * .004); O.scale.setScalar(.7 + Math.random() * .7); O.lookAt(O.position.clone().add(r.n)); O.rotateZ(Math.random() * 6); O.updateMatrix(); furo.setMatrixAt(bk, O.matrix); furoDe[bk] = cel || null; bk = (bk + 1) % NB; furo.count = Math.max(furo.count, bk); if (bk === 0) furo.count = NB; furo.instanceMatrix.needsUpdate = true; }
+      lasca(P, r.n, mad ? [.6, .42, .22] : [.5, .42, .36], 5); if (!mad && (!cel || r.quem.metal)) lasca(P, r.n, [5, 3, 1.1], forte ? 5 : 2); frota.solta(P.x + r.n.x * .1, P.y + r.n.y * .1, P.z + r.n.z * .1, r.n.x * .9, r.n.y * .9 + .4, r.n.z * .9, .3, .8, [.62, .56, .5, .3], 22, 190); if (cel) quebra.atingir(r.quem, d, dano / 70); else if (mad) quebra.baterCaixa(mad, d, dano / 36);
+    } else if (r.tipo === 'carro') { lasca(P, r.n, r.onde.vidro ? [2, 2.3, 2.4] : r.onde.pneu ? [.1, .1, .1] : [6, 3.6, 1.2], r.onde.vidro ? 5 : 9); if (!r.onde.vidro && !r.onde.pneu) frota.solta(P.x + r.n.x * .05, P.y, P.z + r.n.z * .05, r.n.x * .5, .5, r.n.z * .5, -.1, .7, [.6, .6, .6, .22], 16, 130); frota.atingir(r.quem, r.onde, dano / 40); }
+  }
+  // Bala de outra pessoa: para no que estiver no caminho (muro, carro) e estraga. Devolve true se chegou ao fim.
+  function bala(ax, ay, az, bx, by, bz, dano = 34) {
+    const o = V(ax, ay, az), d = V(bx - ax, by - ay, bz - az), L = d.length(); d.divideScalar(L); const g = gente.lista; semGente = true; const r = raio(o, d, L + 6); semGente = false; P1.copy(o).addScaledVector(d, r.t); tracar(ax, ay, az, P1.x, P1.y, P1.z, true); if (r.tipo) impacto(r, P1, d, dano, false); return r.t >= L - .45;
+  }
+  let semGente = false; if (quebra) quebra.aoSoltar = c => { let m = false; for (let i = 0; i < NB; i++) if (furoDe[i] === c) { furo.setMatrixAt(i, D0); furoDe[i] = null; m = true; } if (m) furo.instanceMatrix.needsUpdate = true; };
+
   // Primeiro obstáculo na linha do tiro
   function raio(o, d, max) {
-    let t = max, n = null, tipo = null, quem = null; const chao = .16; if (d.y < -1e-5) { const k = (chao - o.y) / d.y; if (k > 0 && k < t) { t = k; n = V(0, 1, 0); tipo = 'chao'; } }
+    let t = max, n = null, tipo = null, quem = null, onde = null; const chao = .16; if (d.y < -1e-5) { const k = (chao - o.y) / d.y; if (k > 0 && k < t) { t = k; n = V(0, 1, 0); tipo = 'chao'; } }
     const laje = (O3, D3, b) => { let t0 = 0, t1 = t, e = -1; for (let i = 0; i < 3; i++) { const p = O3[i], v = D3[i]; if (Math.abs(v) < 1e-7) { if (p < b[i] || p > b[i + 3]) return null; continue; } let a = (b[i] - p) / v, z = (b[i + 3] - p) / v; if (a > z) [a, z] = [z, a]; if (a > t0) { t0 = a; e = i; } t1 = Math.min(t1, z); if (t0 > t1) return null; } return e < 0 ? null : [t0, e]; };
-    const od = [o.x, o.y, o.z], dd = [d.x, d.y, d.z]; let ult = null; for (let s = 0; s <= t; s += 7) { const l = perto(o.x + d.x * s, o.z + d.z * s); if (l === ult) continue; ult = l; for (const b of l) { if (b.porta?.ang > .6) continue; const r = laje(od, dd, [b.x0, -1, b.z0, b.x1, b.y, b.z1]); if (r) { t = r[0]; n = V(0, 0, 0).setComponent(r[1], -Math.sign(dd[r[1]])); tipo = 'parede'; } } }
+    const od = [o.x, o.y, o.z], dd = [d.x, d.y, d.z]; let ult = null; for (let s = 0; s <= t; s += 7) { const l = perto(o.x + d.x * s, o.z + d.z * s); if (l === ult) continue; ult = l; for (const b of l) { if (b.porta?.ang > .6 || b.tela || b.parte) continue; if (b.quebra) { const k = quebra.raio(b.quebra, o, d, t); if (k) { t = k.t; n = k.n; tipo = 'parede'; quem = k; } continue; } const r = laje(od, dd, [b.x0, -1, b.z0, b.x1, b.y, b.z1]); if (r) { t = r[0]; n = V(0, 0, 0).setComponent(r[1], -Math.sign(dd[r[1]])); tipo = 'parede'; quem = b.caixote || b.metal ? b : null; } } }
+    const al = alvos?.raio(o, d, t); if (al) { t = al.t; n = al.n; tipo = 'alvo'; quem = al; }
     if (o.x < 1000) {
-      for (const v of frota.lista) { const dx = v.x - o.x, dz = v.z - o.z; if (dx * dx + dz * dz > (t + 4) * (t + 4)) continue; const s = Math.sin(v.a), c = Math.cos(v.a), [w, l] = v.t.meio, r = laje([-dx * c + dz * s, o.y - v.y, -dx * s - dz * c], [d.x * c - d.z * s, d.y, d.x * s + d.z * c], [-w, .15, -l, w, v.caixa.y - .1, l]); if (r) { t = r[0]; tipo = 'carro'; quem = v; n = d.clone().negate(); } }
-      for (const p of gente.lista) { if (p.chao > 0 || p.x === undefined || p.x > 1000) continue; const dx = o.x - p.x, dz = o.z - p.z, a = d.x * d.x + d.z * d.z, b = dx * d.x + dz * d.z, c = dx * dx + dz * dz - .1, h = b * b - a * c; if (h < 0 || a < 1e-6) continue; const k = (-b - Math.sqrt(h)) / a, y = o.y + d.y * k; if (k > 0 && k < t && y > .1 && y < 1.95) { t = k; tipo = 'gente'; quem = p; n = d.clone().negate(); } }
+      for (const v of frota.lista) { const dx = v.x - o.x, dz = v.z - o.z, m = dx * d.x + dz * d.z + (v.y + .7 - o.y) * d.y; if (m < -3 || m - 3 > t || dx * dx + dz * dz + (v.y + .7 - o.y) ** 2 - m * m > 7.3) continue; const h = frota.mira(v, o, d, t); if (h) { t = h.t; n = h.n; tipo = 'carro'; quem = v; onde = h; } }
+      if (!semGente) for (const p of gente.lista) { if (p.chao > 0 || p.x === undefined || p.x > 1000) continue; const dx = o.x - p.x, dz = o.z - p.z, a = d.x * d.x + d.z * d.z, b = dx * d.x + dz * d.z, c = dx * dx + dz * dz - .1, h = b * b - a * c; if (h < 0 || a < 1e-6) continue; const k = (-b - Math.sqrt(h)) / a, y = o.y + d.y * k; if (k > 0 && k < t && y > .1 && y < 1.95) { t = k; tipo = 'gente'; quem = p; n = d.clone().negate(); } }
     }
-    return { t, n, tipo, quem };
+    return { t, n, tipo, quem, onde };
   }
   const toque = typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches, dirC = V(0, 0, 0), P0 = V(0, 0, 0), P1 = V(0, 0, 0);
   function disparar(a, J, spread) {
@@ -84,17 +98,16 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
     M.add(fogo); fogo.position.copy(PONTA[a.id]); fogo.rotation.z = Math.random() * 6; fogo.scale.setScalar(a.id === 'pistola' ? .7 : 1.1 + Math.random() * .3); fogo.visible = true; fogoT = .045; som.tiro(a.id); if (vis) { vis.disparo(a.id); vis.ponta(P0); } else { M.localToWorld(P0.copy(PONTA[a.id])); aoClarao?.(P0.x, P0.y, P0.z); }
     cam.getWorldDirection(dirC); // no toque a mira gruda um pouco em quem está quase no centro
     if (J.x < 1000) { let melhor = toque ? .075 : .02, u = null; for (const p of gente.lista) { if (p.chao > 0 || p.x === undefined) continue; const v = V(p.x - cam.position.x, 1.25 - cam.position.y, p.z - cam.position.z), l = v.length(); if (l > T.alcance) continue; const ang = v.divideScalar(l).angleTo(dirC); if (ang < melhor) { melhor = ang; u = v; } } if (u) dirC.copy(u); }
-    const mortos = new Map(), ini = Math.hypot(cam.position.x - J.x, cam.position.z - J.z) + .25, peito = V(J.x, J.y + 1.42, J.z); let bateuCarro = null;
+    const mortos = new Map(), ini = Math.hypot(cam.position.x - J.x, cam.position.z - J.z) + .25, peito = V(J.x, J.y + 1.42, J.z); if (postura) peito.set(J.x + postura.lx, J.y + postura.peito, J.z + postura.lz); let bateuCarro = null;
     for (let i = 0; i < T.chumbos; i++) {
       const d = dirC.clone().add(V((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)).multiplyScalar(2 * T.abre * spread)).normalize(), o = cam.position.clone().addScaledVector(d, ini), r1 = raio(o, d, T.alcance); P1.copy(o).addScaledVector(d, r1.t); const d2 = P1.clone().sub(peito), L = d2.length(); d2.divideScalar(L); const r = raio(peito, d2, r1.tipo ? L + .4 : L); P1.copy(peito).addScaledVector(d2, r.t); if (i < 3) aoRaio?.(peito, d2, r.t);
       if (i % 2 === 0) { O.position.copy(P0); O.scale.set(1, 1, P0.distanceTo(P1)); O.lookAt(P1); O.updateMatrix(); tr.setMatrixAt(tk, O.matrix); tv[tk] = .06; tk = (tk + 1) % TR; tr.instanceMatrix.needsUpdate = true; }
-      if (r.tipo === 'parede' || r.tipo === 'chao') { O.position.copy(P1).addScaledVector(r.n, .012); O.scale.set(1, 1, 1); O.lookAt(O.position.clone().add(r.n)); O.updateMatrix(); furo.setMatrixAt(bk, O.matrix); bk = (bk + 1) % NB; furo.count = Math.max(furo.count, bk); if (bk === 0) furo.count = NB; furo.instanceMatrix.needsUpdate = true; lasca(P1, r.n, [.5, .42, .36], 5); lasca(P1, r.n, [5, 3, 1.1], T.chumbos > 1 ? 2 : 5); if (i < 4) frota.solta(P1.x + r.n.x * .1, P1.y + r.n.y * .1, P1.z + r.n.z * .1, r.n.x * .9, r.n.y * .9 + .4, r.n.z * .9, .3, .8, [.62, .56, .5, .3], 22, 190); }
-      else if (r.tipo === 'carro') { lasca(P1, r.n, [6, 3.6, 1.2], 9); bateuCarro = r.quem; } else if (r.tipo === 'gente') { lasca(P1, r.n, [.55, .45, .4], 3); mortos.set(r.quem, (mortos.get(r.quem) || 0) + T.dano * (T.chumbos > 1 ? X(1.2 - r.t / 30, .25, 1) : 1)); }
+      impacto(r, P1, d2, T.dano, T.chumbos === 1 || i < 3); if (r.tipo === 'carro') bateuCarro = r.quem; else if (r.tipo === 'alvo') alvos.bater(r.quem); else if (r.tipo === 'gente') { lasca(P1, r.n, [.55, .45, .4], 3); mortos.set(r.quem, (mortos.get(r.quem) || 0) + T.dano * (T.chumbos > 1 ? X(1.2 - r.t / 30, .25, 1) : 1)); }
     }
     for (const [p, dano] of mortos) { gente.ferir(p, dano, J); aoAcertar?.(p.morto, p); } if (bateuCarro) { som.lata(); if (!bateuCarro.rota && !bateuCarro.ligado && !(bateuCarro.alarme > 0)) { bateuCarro.alarme = 5; som.alarme(); } } aoAtirar?.(a.id);
   }
   // risco de tiro de outra pessoa
-  function tracar(ax, ay, az, bx, by, bz) { O.position.set(ax, ay, az); P1.set(bx, by, bz); O.scale.set(1, 1, O.position.distanceTo(P1)); O.lookAt(P1); O.updateMatrix(); tr.setMatrixAt(tk, O.matrix); tv[tk] = .06; tk = (tk + 1) % TR; tr.instanceMatrix.needsUpdate = true; lasca(P1, V(0, .5, 0), [.6, .5, .4], 2); }
+  function tracar(ax, ay, az, bx, by, bz, limpo) { O.position.set(ax, ay, az); P1.set(bx, by, bz); O.scale.set(1, 1, O.position.distanceTo(P1)); O.lookAt(P1); O.updateMatrix(); tr.setMatrixAt(tk, O.matrix); tv[tk] = .06; tk = (tk + 1) % TR; tr.instanceMatrix.needsUpdate = true; if (!limpo) lasca(P1, V(0, .5, 0), [.6, .5, .4], 2); }
   let abre = 0;
   // Um passo da lógica: segura = botão apertado, tocou = acabou de apertar
   function atualizar(dt, J, segura, mirar, livre) {
@@ -109,7 +122,7 @@ export function criarArmas({ cena, heroi, frota, gente, som, cam, ctl, aoAtirar,
     let vivo = false; for (let i = 0; i < NP; i++) { const v = pv[i]; if (v.t > .6) { if (v.t < 9) { pp[i * 3 + 1] = -99; v.t = 9; vivo = true; } continue; } v.t += dt; v.y -= 9 * dt; pp[i * 3] += v.x * dt; pp[i * 3 + 1] += v.y * dt; pp[i * 3 + 2] += v.z * dt; vivo = true; } if (vivo) pg.attributes.position.needsUpdate = pg.attributes.color.needsUpdate = true;
   }
   const D0 = new THREE.Matrix4().makeScale(0, 0, 0);
-  return { tracar, A, naMao, trocar, guardarTudo, por, tirar, recarregar, posar, atualizar, efeitos, raio, malha, alca, mat };
+  return { tracar, bala, A, naMao, trocar, guardarTudo, por, tirar, recarregar, posar, atualizar, efeitos, raio, malha, alca, mat };
 }
 
 // Foto de cada arma, para os cartões da loja
@@ -120,3 +133,6 @@ export function fotos(r, mat) {
     const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d'), im = x.createImageData(w, h); for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) { const o = (y * w + i) * 4, d = ((h - 1 - y) * w + i) * 4; for (let j = 0; j < 3; j++) im.data[d + j] = 255 * Math.pow(px[o + j] / 255, 1 / 2.2); im.data[d + 3] = px[o + 3]; } x.putImageData(im, 0, 0); out[id] = k.toDataURL(); }
   r.setRenderTarget(null); r.setClearColor(cor, a0); rt.dispose(); m.dispose(); return out;
 }
+
+// Marca de tiro na parede: furo, reboco lascado e rachaduras finas
+function furoTela() { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 32); g.strokeStyle = 'rgba(20,16,13,.6)'; g.lineWidth = 1; for (let i = 0; i < 7; i++) { const a = i * .9 + Math.sin(i * 7) * .3; let r = 6; g.beginPath(); g.moveTo(Math.cos(a) * r, Math.sin(a) * r); while (r < 18 + (i % 3) * 5) { r += 5; g.lineTo(Math.cos(a + Math.sin(r + i) * .22) * r, Math.sin(a + Math.sin(r + i) * .22) * r); } g.stroke(); } const F = (r, cor, n) => { g.fillStyle = cor; g.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, q = r * (1 + Math.sin(i * n) * .22); g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.fill(); }; F(14, 'rgba(205,198,186,.85)', 5.3); F(10, 'rgba(120,112,102,.9)', 3.1); F(6.5, '#120f0d', 2.3); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }

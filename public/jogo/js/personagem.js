@@ -1,5 +1,6 @@
 // Boneco do jogador e pedestres.
 import * as THREE from 'three';
+import { posarCorpo } from './postura.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
@@ -99,6 +100,16 @@ export class Personagem {
     for (const s of 'LR') { const f = this.osso['Foot' + s]; m1.copy(f.parent.matrixWorld).invert().multiply(this.osso['LowerLeg' + s].matrixWorld).multiply(pe[s]).decompose(f.position, f.quaternion, f.scale); f.updateMatrixWorld(true); this.dobra('Foot' + s, solto * .55); }
     this.dobra('Abdomen', curva * (baixo ? .5 : .75) - .06 * solto + bal * .12); this.dobra('Neck', -.38 * solto - curva * .3); this.dobra('Abdomen', vai, eixoZ);
   }
+  // Por cima de um muro ou do capô: senta = sentado escorregando, passa = pernas juntas para o lado
+  saltar(dt, { k, senta, passa }) {
+    for (const [o, q, v] of this.limpa) { o.quaternion.copy(q); o.position.copy(v); } this.a.parado.setEffectiveWeight(1); this.a.andar.setEffectiveWeight(0); this.a.correr.setEffectiveWeight(0); this.peso.andar = 0; this.peso.correr = 1; this.ar = this.pouso = this.freia = this.acel = 0; this.mixer.update(dt); for (const [o, q, v] of this.limpa) { q.copy(o.quaternion); v.copy(o.position); }
+    this.modelo.position.y = 0; this.grupo.updateMatrixWorld(true); this.eixoX.set(1, 0, 0).transformDirection(this.grupo.matrixWorld); eixoZ.set(0, 0, 1).transformDirection(this.grupo.matrixWorld); const O = this.osso, pe = {}; for (const s of 'LR') pe[s] = m1.copy(O['LowerLeg' + s].matrixWorld).invert().multiply(O['Foot' + s].matrixWorld).clone();
+    const vai = Math.sin(k * Math.PI), corre = 1 - passa; { const y = O.Body.getWorldPosition(new THREE.Vector3()); y.y -= senta * .74; O.Body.position.copy(O.Body.parent.worldToLocal(y)); O.Body.updateMatrixWorld(true); }
+    if (senta) { this.dobra('Body', -.34 * senta); this.dobra('Body', -.22 * senta, eixoZ); this.dobra('UpperLegL', -1.3 * senta); this.dobra('LowerLegL', .22 * senta); this.dobra('UpperLegR', -1.72 * senta); this.dobra('LowerLegR', .95 * senta); this.dobra('Abdomen', .5 * senta); this.dobra('Neck', .1 * senta); }
+    else { this.dobra('Body', passa * .3); this.dobra('Body', -passa * .5, eixoZ); this.dobra('UpperLegL', -passa * 1.5); this.dobra('LowerLegL', passa * 1.35); this.dobra('UpperLegR', -passa * 1.2); this.dobra('LowerLegR', passa * 1.7); this.dobra('Neck', -passa * .15); this.dobra('Neck', passa * .3, eixoZ); }
+    this.dobra('UpperLegR', -corre * vai * .8); this.dobra('LowerLegR', corre * vai * 1); this.dobra('UpperLegL', corre * vai * .4); this.dobra('LowerLegL', corre * vai * .5); this.dobra('UpperArmR', -passa * .7); this.dobra('LowerArmR', -passa * .9);
+    for (const s of 'LR') { const f = O['Foot' + s]; m1.copy(f.parent.matrixWorld).invert().multiply(O['LowerLeg' + s].matrixWorld).multiply(pe[s]).decompose(f.position, f.quaternion, f.scale); f.updateMatrixWorld(true); }
+  }
   atualizar(dt, vel, noChao, vy, giro, re = 1) {
     const C = CONFIG.jogador, w = this.peso, meio = C.andar * 1.25; const ac = dt > 0 ? THREE.MathUtils.clamp((vel - (this.velAnt ?? vel)) / dt, -14, 14) : 0; this.velAnt = vel; this.acel = suave(this.acel || 0, noChao ? ac : 0, 10, dt);
     const correr = THREE.MathUtils.smoothstep(vel, meio, C.correr * .75), andar = THREE.MathUtils.clamp(vel / (C.andar * .7), 0, 1) * (1 - correr);
@@ -130,6 +141,7 @@ export class Personagem {
     const inc = THREE.MathUtils.clamp(this.acel * .02, -.13, .17) * re, fr = Math.max(0, -this.acel - 2) * .045 * (noChao ? 1 : 0); this.incV = (this.incV || 0) + ((inc - (this.inc || 0)) * 130 - (this.incV || 0) * 15) * dt; this.inc = (this.inc || 0) + this.incV * dt; this.freia = suave(this.freia || 0, Math.min(.5, fr), 9, dt);
     this.grupo.rotation.x = this.inc; this.grupo.rotation.z = THREE.MathUtils.clamp(-this.giroSuave * .045 * corre, -.21, .21); const tv = THREE.MathUtils.clamp(this.giroSuave * .05, -.3, .3); this.dobra('Abdomen', tv * .5, UP); this.dobra('Neck', tv, UP); this.dobra('Neck', -this.inc * .7);
     if (this.freia > .01) { const b = this.freia; for (const s of 'LR') { const pe2 = m1.copy(this.osso['LowerLeg' + s].matrixWorld).invert().multiply(this.osso['Foot' + s].matrixWorld).clone(); this.dobra('UpperLeg' + s, -b * .9); this.dobra('LowerLeg' + s, b * 1.7); const f = this.osso['Foot' + s]; m1.copy(f.parent.matrixWorld).invert().multiply(this.osso['LowerLeg' + s].matrixWorld).multiply(pe2).decompose(f.position, f.quaternion, f.scale); f.updateMatrixWorld(true); this.dobra('Foot' + s, -b * .8); } this.dobra('Abdomen', b * .5); this.modelo.position.y -= b * b * .5; }
+    if (noChao || this.postura?.solto || this.postura?.de) posarCorpo(this, dt, vel);
     this.suaviza(dt);
   }
   eixoX = new THREE.Vector3();

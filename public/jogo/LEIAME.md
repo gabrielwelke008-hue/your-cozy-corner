@@ -14,6 +14,10 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/mapa.js` | mapa grande |
 | `js/plantas.js` | medidas das lojas em que se entra |
 | `js/armas.js` | armas, mãos, bandoleira, tiro, munição |
+| `js/estrago.js` | marcas de tiro nos carros: vidro trincado, furos |
+| `js/quebra.js` | muros e caixas que quebram, entulho |
+| `js/campo.js` | campo de tiro e alvos |
+| `js/postura.js` | agachar, deitar, mergulhar, deslizar, inclinar (C, Z, Q, E; V troca a câmera) |
 | `js/interiores.js` | lojas por dentro e atendentes |
 | `js/arvores.js` | oitis, ipês, arbustos |
 | `js/rodovia.js` | via expressa, muretas, placas e mar |

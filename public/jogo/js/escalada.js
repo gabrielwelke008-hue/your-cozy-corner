@@ -1,7 +1,7 @@
 // Escalada: agarra beiradas com as duas mãos, fica pendurado balançando as pernas, anda de lado mão por mão,
 // salta para outra beirada e sobe. Vale para caixas, carros, bancos, muretas e peitoris dos prédios.
 import * as THREE from 'three';
-import { alturaDe, beiradas, chaoEm, moveis, perto } from './mundo.js';
+import { alturaCarro, alturaDe, beiradas, chaoEm, moveis, perto } from './mundo.js';
 
 const V = THREE.Vector3, ALC = 1.8, FOLGA = .3, S = THREE.MathUtils.smoothstep, lerp = THREE.MathUtils.lerp, lim = THREE.MathUtils.clamp, UP = new V(0, 1, 0);
 export function criarEscalada({ J, heroi, piso, som, tremer }) {
@@ -9,7 +9,7 @@ export function criarEscalada({ J, heroi, piso, som, tremer }) {
   // Todas as beiradas perto: { x, z (meio da borda), nx, nz, l, y, topo }
   function lista(x, z) {
     const o = []; for (const b of beiradas(x, z)) if (Math.abs(b.x - x) < b.l + 3 && Math.abs(b.z - z) < b.l + 3) o.push(b);
-    for (const q of [perto(x, z), moveis]) for (const b of q) { if (b.laje || b.porta || b.y > 6 || x < b.x0 - 2 || x > b.x1 + 2 || z < b.z0 - 2 || z > b.z1 + 2) continue; const w = (b.x1 - b.x0) / 2, d = (b.z1 - b.z0) / 2, cx = b.x0 + w, cz = b.z0 + d; if (w < .24 && d < .24) continue; for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const l = nx ? d : w; if (l > .3) o.push({ x: cx + nx * w, z: cz + nz * d, nx, nz, l, y: b.y, topo: true, caixa: b }); } }
+    for (const q of [perto(x, z), moveis]) for (const b of q) { if (b.laje || b.porta || b.tela || b.y > 6 || x < b.x0 - 2 || x > b.x1 + 2 || z < b.z0 - 2 || z > b.z1 + 2) continue; const w = (b.x1 - b.x0) / 2, d = (b.z1 - b.z0) / 2, cx = b.x0 + w, cz = b.z0 + d; if (w < .24 && d < .24) continue; for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const l = nx ? d : w; if (l > .3) o.push({ x: cx + nx * w, z: cz + nz * d, nx, nz, l, y: b.y, topo: true, caixa: b }); } }
     return o;
   }
   const ao = (b, x, z) => (x - b.x) * -b.nz + (z - b.z) * b.nx, ponto = (b, s) => [b.x - b.nz * s, b.z + b.nx * s]; // posição ao longo da borda
@@ -17,21 +17,38 @@ export function criarEscalada({ J, heroi, piso, som, tremer }) {
   const livre = (b, s) => { const [x, z] = ponto(b, s), px = x + b.nx * .34, pz = z + b.nz * .34; for (const q of [perto(px, pz), moveis]) for (const k of q) if (k !== b.caixa && alturaDe(k, px, pz) > b.y - 1.5 && px > k.x0 - .1 && px < k.x1 + .1 && pz > k.z0 - .1 && pz < k.z1 + .1) return false; return true; };
   // Melhor beirada na direção (dx, dz) entre as alturas dadas (a partir dos pés)
   function achar(dx, dz, y0, y1, dist) {
-    let m = null, nota = 1e9; for (const b of lista(J.x, J.z)) { const h = b.y - J.y, f = -(dx * b.nx + dz * b.nz), d = (J.x - b.x) * b.nx + (J.z - b.z) * b.nz; if (h < y0 || h > y1 || f < .55 || d < -.15 || d > dist) continue; const s = ao(b, J.x, J.z), r = lim(s, -b.l + .24, b.l - .24); if (Math.abs(s - r) > .45 || !livre(b, r)) continue; const k = d + Math.abs(s - r) - h * .35 - f * .3; if (k < nota) { nota = k; m = { b, s: r }; } }
+    let m = null, nota = 1e9; for (const b of lista(J.x, J.z)) { const h = b.caixa?.v ? (y0 + y1) / 2 : b.y - J.y, f = -(dx * b.nx + dz * b.nz), d = (J.x - b.x) * b.nx + (J.z - b.z) * b.nz; if (h < y0 || h > y1 || f < .55 || d < -.15 || d > dist) continue; const s = ao(b, J.x, J.z), r = lim(s, -b.l + .24, b.l - .24); if (Math.abs(s - r) > .45) continue; if (b.caixa?.v) { const [x, z] = ponto(b, r); b.y = Math.max(alturaDe(b.caixa, x - b.nx * .42, z - b.nz * .42), J.y + .1); if (b.caixa.v.tipo === 'picape' && b.y - J.y < .8) b.y += .38; if (b.y - J.y < y0 || b.y - J.y > y1) continue; } if (!livre(b, r)) continue; const k = d + Math.abs(s - r) - h * .35 - f * .3; if (k < nota) { nota = k; m = { b, s: r }; } }
     return m;
   }
   const maos = (b, s, meia = .23) => { const [x, z] = ponto(b, s), f = b.nx, g = b.nz, y = b.y + .015; const ex = b.nz, ez = -b.nx; /* esquerda de quem olha para a parede é (-f...) */ mL.set(x - ex * meia - f * .05, y, z - ez * meia - g * .05); mR.set(x + ex * meia - f * .05, y, z + ez * meia - g * .05); };
   function agarra(m, voando) { const { b, s } = m, [x, z] = ponto(b, s); e = { tipo: 'pega', b, s, t: 0, dur: voando ? .14 : .34, de: [J.x, J.y, J.z], ate: [x + b.nx * FOLGA, b.y - ALC, z + b.nz * FOLGA], a0: J.a, bal: 0, balV: voando ? -3 : -2.2, passo: 0, ombro: 0, solta: .3 }; heroi.fotografa(.18); som.pano(); J.vx = J.vz = J.vy = 0; J.chao = false; }
   function sobe(b, s, baixo) { e = { ...e, tipo: 'sobe', b, s, t: 0, dur: baixo ? .62 : 1.12, baixo, de: [J.x, J.y, J.z], a0: J.a, bal: baixo ? 0 : e?.bal || 0, balV: 0 }; if (baixo) heroi.fotografa(.16); J.vx = J.vz = J.vy = 0; J.chao = false; som.pano(); }
+  // Correndo contra algo baixo: passa por cima sem parar. No capô, senta e escorrega para o outro lado.
+  function passar(dx, dz, vel) {
+    const ox = J.x, oz = J.z; let cx = null, ini = 0, topo = 0, fim = 0, carro = null; const em = (x, z) => { let h = -9, q = null; for (const l of [perto(x, z), moveis]) for (const k of l) { if (k.tela || k.porta || x < k.x0 - .05 || x > k.x1 + .05 || z < k.z0 - .05 || z > k.z1 + .05) continue; const t = alturaDe(k, x, z); if (t > h) { h = t; q = k; } } return [h, q]; };
+    for (let t = .1; t < 3.6; t += .1) { const [h, q] = em(ox + dx * t, oz + dz * t), a = h - J.y; if (cx === null) { if (t > 1.15) return false; if (a > .4) { if (a > 1.28) return false; cx = q; ini = t; topo = a; } } else if (a > .4) { if (a > 1.28 || q.v?.tipo === 'picape' && a < .76) return false; topo = Math.max(topo, a); if (q.v) carro = q.v; } else { fim = t; break; } if (cx?.v) carro = cx.v; }
+    if (cx === null || !fim || fim - ini > (carro ? 2.6 : 1.4)) return false; const ax = ox + dx * (fim + .45), az = oz + dz * (fim + .45), [h2] = em(ax, az); if (h2 - J.y > .4) return false; const y1 = piso(ax, az, J.y + .3), D = fim + .45, vm = Math.max(4.4, Math.min(5.6, vel));
+    e = { tipo: 'passa', b: { caixa: cx.v ? null : cx, nx: -dx, nz: -dz }, s: 0, t: 0, dur: D / vm * (carro ? 1.3 : 1.12), de: [ox, J.y, oz], ate: [ax, y1, az], ini: ini / D, fim: fim / D, topo, carro, a0: J.a, bal: 0, balV: 0, vel: vm, dx, dz, lado: 1 }; heroi.fotografa(.14); som.pano(); J.vx = J.vz = J.vy = 0; J.chao = false; return true;
+  }
+  const altoEm = (x, z, y) => { let h = y; for (const l of [perto(x, z), moveis]) for (const k of l) if (x > k.x0 - .05 && x < k.x1 + .05 && z > k.z0 - .05 && z < k.z1 + .05) { const t = alturaDe(k, x, z); if (t > h && t < y + 1.4) h = t; } return h; };
+  function andarPassa(dt) {
+    e.t += dt; const k = Math.min(1, e.t / e.dur), [x0, y0, z0] = e.de, [x1, y1, z1] = e.ate; J.x = lerp(x0, x1, k); J.z = lerp(z0, z1, k); J.a = Math.atan2(e.dx, e.dz); const T = y0 + e.topo, sobe = S(k, 0, Math.max(.16, e.ini + .06)), desce = S(k, Math.min(.82, e.fim - .1), 1), alto = lerp(lerp(y0, T, sobe), y1, desce); let base;
+    if (e.carro) { const h = altoEm(J.x, J.z, Math.min(y0, y1)); base = lerp(lerp(y0, Math.max(T - .12, h), sobe), y1, desce) - .1 * sobe * (1 - desce); } else base = alto - .38 * sobe * (1 - desce) + Math.sin(k * Math.PI) * .06; J.y = base;
+    heroi.grupo.position.set(J.x, J.y, J.z); heroi.grupo.rotation.set(0, J.a, 0); heroi.saltar(dt, { k, senta: e.carro ? sobe * (1 - desce) : 0, passa: sobe * (1 - desce) });
+    // a mão fica plantada onde tocou, colada na superfície, enquanto o corpo passa
+    const lx = Math.cos(J.a), lz = -Math.sin(J.a), kp = S(k, .06, .2) * (1 - S(k, .62, .84)), D = Math.hypot(x1 - x0, z1 - z0), f = (e.carro ? lerp(e.ini + .12, e.fim - .12, S(k, .15, .8)) - .05 : e.ini + .1 / D) * D; mL.set(x0 + e.dx * f + lx * .36, 0, z0 + e.dz * f + lz * .36); mL.y = altoEm(mL.x, mL.z, y0) + .05; if (kp > .02 && mL.y > y0 + .3) { heroi.braco('L', mL, kp); heroi.mao('L', t1.set(e.dx + lx * .4, -.12, e.dz + lz * .4).normalize(), t2.set(-lx, 0, -lz), lado.set(lx, 0, lz), .08, kp); }
+    heroi.suaviza(dt); if (e.carro && Math.floor(e.t * 7) !== Math.floor((e.t - dt) * 7) && k > .2 && k < .8) som.passo(1);
+    if (k >= 1) { const v = e.vel * .85, q = e; tira(); J.y = piso(J.x, J.z, J.y + .3); J.vx = q.dx * v; J.vz = q.dz * v; J.vy = 0; J.chao = true; heroi.pouso = .45; som.pouso(.35); }
+  }
   const tira = () => { heroi.fotografa(.2); e = null; };
   return {
-    get ativo() { return e; }, soltar() { if (e) tira(); },
+    get ativo() { return e; }, soltar() { if (e) tira(); }, passar,
     // Botão de pular: tenta escalar antes de saltar. dx, dz = para onde o jogador quer ir
     tentar(dx, dz) { const alto = achar(dx, dz, 1.5, 2.85, 1.0), baixo = achar(dx, dz, .42, 1.5, .95); if (alto) { agarra(alto); return true; } if (baixo && cabe(baixo.b, baixo.s)) { sobe(baixo.b, baixo.s, true); return true; } return false; },
     noAr(dx, dz) { if (J.vy > 2.5) return false; const m = achar(dx, dz, 1.55, 2.4, .7); if (!m) return false; agarra(m, true); return true; },
     // x = lado, f = para a parede, na visão da câmera já virados para o mundo (ax, az)
     atualizar(dt, ax, az, pulo) {
-      const b = e.b; e.t += dt; n.set(b.nx, 0, b.nz); lado.set(b.nz, 0, -b.nx); // lado = direita de quem olha para a parede... no sentido de +s é -lado
+      if (e.tipo === 'passa') return andarPassa(dt); const b = e.b; e.t += dt; n.set(b.nx, 0, b.nz); lado.set(b.nz, 0, -b.nx); // lado = direita de quem olha para a parede... no sentido de +s é -lado
       const alvoA = Math.atan2(-b.nx, -b.nz), rumo = -(ax * b.nx + az * b.nz), desl = -ax * b.nz + az * b.nx; J.a += Math.atan2(Math.sin(alvoA - J.a), Math.cos(alvoA - J.a)) * (1 - Math.exp(-16 * dt)); e.solta = Math.max(0, e.solta - dt); let peso = 1, dobraP = 0;
       if (b.caixa) { if (e.cx === undefined || e.cb !== b) { e.cx = b.caixa.x0 + b.caixa.z0; e.cb = b; } else if (Math.abs(b.caixa.x0 + b.caixa.z0 - e.cx) > .05) { tira(); return; } } // o carro andou
       if (e.tipo === 'pega') { const k = S(e.t / e.dur, 0, 1); J.x = lerp(e.de[0], e.ate[0], k); J.z = lerp(e.de[2], e.ate[2], k); J.y = lerp(e.de[1], e.ate[1], k) + Math.sin(k * Math.PI) * .08; peso = S(k, .1, .8); dobraP = Math.sin(k * Math.PI) * .7; if (e.t >= e.dur) { e.tipo = 'pende'; e.t = 0; som.passo(2); tremer(.03); } }

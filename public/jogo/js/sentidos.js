@@ -3,23 +3,23 @@ import { perto } from './mundo.js';
 
 export const angulo = a => Math.atan2(Math.sin(a), Math.cos(a));
 // Tem parede entre os dois pontos? (na altura dos olhos; postes e troncos finos não escondem ninguém)
-export function linhaLivre(ax, az, bx, bz, h = 1.4) {
+export function linhaLivre(ax, az, bx, bz, h = 1.4, hb = h) { // hb = altura do alvo: agachado, um muro baixo já esconde
   const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), n = Math.max(1, Math.ceil(L / 7)); let ult = null;
   for (let i = 0; i <= n; i++) {
     const l = perto(ax + dx * i / n, az + dz * i / n); if (l === ult) continue; ult = l;
     for (const b of l) {
-      if (b.y < h || b.x1 - b.x0 < .8 && b.z1 - b.z0 < .8 || b.porta?.ang > .6) continue; let t0 = 0, t1 = 1;
+      if (b.y < Math.min(h, hb) || b.tela || b.x1 - b.x0 < .8 && b.z1 - b.z0 < .8 || b.porta?.ang > .6) continue; let t0 = 0, t1 = 1;
       for (const [p, v, a, z] of [[ax, dx, b.x0, b.x1], [az, dz, b.z0, b.z1]]) { if (Math.abs(v) < 1e-6) { if (p < a || p > z) t1 = -1; continue; } let q = (a - p) / v, w = (z - p) / v; if (q > w) [q, w] = [w, q]; t0 = Math.max(t0, q); t1 = Math.min(t1, w); }
-      if (t0 < t1) return false;
+      if (t0 < t1 && b.y >= h + (hb - h) * t1) return false;
     }
   }
   return true;
 }
 // o = { x, z, a }. meio = metade do campo de visão, em radianos.
 export const escuro = { v: 0 }; // à noite todo mundo enxerga menos longe
-export function enxerga(o, x, z, alcance, meio) {
+export function enxerga(o, x, z, alcance, meio, hb = 1.4) {
   alcance *= 1 - escuro.v * .3;
-  const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz); if (d > alcance) return false; if (d > 1.2 && Math.abs(angulo(Math.atan2(dx, dz) - o.a)) > meio) return false; return linhaLivre(o.x, o.z, x, z);
+  const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz); if (d > alcance) return false; if (d > 1.2 && Math.abs(angulo(Math.atan2(dx, dz) - o.a)) > meio) return false; return linhaLivre(o.x, o.z, x, z, 1.5, hb);
 }
 
 const CORES_ERRO = ['preta', 'branca', 'cinza', 'azul', 'vermelha', 'verde'];
