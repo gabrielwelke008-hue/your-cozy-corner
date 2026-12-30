@@ -1,5 +1,6 @@
 // Visão de tiro em primeira pessoa: arma detalhada nas mãos, mira pelo visor, coice, recarga, clarão e fumaça.
 // Desenhos próprios, sem marca. O cano aponta para +Z e a mão direita segura na origem.
+import { fixo } from './relevo.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bola } from './texturas.js';
@@ -55,7 +56,7 @@ function doze() {
 export function criarPrimeira({ cena, cam, frota, luzI, pele = 0xb98260, clarao }) {
   const g = new THREE.Group(), rig = new THREE.Group(); g.visible = false; g.add(rig); cena.add(g);
   // a arma ocupa só a fatia da frente da profundidade: nunca atravessa parede
-  const frente = m => { const antes = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.z * .06 - gl_Position.w * .94;'); }; m.customProgramCacheKey = () => 'frente' + m.name; return m; };
+  const frente = m => { fixo(m); const antes = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { antes?.call(m, s, r); s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.z * .06 - gl_Position.w * .94;'); }; m.customProgramCacheKey = () => 'frente' + m.name; return m; };
   const luzP = { value: .4 }, std = (n, o) => luzInterna(new THREE.MeshStandardMaterial(o), luzP), met = std('metal', { vertexColors: true, roughness: .42, metalness: .55, envMapIntensity: 1.5 }); met.name = 'metal';
   { const a = met.onBeforeCompile; met.onBeforeCompile = (s, r) => { a(s, r); // riscos e desgaste do uso, por cima da cor de cada peça
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 pO;').replace('#include <begin_vertex>', '#include <begin_vertex>\npO = position;');
