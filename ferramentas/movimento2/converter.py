@@ -113,8 +113,10 @@ for nome, (arq, tipo) in CLIPES.items():
     if nome.startswith(LEVES) and nome != 'bebado': k = slice(0, F - (F + 1) % 2, 2); Q, H2, raiz = Q[k], H2[k], raiz[k]; F = len(H2); c['fps'] = 15
     c.update(i=ini, f=F, raiz=[[round(float(x), 4) for x in r] for r in raiz] if tipo in ('vai', 'sobe', 'gira', 'curva', 'ar', 'escada') else None); info[nome] = c; ini += F; dados.append((Q, H2))
     print(f"{nome:20} {F:4} q  pé {np.round(c['pe'], 2) if c.get('pe') else '-':} anda {np.round(c['anda'], 2) if c.get('anda') else '-'} vai {np.round(c.get('vai', []), 2)} fase {c.get('fase', 0):.2f} raiz {np.round(raiz[-1], 2)} ar {c.get('ar')} {c.get('salto', c.get('altura', ''))} piso {piso:.3f}")
-# trocar de parede só veio para a esquerda: a da direita é a mesma vista no espelho
-Q, H2 = dados[list(info).index('encosta_anda')]; ES = [J[n.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right')] for n in OSSOS]; c = dict(info['encosta_anda']); c.update(i=ini, raiz=[[-x, y, z, -g] for x, y, z, g in c['raiz']]); info['encosta_anda_d'] = c; ini += c['f']; dados.append((Q[:, ES] * [1, -1, -1, 1], H2 * [-1, 1, 1]))
+# estas só vieram para um lado: o outro é a mesma vista no espelho
+ES = [J[n.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right')] for n in OSSOS]
+for de, para in (('encosta_anda', 'encosta_anda_d'), ('encosta', 'encosta_e')):
+    Q, H2 = dados[list(info).index(de)]; c = dict(info[de]); c.update(i=ini, raiz=[[-x, y, z, -g] for x, y, z, g in c['raiz']]); info[para] = c; ini += c['f']; dados.append((Q[:, ES] * [1, -1, -1, 1], H2 * [-1, 1, 1]))
 Q = np.concatenate([d[0] for d in dados]); H = np.concatenate([d[1] for d in dados])
 cab = json.dumps({'fps': 30, 'quadros': ini, 'ossos': OSSOS, 'piso': PISO, 'clipes': info}).encode(); cab += b' ' * (-len(cab) % 4)
 open(SAIDA + '/movimentos.bin', 'wb').write(struct.pack('<I', len(cab)) + cab + np.round(Q * 32767).astype('<i2').tobytes() + np.round(H * 8000).astype('<i2').tobytes())
