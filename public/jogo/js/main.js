@@ -69,7 +69,7 @@ async function iniciar(salvo) {
   // Vida: dinheiro, fome, combustível e o botão de ação
   const vida = { din: C.vida.dinheiro, fome: 100, ...(salvo?.vida || {}) }; let veic = null, abastece = false, acao = null, avisoT = 0, seco = false, tremor = 0, fov0 = 0;
   const aviso = t => { $('aviso').textContent = t; $('aviso').style.opacity = 1; avisoT = 3; };
-  function entrar(v) { if (v.rota) frota.soltar(v); v.solto = true; v.vx = v.vz = 0; veic = v; moveis.splice(moveis.indexOf(v.caixa), 1); $('palco').classList.add('dirigindo'); $('modelo').textContent = `${v.t.nome}, até ${Math.round(v.t.max * 3.6)}`; heroi.grupo.visible = v.tipo === 'moto'; ctl.olhou = 0; seco = false; }
+  function entrar(v) { if (v.rota) frota.soltar(v); v.solto = true; v.vx = v.vz = 0; veic = v; moveis.splice(moveis.indexOf(v.caixa), 1); $('palco').classList.add('dirigindo'); heroi.grupo.visible = v.tipo === 'moto'; ctl.olhou = 0; seco = false; }
   function sair() {
     const v = veic; if (Math.hypot(v.vx, v.vz) > 4) return aviso('Pare o veículo para sair'); const [w, l] = v.t.meio, c = Math.cos(v.a), s = Math.sin(v.a), livreEm = (x, z) => ![perto(x, z), moveis].some(q => q.some(b => b.y > .5 && x > b.x0 - .35 && x < b.x1 + .35 && z > b.z0 - .35 && z < b.z1 + .35));
     let p = null; for (const [a, b] of [[w + .55, .1], [-w - .55, .1], [0, -l - .7], [0, l + .7], [w + 1.4, -1], [-w - 1.4, -1]]) { const x = v.x + c * a + s * b, z = v.z - s * a + c * b; if (livreEm(x, z)) { p = [x, z]; break; } } if (!p) return aviso('Sem espaço para sair aqui');
@@ -98,11 +98,21 @@ async function iniciar(salvo) {
   function viver(dt) {
     vida.fome = Math.max(0, vida.fome - dt * 100 / (C.vida.fomeMinutos * 60)); if (avisoT > 0 && (avisoT -= dt) <= 0) $('aviso').style.opacity = 0;
     if (abastece) { const p = mundo.zonas.some(q => q.tipo === 'posto' && Math.abs(J.x - q.x) < q.w && Math.abs(J.z - q.z) < q.d), l = Math.min(9 * dt, veic.t.tanque - veic.tanque, vida.din / C.vida.litro); veic.tanque += l; vida.din -= l * C.vida.litro; seco = false; if (l < 1e-4 || veic.tanque > veic.t.tanque - .05 || !p) { abastece = false; if (p) aviso(vida.din < 1 ? 'O dinheiro acabou' : 'Tanque cheio'); } }
-    if ((hudT -= dt) > 0) return; hudT = .1; verAcao(); $('din').textContent = 'R$ ' + Math.floor(vida.din); $('fome').style.width = vida.fome + '%'; if (veic) { $('tanque').style.width = veic.tanque / veic.t.tanque * 100 + '%'; $('vel').textContent = Math.round(Math.hypot(veic.vx, veic.vz) * 3.6); }
+    if ((hudT -= dt) > 0) return; hudT = .1; verAcao(); $('din').textContent = 'R$ ' + Math.floor(vida.din); $('fome').style.width = vida.fome + '%'; if (veic) { $('tanque').style.width = veic.tanque / veic.t.tanque * 100 + '%'; }
   }
+  // Conta-giros
+  const gq = $('giro').getContext('2d'); let rpmS = 1; function contagiros() {
+    const v = veic, k = Math.min(1, Math.abs(v.vel || 0) / v.t.max), n = v.tipo === 'moto' ? 5 : 6, m = Math.min(n - 1, Math.floor(k * n)), alvo = v.tanque <= 0 ? 0 : k < .01 ? 1 + (ctl.gas ? 3 : 0) : 2.2 + (k * n - m) * 4.6 + (m ? .6 : -1); rpmS += (alvo - rpmS) * .35; const g = gq, A = q => Math.PI * (.8 + q / 8 * 1.4);
+    g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 150, 150); g.translate(75, 75); g.fillStyle = 'rgba(18,12,10,.5)'; g.beginPath(); g.arc(0, 0, 72, 0, 7); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 13px Barlow, sans-serif';
+    for (let i = 0; i <= 40; i++) { const a = A(i / 5), t = i % 5 ? 5 : 10; g.strokeStyle = i > 33 ? '#ff4a32' : '#fff8ea'; g.lineWidth = i % 5 ? 1.2 : 2.4; g.beginPath(); g.moveTo(Math.cos(a) * 68, Math.sin(a) * 68); g.lineTo(Math.cos(a) * (68 - t), Math.sin(a) * (68 - t)); g.stroke(); if (!(i % 5)) { g.fillStyle = i > 33 ? '#ff6a52' : '#fff8ea'; g.fillText(i / 5, Math.cos(a) * 49, Math.sin(a) * 49); } }
+    const a = A(Math.min(8, rpmS)); g.strokeStyle = '#ff5a3c'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(Math.cos(a) * -8, Math.sin(a) * -8); g.lineTo(Math.cos(a) * 58, Math.sin(a) * 58); g.stroke(); g.fillStyle = '#fff8ea'; g.beginPath(); g.arc(0, 0, 4.5, 0, 7); g.fill(); g.font = '30px Anton, Impact, sans-serif'; g.fillText(Math.round(Math.hypot(v.vx, v.vz) * 3.6), -4, 33); g.font = '600 13px Barlow, sans-serif'; g.fillText('km/h', -4, 55); g.fillStyle = '#ff6a52'; g.font = '18px Anton, Impact, sans-serif'; g.fillText(v.vel < -.3 ? 'R' : Math.abs(v.vel) < .3 ? 'N' : m + 1, 0, -26);
+  }
+  let raspaT = 0, semBater = 9, combo = 0, ultimo = -9;
   // Um passo dirigindo
   function guiar(dt) {
     const v = veic, e = { gas: ctl.gas && !abastece, freio: ctl.freio, mao: ctl.mao, x: ctl.vira }; v.freando = e.freio || e.mao; const b = frota.dirigir(v, e, dt); if (b > 2.5) { som.batida(b); tremor = Math.min(.35, b * .02); }
+    raspaT += dt; if (b > .8) { semBater = 0; combo = 0; } else semBater += dt; if (raspaT - ultimo > 6) combo = 0;
+    const fi = frota.fininho(v, raspaT); if (fi && semBater > .3) { combo = Math.min(5, combo + 1); ultimo = raspaT; const g = Math.round((12 - fi * 7) * combo); vida.din += g; aviso(`Fininho ${combo > 1 ? combo + 'x ' : ''}+R$ ${g}`); som.soco(); }
     if (v.tanque <= 0 && !seco) { seco = true; aviso('Acabou a gasolina'); } J.x = v.x; J.z = v.z; J.y = v.y; J.a = v.a; J.vx = v.vx; J.vz = v.vz; yS = v.y;
     const vel = Math.hypot(v.vx, v.vz); if (vel > 4) for (const p of gente.lista) { const dx = p.x - v.x, dz = p.z - v.z, f = dx * Math.sin(v.a) + dz * Math.cos(v.a), l = dx * Math.cos(v.a) - dz * Math.sin(v.a); if (Math.abs(f) < v.t.meio[1] + .3 && Math.abs(l) < v.t.meio[0] + .25 && !(p.chao > 0)) { gente.derrubar(p); som.pouso(.8); } }
     if (v.tipo === 'moto') { const s = Math.sin(v.rola); heroi.grupo.position.set(v.x - Math.sin(v.a) * .3 - Math.cos(v.a) * s * .1, v.y - .13, v.z - Math.cos(v.a) * .3 + Math.sin(v.a) * s * .1); heroi.grupo.rotation.set(v.incl, v.a, v.rola); heroi.pilotar(dt); }
@@ -144,14 +154,14 @@ async function iniciar(salvo) {
   const pref = guarda('jogo-grafico'); mudar(pref === null ? C.qualidade.nivel : Math.max(0, Math.min(2, +pref || 0)), dpr);
   $('graf').addEventListener('click', () => { const n = (img.nivel + 1) % 3; guarda('jogo-grafico', n); antes = null; espera = 2; teto = 1 / 45; mudar(n, Math.min(devicePixelRatio, n ? C.qualidade.dprMax : 1)); });
   function quadro(t) {
-    const bruto = (t - ant) / 1000; ant = t; let dt = Math.min(.1, bruto || .016); while (dt > 0) { const p = Math.min(dt, 1 / 30); passo(p); dt -= p; } vento.atualizar(dpr); mundo.longe(J.x, J.z); frota.desenhar(J, Math.min(.1, bruto || .016), dpr, veic); img.desenhar(); if (quadros++ % 3 === 0) radar();
+    const bruto = (t - ant) / 1000; ant = t; let dt = Math.min(.1, bruto || .016); while (dt > 0) { const p = Math.min(dt, 1 / 30); passo(p); dt -= p; } vento.atualizar(dpr); mundo.longe(J.x, J.z); frota.desenhar(J, Math.min(.1, bruto || .016), dpr, veic); img.correr(veic ? THREE.MathUtils.smoothstep(Math.hypot(veic.vx, veic.vz), 20, 60) : 0); img.desenhar(); if (quadros++ % 3 === 0) { radar(); if (veic) contagiros(); }
     if (ctl.mexeu && !some) { some = 1; setTimeout(() => $('dica').style.opacity = 0, 4000); }
     // Mede os quadros e alivia sozinho. Se baixar não adiantar, é limite do aparelho (economia de bateria trava em 30): devolve a qualidade.
     if (bruto < .25) { tq += bruto; if (++lento >= 30) { const m = tq / lento; lento = tq = 0; $('fps').textContent = Math.round(1 / m) + ' fps'; const trava = m > .0305 && m < .036;
       if (antes && trava && Math.abs(antes.m - m) < .002) { mudar(antes.nivel, antes.dpr); antes = null; teto = 1 / 26; } else if (espera > 0) espera--; else if (m > teto) { antes = trava ? { m, nivel: img.nivel, dpr } : null; if (dpr > 1.15) mudar(img.nivel, Math.max(1.1, dpr * .86)); else if (img.nivel) mudar(img.nivel - 1, dpr); else if (dpr > .75) mudar(0, Math.max(.75, dpr * .86)); espera = 1; } else antes = null; } }
   }
   passo(1 / 60); mundo.longe(J.x, J.z); frota.desenhar(J, .016, dpr, null); img.desenhar(); barra(100); r.setAnimationLoop(quadro); $('capa').style.opacity = 0; setTimeout(() => $('capa').remove(), 650);
-  globalThis.__jogo = { J, ctl, heroi, r, cena, passo, cam, gente, mundo, img, frota, vida, entrar, roubar, roubo: () => roubo, sair, veic: () => veic, pinta(d = 1 / 60) { mundo.longe(J.x, J.z); frota.desenhar(J, d, dpr, veic); radar(); img.desenhar(); } };
+  globalThis.__jogo = { J, ctl, heroi, r, cena, passo, cam, gente, mundo, img, frota, vida, entrar, roubar, roubo: () => roubo, sair, veic: () => veic, pinta(d = 1 / 60) { mundo.longe(J.x, J.z); frota.desenhar(J, d, dpr, veic); radar(); if (veic) contagiros(); img.correr(veic ? THREE.MathUtils.smoothstep(Math.hypot(veic.vx, veic.vz), 20, 60) : 0); img.desenhar(); } };
 }
 const boot = s => iniciar(s || {}).catch(e => { console.error(e); $('msg').textContent = 'Não consegui abrir o jogo neste aparelho. ' + e.message; });
 const h = globalThis.claude?.hot; h?.ready ? h.ready(boot) : boot(h?.data);

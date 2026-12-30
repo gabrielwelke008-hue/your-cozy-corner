@@ -81,14 +81,16 @@ export function criarImagem(r, cena, cam, dirSol, ocultar) {
   const claro = mat('uniform vec2 p; void main(){ vec3 c = vec3(0.); for (int i = 0; i < 4; i++) c += min(texture2D(t, u + p * (vec2(i & 1, i >> 1) * 2. - 1.)).rgb, vec3(6.)); c *= .25; float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(.85, 1.7, l), 1.); }', { p: { value: new THREE.Vector2() } });
   const borra = mat('uniform vec2 p; void main(){ vec3 c = texture2D(t, u).rgb * .2; c += (texture2D(t, u + p * 1.4).rgb + texture2D(t, u - p * 1.4).rgb) * .22; c += (texture2D(t, u + p * 3.4).rgb + texture2D(t, u - p * 3.4).rgb) * .13; c += (texture2D(t, u + p * 6.).rgb + texture2D(t, u - p * 6.).rgb) * .05; gl_FragColor = vec4(c, 1.); }', { p: { value: new THREE.Vector2() } });
   const raios = mat('uniform vec2 s; void main(){ vec2 d = (s - u) / 20.; vec2 q = u; vec3 c = vec3(0.); float w = 1.; for (int i = 0; i < 18; i++) { q += d; c += texture2D(t, q).rgb * w; w *= .93; } gl_FragColor = vec4(c / 11., 1.); }', { s: { value: new THREE.Vector2() } });
-  const fim = mat(`uniform sampler2D b, g; uniform float fr;
-    void main(){ vec3 c = texture2D(t, u).rgb + texture2D(b, u).rgb * ${C.imagem.brilho.toFixed(2)} + texture2D(g, u).rgb * vec3(1., .74, .45) * fr;
+  const fim = mat(`uniform sampler2D b, g; uniform float fr, corre;
+    void main(){ vec3 c = texture2D(t, u).rgb; vec2 dv = u - vec2(.5, .52); float fo = corre * smoothstep(.16, .62, length(dv * vec2(1., .8)));
+      if (fo > .004) { for (int i = 1; i < 6; i++) c += texture2D(t, u - dv * fo * float(i) * .032).rgb; c /= 6.; } // borrão de velocidade nas bordas
+      c += texture2D(b, u).rgb * ${C.imagem.brilho.toFixed(2)} + texture2D(g, u).rgb * vec3(1., .74, .45) * fr;
       gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>
       vec3 k = gl_FragColor.rgb; float l = dot(k, vec3(.3, .59, .11)); k = mix(vec3(l), k, ${C.imagem.saturacao.toFixed(2)}); k = mix(k, k * k * (3. - 2. * k), .28);
-      k += mix(vec3(-.004, .006, .022), vec3(.03, .012, -.022), smoothstep(.1, .8, l)); vec2 e = u - .5; k *= 1. - dot(e, e) * .55; gl_FragColor.rgb = k; }`, { b: { value: null }, g: { value: null }, fr: { value: 0 } });
+      k += mix(vec3(-.004, .006, .022), vec3(.03, .012, -.022), smoothstep(.1, .8, l)); vec2 e = u - .5; k *= 1. - dot(e, e) * .55; gl_FragColor.rgb = k; }`, { b: { value: null }, g: { value: null }, fr: { value: 0 }, corre: { value: 0 } });
   const pinta = (m, tex, dest) => { quad.material = m; m.uniforms.t.value = tex; r.setRenderTarget(dest); r.render(quad, qc); };
   const rc = new THREE.PerspectiveCamera(), d = new THREE.Vector3(), sp = new THREE.Vector3(), viés = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); let w4 = 1, h4 = 1, quadro = 0, conta = 1;
-  const o = { nivel: C.qualidade.nivel,
+  const o = { correr: v => fim.uniforms.corre.value = v, nivel: C.qualidade.nivel,
     tamanho() { const q = r.getDrawingBufferSize(new THREE.Vector2()); A.setSize(q.x, q.y); w4 = Math.max(1, q.x >> 2); h4 = Math.max(1, q.y >> 2); B.forEach(x => x.setSize(w4, h4)); E.setSize(Math.max(1, Math.round(q.x * .4)), Math.max(1, Math.round(q.y * .4))); quadro = 0; },
     desenhar() {
       const usa = o.nivel > 1; espelho.liga.value = 0; r.shadowMap.autoUpdate = false; if (usa || (conta = (conta + 1) % 2) === 0) r.shadowMap.needsUpdate = true; // sombra a cada 2 quadros nos níveis leves

@@ -8,7 +8,7 @@ export const CONFIG = {
     esconder: /^Backpack/,
   },
   camera: { distancia: 3.7, altura: 1.55, lado: 0.35, fov: 62, sensibilidade: 0.0052 },
-  luz: { sol: 0xffbf7a, forcaSol: 5.2, ambiente: 0.8, direcao: [0.24, 0.33, -1], exposicao: 0.8, neblina: 0xb98a72, neblinaPerto: 12, neblinaLonge: 330 },
+  luz: { sol: 0xffbf7a, forcaSol: 5.2, ambiente: 0.8, direcao: [0.24, 0.33, -1], exposicao: 0.8, neblina: 0xb9857c, neblinaPerto: 12, neblinaLonge: 330 },
   imagem: { brilho: 0.55, raios: 0.5, saturacao: 1.1 },
   mundo: { semente: 11, passo: 62, quadra: 46, raioQuadras: 4, limite: 285,
     // quadras [coluna, linha] contando da praça, que é [0, 0]
@@ -17,11 +17,11 @@ export const CONFIG = {
   transito: 10,
   vida: { dinheiro: 500, fomeMinutos: 14, lanche: 15, litro: 3 },
   roubo: { trancados: 0.6, arrombar: 3, ligacao: 2, puxar: 1.3 }, // segundos
-  qualidade: { nivel: 2, dprMax: 1.5, sombra: 2048, grama: 11000, amostras: 4, visao: 290, folhas: 17 },
+  qualidade: { nivel: 2, dprMax: 1.5, sombra: 2048, grama: 11000, amostras: 4, visao: 290, folhas: 17, carroFino: 60 },
 };
 
 // Celular: mesma cidade, menos trabalho para a placa de vídeo.
 if (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches) {
-  Object.assign(CONFIG.qualidade, { nivel: 1, dprMax: 1.35, sombra: 1024, grama: 3500, amostras: 2, visao: 200, folhas: 11 });
+  Object.assign(CONFIG.qualidade, { nivel: 1, dprMax: 1.35, sombra: 1024, grama: 3500, amostras: 2, visao: 200, folhas: 11, carroFino: 28 });
   CONFIG.pedestres = 10; CONFIG.transito = 7; CONFIG.luz.neblinaLonge = 240;
 }

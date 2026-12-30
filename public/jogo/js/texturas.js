@@ -143,9 +143,9 @@ export function ceu(dir) {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const la = Math.PI * (.5 - y / H), lo = 2 * Math.PI * (x / W - .5), sy = Math.sin(la), cy = Math.cos(la), dx = Math.cos(lo) * cy, dz = Math.sin(lo) * cy;
       const s = dx * dir.x + sy * dir.y + dz * dir.z, k = lim(sy);
-      let c = k < .22 ? mix([238, 188, 140], [176, 184, 186], k / .22) : mix([176, 184, 186], [70, 118, 170], lim((k - .22) / .6));
+      let c = k < .22 ? mix([255, 176, 116], [226, 146, 142], k / .22) : mix([226, 146, 142], [92, 100, 158], lim((k - .22) / .55));
       c = mix(c, [255, 214, 150], Math.pow(lim(s), 7) * .75);
-      if (sy > .02) { const px = dx / (sy + .18) * 2.1, pz = dz / (sy + .18) * 2.1; let n = 0, f = 1, m = .5; for (let o = 0; o < 5; o++) { n += ru(px * f + 9, pz * f * 1.5 + 4) * m; f *= 2.1; m *= .5; } const q = lim((n - .5) * 4.2) * lim(sy * 7); c = mix(c, mix([214, 168, 150], [255, 238, 212], lim(.35 + s * .7 + (n - .6))), q * .85); }
+      if (sy > .02) { const px = dx / (sy + .18) * 2.1, pz = dz / (sy + .18) * 2.1; let n = 0, f = 1, m = .5; for (let o = 0; o < 5; o++) { n += ru(px * f + 9, pz * f * 1.5 + 4) * m; f *= 2.1; m *= .5; } const q = lim((n - .5) * 4.2) * lim(sy * 7); c = mix(c, mix([158, 104, 138], [255, 188, 138], lim(.35 + s * .7 + (n - .6))), q * .85); }
       c = mix(c, [255, 250, 225], lim((s - .9975) * 900));
       { const s0 = Math.max(0, dx * dir.x + dz * dir.z); for (const [q, al, cor] of [[3, .1, [196, 142, 122]], [7, .055, [138, 98, 104]]]) { const al2 = (ru(Math.cos(lo) * q + 20, Math.sin(lo) * q + 20) * .7 + ru(Math.cos(lo) * q * 4 + 9, Math.sin(lo) * q * 4) * .3) * al * 1.7; if (sy < al2) c = mix(cor, [255, 196, 128], Math.pow(s0, 6) * .7); } }
       if (sy < 0) c = [150, 112, 92];
