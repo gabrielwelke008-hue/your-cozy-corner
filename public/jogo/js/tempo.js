@@ -37,7 +37,7 @@ export function criarTempo({ r, cena, sol, dirSol, postes, hora = 17.6 }) {
       }
       if (claro > 0 && (claro -= dt) <= 0) luzes[0].l.intensity = 0;
       for (const q of luzes) { if (claro > 0 && q === luzes[0]) continue; if (q.p) { const d = Math.hypot(q.p.x - x, q.p.z - z); if (d > 34 || o.noite < .02) q.quer = 0; else q.quer = 1; } if ((!q.p || q.f < .02 && !q.quer) && o.noite > .02) { let m = null, md = 32; for (const p of postes) { const d = Math.hypot(p.x - x, p.z - z); if (d < md && !luzes.some(k => k.p === p && k !== q)) { md = d; m = p; } } q.p = m; q.quer = m ? 1 : 0; if (m) q.l.position.set(m.x, m.y - .3, m.z); } q.f += ((q.quer || 0) - q.f) * (1 - Math.exp(-5 * dt)); q.l.intensity = q.f * o.noite * 95; }
-      farol.intensity = carro ? 150 * Math.max(o.noite, .06) : 0; if (carro) { const s = Math.sin(carro.a), c = Math.cos(carro.a); farol.position.set(carro.x + s * 1.9, carro.y + .85, carro.z + c * 1.9); farol.target.position.set(carro.x + s * 18, carro.y - .1, carro.z + c * 18); }
+      farol.intensity = carro && !carro.apagado ? 150 * Math.max(o.noite, .06) : 0; if (carro) { const s = Math.sin(carro.a), c = Math.cos(carro.a); farol.position.set(carro.x + s * 1.9, carro.y + .85, carro.z + c * 1.9); farol.target.position.set(carro.x + s * 18, carro.y - .1, carro.z + c * 18); }
     } };
   o.clarao = (x, y, z) => { const q = luzes[0]; q.l.position.set(x, y, z); q.l.intensity = 26; q.p = null; q.f = 0; claro = .05; }; // clarão do tiro usa uma das luzes dos postes
   return o;

@@ -1,6 +1,7 @@
 // Queda com física: o corpo vira um conjunto de juntas ligadas por distâncias fixas (Verlet), bate no chão e nas
 // paredes, protege a cabeça com os braços e depois se levanta (senta ou apoia as mãos, ajoelha, fica de pé).
 import * as THREE from 'three';
+import { mureta } from './rodovia.js';
 import { alturaDe, chaoEm, moveis, perto } from './mundo.js';
 
 const V = THREE.Vector3, NOMES = ['hL', 'hR', 'sL', 'sR', 'c', 'eL', 'eR', 'wL', 'wR', 'kL', 'kR', 'fL', 'fR'], RAIO = { hL: .11, hR: .11, sL: .09, sR: .09, c: .11, eL: .05, eR: .05, wL: .05, wR: .05, kL: .07, kR: .07, fL: .07, fR: .07 };
@@ -52,6 +53,7 @@ export class Queda {
       }
       for (const n of NOMES) { const x = P[n], r = RAIO[n]; for (const l of [perto(x.x, x.z), moveis]) for (const k of l) if (x.x > k.x0 - r && x.x < k.x1 + r && x.z > k.z0 - r && x.z < k.z1 + r && alturaDe(k, x.x, x.z) > x.y + .12 && !(k.porta?.ang > .6)) { if (k.laje && x.y > k.laje.y - .3) continue; const e = [x.x - k.x0 + r, k.x1 + r - x.x, x.z - k.z0 + r, k.z1 + r - x.z], i = e.indexOf(Math.min(...e)); if (i === 0) x.x -= e[0]; else if (i === 1) x.x += e[1]; else if (i === 2) x.z -= e[2]; else x.z += e[3]; } const y = chao(x.x, x.z, x.y) + r; if (x.y < y) x.y = y; }
     }
+    for (const n of NOMES) { const x = P[n], q = mureta(x.x, x.z, RAIO[n], x.y); if (q) { x.x += q.nx * q.fundo; x.z += q.nz * q.fundo; } }
     for (const n of NOMES) { const v0 = W[n].y; W[n].copy(P[n]).sub(ant[n]).divideScalar(h); const x = P[n], s = chao(x.x, x.z, x.y) + RAIO[n]; if (x.y <= s + .004) { if (v0 < -2) this.batida = Math.max(this.batida, -v0); const at = n[0] === 'w' || n[0] === 'f' ? 2.2 : 4.2; const vh = Math.hypot(W[n].x, W[n].z), k = Math.max(0, 1 - at * h - .9 * h / Math.max(.05, vh)); W[n].x *= k; W[n].z *= k; if (W[n].y > 0) W[n].y *= .3; } const L = W[n].length(); if (L > 45) W[n].multiplyScalar(45 / L); vm = Math.max(vm, L); }
     this.quieto = this.velocidade() < .35 ? this.quieto + h : 0; if (this.quieto > 1.2 && solto) this.fase = 'parado';
   }

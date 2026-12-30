@@ -13,8 +13,8 @@ export function criarBandidos({ gente, frota, zonas, eventos, som, vida, avisar,
     if (tipo === 'pessoa') { let m = 40; for (const a of nas) for (const b of nas) if (a !== b && D(a, b) < m && b.per.agressividade > .35) { m = D(a, b); c = { v: a }; ladrao = b; } }
     else if (tipo === 'loja') { const z = zonas.filter(z => z.porta && Math.hypot(z.x - J.x, z.z - J.z) > 14 && Math.hypot(z.x - J.x, z.z - J.z) < 60 && linhaLivre(z.x, z.z, J.x, J.z))[0]; if (z) { ladrao = nas.sort((a, b) => b.per.agressividade - a.per.agressividade)[0]; Object.assign(ladrao, { x: z.x, z: z.z, a: z.s > 0 ? 0 : Math.PI }); c = { z }; } else tipo = 'pessoa'; }
     else if (tipo === 'carro') { const v = frota.transito.filter(v => !v.rota.via && Math.hypot(v.x - J.x, v.z - J.z) < 60 && Math.hypot(v.x - J.x, v.z - J.z) > 10)[0]; if (v) { ladrao = nas.sort((a, b) => D(a, v) - D(b, v))[0]; if (D(ladrao, v) < 28) c = { carro: v }; } }
-    else { ladrao = nas.sort((a, b) => D(a, J) - D(b, J))[0]; c = {}; }
-    if (!c || !ladrao) return false; o.cena = { tipo, ladrao, t: 0, fase: 'chega', din: Math.round(30 + R() * 120), ...c }; ladrao.ladrao = true; const s = o.cena; guia(ladrao, (p, dt) => agirLadrao(s, p, dt)); return true;
+    else { ladrao = nas.sort((a, b) => !!b.armaDe - !!a.armaDe || D(a, J) - D(b, J))[0]; c = {}; }
+    if (!c || !ladrao) return false; o.cena = { tipo, ladrao, t: 0, fase: 'chega', din: Math.round(30 + R() * 120), ...c }; ladrao.ladrao = ladrao.temArma = true; const s = o.cena; guia(ladrao, (p, dt) => agirLadrao(s, p, dt)); return true;
   }
   const fugir = (s, x, z) => { s.fase = 'foge'; s.t = 0; s.ladrao.pose = null; gente.planejar(s.ladrao, 'fugir', { x, z, dura: 16 }); };
   function alerta(s, x, z, vitima) { eventos.emitir({ tipo: 'assalto_npc', x, z, som: 30, visao: 40, perigo: .6, grave: .3, autor: s.ladrao, vitima, armado: true }); crimeNpc?.(x, z); }

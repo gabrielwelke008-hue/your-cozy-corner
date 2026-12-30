@@ -76,7 +76,7 @@ export function molhar(m) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, max(poca, umido * .5)));')
       .replace('#include <opaque_fragment>', `if (eL > .5 && umido > .01) {
         vec4 q = eM * vec4(vMundo, 1.); vec2 uvE = q.xy / q.w + (vec2(rn(vMundo.xz * 5. + tempo * .5), rn(vMundo.xz * 5. - tempo * .4)) - .5) * mix(.03, .006, poca);
-        float fr = pow(1. - max(dot(normalize(cameraPosition - vMundo), vec3(0, 1, 0)), 0.), 3.); vec3 re = texture2D(eT, uvE).rgb;
+        float fr = pow(clamp(1. - dot(normalize(cameraPosition - vMundo), vec3(0, 1, 0)), 0., 1.), 3.); vec3 re = texture2D(eT, uvE).rgb;
         outgoingLight = mix(outgoingLight, re, poca * (.14 + .72 * fr) * (.55 + .45 * noite)); outgoingLight = mix(outgoingLight, re, umido * (1. - poca) * fr * .3); }
       #include <opaque_fragment>`);
   };

@@ -77,3 +77,11 @@ Próximo do mapa:
 - [ ] Ladeiras e ruas curvas na cidade
 - [ ] Câmeras de banco e estacionamento (esses lugares ainda não existem no mapa)
 - [ ] Reconhecimento por passageiros, cabelo e acessórios
+
+## Fuga, quedas e armas no chão
+- Pular a mureta da rodovia; cair da moto; sair pelo para-brisa só muito rápido e bem de frente.
+- `caidas.js`: quem cai solta a arma. O jogador pega; se demorar, um pedestre ousado pega. Quem morre também perde as armas ali.
+- Agachar ao lado de carro ou mureta já se escora (sem botão). Trânsito dá seta e entra devagar.
+- Farol liga/desliga (botão ou L): `J.visivel` muda o alcance da visão da polícia e das câmeras.
+- Fome 45 min; consumo por carro (`gasto`).
+- Próximos: casa do jogador (terreno de uns 100 m², dois andares), loja de roupas com peças, personagem novo.

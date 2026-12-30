@@ -16,12 +16,17 @@ export function eixo(s) {
 export function distVia(x, z) { const k = VIA.meia - VIA.raio, qx = Math.abs(x) - k, qz = Math.abs(z) - k; return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - VIA.raio; }
 function fora(x, z) { const k = VIA.meia - VIA.raio, qx = Math.abs(x) - k, qz = Math.abs(z) - k; if (qx > 0 && qz > 0) { const l = Math.hypot(qx, qz); return [Math.sign(x) * qx / l, Math.sign(z) * qz / l]; } return qx > qz ? [Math.sign(x), 0] : [0, Math.sign(z)]; }
 export const vao = (x, z, w) => Math.abs(Math.min(Math.abs(x), Math.abs(z)) - VIA.acesso) < w;
-const MURETAS = [[-VIA.larg, 9], [0, 15], [VIA.larg, -1]]; // [distância do eixo, meia abertura nos acessos]
+const MURETAS = [[-VIA.larg, 9, .78], [0, 15, .85], [VIA.larg, -1, .9]]; // [distância do eixo, meia abertura nos acessos, altura]
+// Mureta que dá para pular (a da cidade e a do meio) a até `max` metros: { h, e (distância com sinal), nx, nz (para fora) }, ou null
+export function muretaPerto(x, z, max) {
+  if (Math.abs(x) < 300 && Math.abs(z) < 300 && distVia(x, z) < -25) return null; const d = distVia(x, z);
+  for (const [d0, w, h] of MURETAS) { const e = d - d0; if (d0 < VIA.larg && Math.abs(e) < max && !vao(x, z, w)) { const [nx, nz] = fora(x, z); return { h, e, nx, nz }; } } return null;
+}
 // Empurrão das muretas em um círculo de raio r, ou null
-export function mureta(x, z, r) {
+export function mureta(x, z, r, y = 0) {
   if (Math.abs(x) < 300 && Math.abs(z) < 300 && distVia(x, z) < -25) return null; const d = distVia(x, z);
   if (d > VIA.larg) { const [nx, nz] = fora(x, z); return { nx: -nx, nz: -nz, fundo: d - VIA.larg + r + .2 }; }
-  for (const [d0, w] of MURETAS) { const e = d - d0; if (Math.abs(e) < r + .2 && !vao(x, z, w)) { const [nx, nz] = fora(x, z), s = e < 0 ? -1 : 1; return { nx: nx * s, nz: nz * s, fundo: r + .2 - Math.abs(e) }; } } return null;
+  for (const [d0, w, h] of MURETAS) { const e = d - d0; if (Math.abs(e) < r + .2 && y < h - .2 && !vao(x, z, w)) { const [nx, nz] = fora(x, z), s = e < 0 ? -1 : 1; return { nx: nx * s, nz: nz * s, fundo: r + .2 - Math.abs(e) }; } } return null;
 }
 export function pisoVia(x, z) { // fora da cidade: pista e acessos em 0, gramado um pouco abaixo
   if (Math.abs(x) < VIA.cidade && Math.abs(z) < VIA.cidade) return 0; if (Math.abs(distVia(x, z)) < VIA.larg) return 0; return vao(x, z, 8) ? 0 : -.12;

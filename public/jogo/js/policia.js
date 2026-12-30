@@ -69,7 +69,7 @@ export function criarPolicia({ delegacias, cena, frota, gente, central: c, camer
   function pronta(u, no = -1, de = null) { Object.assign(u, { estado: 'indo', entra: 0, sai: null, no, de, viuT: -99, ve: false, susp: 0, preso: 0, re: 0, desvio: 0, t: 0, alvo: null, patrulha: false, noLocal: 0, papel: PAPEIS[un.filter(ativa).length % 6], anda: 0, marco: null, jaDesceu: false, bloqueio: null, volta: false, liberou: undefined, seguiuRumo: false, cansou: 0 }); u.v.ligado = true; frota.trocarPneus(u.v);
   }
   function guardar(u) { for (const p of u.pol) sumir(p); u.pol = []; u.estado = 'livre'; u.v.sirene = false; u.v.ligado = false; u.casa = null; u.entra = 0; frota.por(u.v, 0, 1e4, 0); }
-  function sumir(p) { p.livre = true; p.g.visible = false; p.x = p.z = 1e4; p.pose = null; p.chao = 0; p.morto = false; p.vida = 100; p.u = null; p.e = null; }
+  function sumir(p) { p.livre = true; p.g.visible = false; p.x = p.z = 1e4; p.pose = null; p.chao = 0; p.morto = false; p.vida = 100; p.u = null; p.e = null; p.soltou = false; }
 
   // ---- Policial a pé
   function descer(u) {
@@ -123,7 +123,7 @@ export function criarPolicia({ delegacias, cena, frota, gente, central: c, camer
 
   // ---- O que a unidade enxerga. Reconhece aos poucos, pela ficha que existe hoje.
   function olhar(u, de, passo) {
-    const p = de.cop ? de : null, o = p || { x: de.x, z: de.z, a: de.a }, d = dist(o, J), sala = J.dentro && !(p && lojas.dentroDe(p.x, p.z)?.zona === J.dentro.zona) && J.dentro.zona.porta.ang < .6; const ve = !sala && enxerga(o, J.x, J.z, p ? 50 : 62, p ? 1.35 : 2.2, J.y + (J.peito || 1.4)), quem = p || u; quem.ve = false; if (!ve) return;
+    const p = de.cop ? de : null, o = p || { x: de.x, z: de.z, a: de.a }, d = dist(o, J), sala = J.dentro && !(p && lojas.dentroDe(p.x, p.z)?.zona === J.dentro.zona) && J.dentro.zona.porta.ang < .6; const ve = !sala && enxerga(o, J.x, J.z, (p ? 50 : 62) * (J.visivel ?? 1), p ? 1.35 : 2.2, J.y + (J.peito || 1.4)), quem = p || u; quem.ve = false; if (!ve) return;
     const desc = descrever(), segue = t - quem.viuT < 1.3 || c.visto && t - u.viuT < 1.3, m = segue && c.nivel ? 1 : c.reconhece(desc, d);
     if (c.nivel) { if (m >= .5) { quem.ve = u.ve = true; quem.viuT = u.viuT = t; if (c.nivel > 1 || c.fase === 'averiguar') c.avistar(J, desc, 'policial', d); } else if (m >= .2 && d < 45) u.desconfia = { x: J.x, z: J.z, t }; else if (c.nivel === 1 && p && d < 16 && c.quente(J.x, J.z) && !J.veic && !(c.t - (u.liberou ?? -99) < 60)) { quem.ve = true; quem.viuT = t; } if (J.naMao && d < 35 && c.nivel === 1) flagrante('arma_exposta', d); }
     else if (J.veic && d < 45 && Math.hypot(J.vx, J.vz) > 31 && Math.max(Math.abs(J.x), Math.abs(J.z)) < 285) { u.susp += passo; if (u.susp > .7) { u.susp = 0; flagrante('direcao', d); } }

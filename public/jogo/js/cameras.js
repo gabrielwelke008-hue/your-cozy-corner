@@ -20,7 +20,7 @@ export function criarCameras(cena, mundo, { eventos, central, descrever }) {
 
   let J = null, t = 0;
   // Uma câmera de dentro da loja só pega quem está dentro; a da rua não atravessa parede
-  const pega = (c, x, z) => c.ok && (c.sala ? J.dentro?.zona === c.sala : !J.dentro && enxerga(c, x, z, c.alcance, c.meio));
+  const pega = (c, x, z) => c.ok && (c.sala ? J.dentro?.zona === c.sala : !J.dentro && enxerga(c, x, z, c.alcance * (J?.visivel ?? 1), c.meio));
   eventos.ouvir('*', e => { if (!e.crime || !e.oc || !J) return; for (const c of lista) { if (Math.abs(c.x - e.x) > 40 || Math.abs(c.z - e.z) > 40 || e.oc.gravacoes.some(g => g.camera === c.id) || !pega(c, J.x, J.z)) continue; e.oc.gravacoes.push({ camera: c.id, tipo: c.tipo, hora: central.t, fatos: observar(descrever(), Math.hypot(c.x - J.x, c.z - J.z) * .55, 1, c.qualidade), usada: false }); } });
   return { lista, pega: (c, j = J) => { J = j; return pega(c, j.x, j.z); },
     // tiro passou por alguma câmera?

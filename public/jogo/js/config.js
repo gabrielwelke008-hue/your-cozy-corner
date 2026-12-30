@@ -27,7 +27,7 @@ export const CONFIG = {
   saude: { volta: 9, porSegundo: 7 }, // segundos sem apanhar até começar a melhorar
   roupas: [['Camisa bege', 'bege', 0xe9e4d8, 0], ['Camisa preta', 'preta', 0x1e1f24, 40], ['Camisa azul', 'azul', 0x2f5f9e, 40], ['Camisa vermelha', 'vermelha', 0xa8281e, 40], ['Camisa verde', 'verde', 0x3d6b45, 40], ['Camisa branca', 'branca', 0xf6f6f2, 40]],
   calcas: [['Calça jeans', 'jeans', 0x7389ab, 0], ['Calça preta', 'preta', 0x3a3a40, 50], ['Calça cáqui', 'cáqui', 0xb89d68, 50]],
-  vida: { dinheiro: 500, fomeMinutos: 14, lanche: 15, litro: 3 },
+  vida: { dinheiro: 500, fomeMinutos: 45, lanche: 15, litro: 3 },
   roubo: { trancados: 0.6, arrombar: 3, ligacao: 2, puxar: 1.3 }, // segundos
   qualidade: { nivel: 2, dprMax: 1.5, sombra: 2048, grama: 11000, amostras: 4, luzes: 4, carros: 150, visao: 290, folhas: 17, carroFino: 60 },
 };

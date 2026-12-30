@@ -1,6 +1,7 @@
 // Escalada: agarra beiradas com as duas mãos, fica pendurado balançando as pernas, anda de lado mão por mão,
 // salta para outra beirada e sobe. Vale para caixas, carros, bancos, muretas e peitoris dos prédios.
 import * as THREE from 'three';
+import { muretaPerto } from './rodovia.js';
 import { alturaCarro, alturaDe, beiradas, chaoEm, moveis, perto } from './mundo.js';
 
 const V = THREE.Vector3, ALC = 1.8, FOLGA = .3, S = THREE.MathUtils.smoothstep, lerp = THREE.MathUtils.lerp, lim = THREE.MathUtils.clamp, UP = new V(0, 1, 0);
@@ -25,12 +26,12 @@ export function criarEscalada({ J, heroi, piso, som, tremer }) {
   function sobe(b, s, baixo) { e = { ...e, tipo: 'sobe', b, s, t: 0, dur: baixo ? .62 : 1.12, baixo, de: [J.x, J.y, J.z], a0: J.a, bal: baixo ? 0 : e?.bal || 0, balV: 0 }; if (baixo) heroi.fotografa(.16); J.vx = J.vz = J.vy = 0; J.chao = false; som.pano(); }
   // Correndo contra algo baixo: passa por cima sem parar. No capô, senta e escorrega para o outro lado.
   function passar(dx, dz, vel) {
-    const ox = J.x, oz = J.z; let cx = null, ini = 0, topo = 0, fim = 0, carro = null; const em = (x, z) => { let h = -9, q = null; for (const l of [perto(x, z), moveis]) for (const k of l) { if (k.tela || k.porta || x < k.x0 - .05 || x > k.x1 + .05 || z < k.z0 - .05 || z > k.z1 + .05) continue; const t = alturaDe(k, x, z); if (t > h) { h = t; q = k; } } return [h, q]; };
+    const ox = J.x, oz = J.z; let cx = null, ini = 0, topo = 0, fim = 0, carro = null; const em = (x, z) => { let h = -9, q = null; for (const l of [perto(x, z), moveis]) for (const k of l) { if (k.tela || k.porta || x < k.x0 - .05 || x > k.x1 + .05 || z < k.z0 - .05 || z > k.z1 + .05) continue; const t = alturaDe(k, x, z); if (t > h) { h = t; q = k; } } const m = muretaPerto(x, z, .2); if (m && m.h > h) { h = m.h; q = m; } return [h, q]; };
     for (let t = .1; t < 3.6; t += .1) { const [h, q] = em(ox + dx * t, oz + dz * t), a = h - J.y; if (cx === null) { if (t > 1.15) return false; if (a > .4) { if (a > 1.28) return false; cx = q; ini = t; topo = a; } } else if (a > .4) { if (a > 1.28 || q.v?.tipo === 'picape' && a < .76) return false; topo = Math.max(topo, a); if (q.v) carro = q.v; } else { fim = t; break; } if (cx?.v) carro = cx.v; }
     if (cx === null || !fim || fim - ini > (carro ? 2.6 : 1.4)) return false; const ax = ox + dx * (fim + .45), az = oz + dz * (fim + .45), [h2] = em(ax, az); if (h2 - J.y > .4) return false; const y1 = piso(ax, az, J.y + .3), D = fim + .45, vm = Math.max(4.4, Math.min(5.6, vel));
     e = { tipo: 'passa', b: { caixa: cx.v ? null : cx, nx: -dx, nz: -dz }, s: 0, t: 0, dur: D / vm * (carro ? 1.3 : 1.12), de: [ox, J.y, oz], ate: [ax, y1, az], ini: ini / D, fim: fim / D, topo, carro, a0: J.a, bal: 0, balV: 0, vel: vm, dx, dz, lado: 1 }; heroi.fotografa(.14); som.pano(); J.vx = J.vz = J.vy = 0; J.chao = false; return true;
   }
-  const altoEm = (x, z, y) => { let h = y; for (const l of [perto(x, z), moveis]) for (const k of l) if (x > k.x0 - .05 && x < k.x1 + .05 && z > k.z0 - .05 && z < k.z1 + .05) { const t = alturaDe(k, x, z); if (t > h && t < y + 1.4) h = t; } return h; };
+  const altoEm = (x, z, y) => { let h = y; for (const l of [perto(x, z), moveis]) for (const k of l) if (x > k.x0 - .05 && x < k.x1 + .05 && z > k.z0 - .05 && z < k.z1 + .05) { const t = alturaDe(k, x, z); if (t > h && t < y + 1.4) h = t; } const m = muretaPerto(x, z, .2); return m && m.h > h && m.h < y + 1.4 ? m.h : h; };
   function andarPassa(dt) {
     e.t += dt; const k = Math.min(1, e.t / e.dur), [x0, y0, z0] = e.de, [x1, y1, z1] = e.ate; J.x = lerp(x0, x1, k); J.z = lerp(z0, z1, k); J.a = Math.atan2(e.dx, e.dz); const T = y0 + e.topo, sobe = S(k, 0, Math.max(.16, e.ini + .06)), desce = S(k, Math.min(.82, e.fim - .1), 1), alto = lerp(lerp(y0, T, sobe), y1, desce); let base;
     if (e.carro) { const h = altoEm(J.x, J.z, Math.min(y0, y1)); base = lerp(lerp(y0, Math.max(T - .12, h), sobe), y1, desce) - .1 * sobe * (1 - desce); } else base = alto - .38 * sobe * (1 - desce) + Math.sin(k * Math.PI) * .06; J.y = base;
@@ -45,6 +46,8 @@ export function criarEscalada({ J, heroi, piso, som, tremer }) {
     get ativo() { return e; }, soltar() { if (e) tira(); }, passar,
     // Botão de pular: tenta escalar antes de saltar. dx, dz = para onde o jogador quer ir
     tentar(dx, dz) { const alto = achar(dx, dz, 1.5, 2.85, 1.0), baixo = achar(dx, dz, .42, 1.5, .95); if (alto) { agarra(alto); return true; } if (baixo && cabe(baixo.b, baixo.s)) { sobe(baixo.b, baixo.s, true); return true; } return false; },
+    // Mureta e guard-rail da rodovia: pula de qualquer velocidade, sempre atravessando reto
+    mureta(dx, dz) { const m = muretaPerto(J.x, J.z, 1.3); if (!m) return false; const s = m.e < 0 ? 1 : -1; if ((dx * m.nx + dz * m.nz) * s < .2) return false; return passar(m.nx * s, m.nz * s, Math.hypot(J.vx, J.vz)); },
     noAr(dx, dz) { if (J.vy > 2.5) return false; const m = achar(dx, dz, 1.55, 2.4, .7); if (!m) return false; agarra(m, true); return true; },
     // x = lado, f = para a parede, na visão da câmera já virados para o mundo (ax, az)
     atualizar(dt, ax, az, pulo) {
