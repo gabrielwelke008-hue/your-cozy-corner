@@ -13,7 +13,7 @@ async function iniciar(salvo) {
   let dpr = Math.min(devicePixelRatio, C.qualidade.dprMax); r.setPixelRatio(dpr);
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = C.luz.exposicao; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; area.append(r.domElement);
   const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(C.camera.fov, 1, .1, 600), dirSol = new THREE.Vector3(...C.luz.direcao).normalize();
-  const tamanho = () => { const w = innerWidth, h = innerHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? C.camera.fov + 6 : C.camera.fov; cam.updateProjectionMatrix(); }; addEventListener('resize', tamanho); tamanho();
+  const tamanho = () => { const w = $('palco').clientWidth, h = $('palco').clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? C.camera.fov + 6 : C.camera.fov; cam.updateProjectionMatrix(); }; addEventListener('resize', tamanho); tamanho();
   barra(10); await respira();
   await Promise.race([document.fonts.load('92px Anton').catch(() => {}), new Promise(k => setTimeout(k, 2500))]);
 
@@ -73,7 +73,7 @@ async function iniciar(salvo) {
     cam.position.copy(alvo).addScaledVector(dir, dist).add(lado); cam.lookAt(alvo.x + lado.x, alvo.y + lado.y, alvo.z + lado.z);
     const px = 68 / C.qualidade.sombra, qx = Math.round((J.x - s * 14) / px / 8) * px * 8, qz = Math.round((J.z - c * 14) / px / 8) * px * 8; sol.target.position.set(qx, 0, qz); sol.position.copy(sol.target.position).addScaledVector(dirSol, 95);
   }
-  const toque = matchMedia('(pointer:coarse)').matches; $('dica').textContent = toque ? 'Arraste à esquerda para andar, até o fim para correr. Arraste à direita para olhar.' : 'WASD anda, Shift corre, Espaço pula, F soca, mouse arrasta a câmera.';
+  const toque = matchMedia('(pointer:coarse)').matches; $('dica').textContent = toque ? 'Jogue com o celular deitado. Arraste à esquerda para andar, até o fim para correr. Arraste à direita para olhar.' : 'WASD anda, Shift corre, Espaço pula, F soca, mouse arrasta a câmera.';
   let ant = 0, some = 0;
   function quadro(t) {
     const bruto = (t - ant) / 1000; ant = t; let dt = Math.min(.1, bruto || .016); while (dt > 0) { const p = Math.min(dt, 1 / 30); passo(p); dt -= p; } r.render(cena, cam); if (quadros++ % 3 === 0) radar();

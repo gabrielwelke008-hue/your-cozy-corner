@@ -10,6 +10,9 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#d98a55;color:#fff8ea;font:600 16px/1.4 Barlow,system-ui,sans-serif;color-scheme:dark;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#palco{position:fixed;inset:0;overflow:hidden}
+/* celular em pé: gira tudo, para jogar sempre deitado */
+#palco.virado{inset:auto;left:100%;top:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:0 0;transform:rotate(90deg)}
 #jogo{position:fixed;inset:0;touch-action:none}
 canvas{display:block}
 #jogo>canvas{width:100%;height:100%}
@@ -27,12 +30,12 @@ canvas{display:block}
 #capa p{margin:0;max-width:34ch}
 #barra{width:220px;height:8px;background:#17120e55;border-radius:4px;overflow:hidden}
 #barra i{display:block;height:100%;width:0;background:#fff8ea;transition:width .3s}
-@media(max-width:480px){#dica{left:134px;right:14px;transform:none;max-width:none;text-align:left;font-size:15px}}
 @media(hover:hover) and (pointer:fine){#base{opacity:.45}}
 </style>
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.min.js","three/addons/":"./js/lib/"}}</script>
 </head>
 <body>
+<div id="palco">
 <div id="jogo"></div>
 <canvas id="radar" width="208" height="208" aria-label="Radar"></canvas>
 <div id="dica"></div>
@@ -40,6 +43,12 @@ canvas{display:block}
 <button class="bt" id="soco">Soco</button>
 <button class="bt" id="pular">Pular</button>
 <div id="capa"><h1>Jogo do bairro</h1><p id="msg">Carregando o bairro</p><div id="barra"><i></i></div></div>
+</div>
+<script>
+const palco=document.getElementById('palco'),toque=matchMedia('(pointer:coarse)');
+function virar(){palco.classList.toggle('virado',toque.matches&&innerHeight>innerWidth)}
+virar();addEventListener('resize',virar);
+</script>
 <script>addEventListener('error',e=>{const m=document.getElementById('msg');if(m)m.textContent='Não consegui abrir o jogo neste aparelho. '+(e.message||'Confira a internet e recarregue.')},true)</script>
 <script type="module" src="js/main.js"></script>
 </body>
