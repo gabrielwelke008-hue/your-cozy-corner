@@ -1,0 +1,5 @@
+# boneco e animações do Mixamo: podem ir dentro do jogo, mas não soltos num repositório público
+dados/
+*.fbx
+*.glb
+*.bin
