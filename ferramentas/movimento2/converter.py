@@ -19,6 +19,7 @@ CLIPES = {
     'gancho': ('Boxing', 'vai'), 'celular': ('Talking_Phone_Pacing', 'gira'), 'conversa': ('Talking_1', 'parado'), 'conversa_sentado': ('Talking', 'parado'), 'bebe': ('Sitting_Drinking', 'gira'), 'volta': ('Walk_In_Circle', 'gira'),
     'entra_carro': ('Entering_Car', 'gira'), 'sai_carro': ('Exiting_Car', 'gira'), 'dirige': ('Driving', 'parado'), 'buzina': ('Honking_Horn', 'parado'),
     'medo': ('Terrified', 'parado'), 'encosta': ('Taking_Cover', 'gira'), 'encosta_anda': ('Standing_Cover_To_Cover', 'gira'), 'mensagem': ('Texting_While_Standing', 'parado'), 'fuma': ('Smoking', 'parado'),
+    'morre_andando': ('Walking_To_Dying', 'vai'), 'morre_ajoelha': ('Death_From_Right', 'vai'), 'morre_esq': ('Standing_Death_Left_02', 'vai'), 'morre_dir': ('Standing_Death_Right_01', 'vai'),
     'rifle_parado': ('Rifle_Idle', 'parado'), 'rifle_mira': ('Rifle_Aiming_Idle', 'parado'), 'rifle_corre': ('Rifle_Run', 'ciclo'), 'rifle_corre_mira': ('Rifle_Run_1', 'ciclo'),
     'rifle_freia': ('Rifle_Run_To_Stop', 'vai'), 'recarrega': ('Reloading', 'parado'), 'recarrega_corre': ('Reload', 'parado'), 'recarrega_agacha': ('Reload_1', 'parado'),
     'pega': ('Grabbing_Pistol', 'gira'), 'pistola_pulo': ('pistol_jump', 'ar'), 'pistola_ajoelha': ('pistol_stand_to_kneel', 'parado'), 'pistola_levanta': ('pistol_kneel_to_stand', 'parado'), 'pistola_joelho': ('pistol_kneeling_idle', 'parado'),

@@ -6,9 +6,9 @@ const V = THREE.Vector3, Q = THREE.Quaternion, lim = THREE.MathUtils.clamp, UP =
 const v1 = new V(), v2 = new V(), v3 = new V(), v4 = new V(), v5 = new V(), q1 = new Q(), q2 = new Q(), q3 = new Q();
 
 export async function carregar(pasta) {
-  const [g, b] = await Promise.all([new GLTFLoader().loadAsync(pasta + 'boneco.glb'), fetch(pasta + 'movimentos.bin').then(r => { if (!r.ok) throw Error('movimentos'); return r.arrayBuffer(); })]);
+  const L = new GLTFLoader(), [bo, b] = await Promise.all([fetch(pasta + 'boneco.glb').then(r => { if (!r.ok) throw Error('boneco'); return r.arrayBuffer(); }), fetch(pasta + 'movimentos.bin').then(r => { if (!r.ok) throw Error('movimentos'); return r.arrayBuffer(); })]), g = await L.parseAsync(bo.slice(0), pasta);
   const n = new DataView(b).getUint32(0, true), c = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), N = c.quadros, B = c.ossos.length;
-  return { cena: g.scene, ...c, giro: new Int16Array(b, 4 + n, N * B * 4), quadril: new Int16Array(b, 4 + n + N * B * 8, N * 3) };
+  const D = { cena: g.scene, copia: async () => ({ ...D, cena: (await L.parseAsync(bo.slice(0), pasta)).scene }), ...c, giro: new Int16Array(b, 4 + n, N * B * 4), quadril: new Int16Array(b, 4 + n + N * B * 8, N * 3) }; return D; // copia: outra pessoa com os mesmos movimentos
 }
 class Camada { // uma lista de animações com peso; o peso vai aos poucos para o que foi pedido
   constructor() { this.l = new Map(); }
