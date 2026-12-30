@@ -80,6 +80,12 @@ export class Personagem {
     const o = this.osso[nome]; if (!o || Math.abs(ang) < 1e-4) return; o.parent.getWorldQuaternion(q1); q2.setFromAxisAngle(eixo, ang);
     o.quaternion.premultiply(q1).premultiply(q2).premultiply(q1.invert()); o.updateMatrixWorld(true);
   }
+  // Rolando no chão: corpo encolhido girando em volta do próprio centro. t de 0 a 1.
+  tombar(dt, x, y, z, a, t, voltas) {
+    this.atualizar(dt, 0, true, 0, 0); const k = Math.min(1, t / .78), e = t < .78 ? 1 : 1 - (t - .78) / .22, g = (1 - (1 - k) ** 1.7) * voltas * Math.PI * 2; this.grupo.updateMatrixWorld(true); this.eixoX.set(1, 0, 0).transformDirection(this.grupo.matrixWorld); const pe = {}; for (const s of 'LR') pe[s] = m1.copy(this.osso['LowerLeg' + s].matrixWorld).invert().multiply(this.osso['Foot' + s].matrixWorld).clone();
+    for (const s of 'LR') { this.dobra('UpperLeg' + s, -1.7 * e); this.dobra('LowerLeg' + s, 1.8 * e); const f = this.osso['Foot' + s]; m1.copy(f.parent.matrixWorld).invert().multiply(this.osso['LowerLeg' + s].matrixWorld).multiply(pe[s]).decompose(f.position, f.quaternion, f.scale); f.updateMatrixWorld(true); this.dobra('UpperArm' + s, -1.1 * e); this.dobra('LowerArm' + s, -1.3 * e); } this.dobra('Abdomen', .7 * e); this.dobra('Neck', .5 * e);
+    const h = .95, c = h * (1 - e) + (.42 + .22 * Math.max(0, -Math.cos(g))) * e, m = h * (1 - e) + .8 * e; this.grupo.rotation.set(g, a, 0); this.grupo.position.set(x - Math.sin(a) * Math.sin(g) * m, y + c - Math.cos(g) * m, z - Math.cos(a) * Math.sin(g) * m);
+  }
   // Sentado na moto: quadril no banco, joelho dobrado, mãos no guidão
   pilotar(dt) {
     for (const [o, q, v] of this.limpa) { o.quaternion.copy(q); o.position.copy(v); } this.a.parado.setEffectiveWeight(1); this.a.andar.setEffectiveWeight(0); this.a.correr.setEffectiveWeight(0); this.peso.andar = this.peso.correr = this.ar = this.pouso = 0; this.mixer.update(dt); for (const [o, q, v] of this.limpa) { q.copy(o.quaternion); v.copy(o.position); }

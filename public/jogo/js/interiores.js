@@ -63,7 +63,7 @@ export function criarInteriores(cena, gltf, zonas) {
     local: (z, x, y) => [(x - z.x) * z.s, (z.frente - y) * z.s],
     dentroDe(x, y) { for (const n in salas) { const s = salas[n], z = s.zona; if (!z) continue; const [l, f] = o.local(z, x, y); if (f > .12 && f < s.D + .3 && Math.abs(l) < s.W / 2) return { zona: z, sala: s }; } return null; },
     puxador(z) { const p = z.porta, a = (p.s > 0 ? 0 : Math.PI) + p.ang, d = PORTA.larg - .19; return new THREE.Vector3(p.x - p.s * (PORTA.larg / 2 - .02) + Math.cos(a) * d, 1.28, p.z - p.s * .14 - Math.sin(a) * d); },
-    mover(dt) { portas.forEach((z, i) => { const p = z.porta, alvo = p.quer ? 1.72 : 0; if (Math.abs(p.ang - alvo) < .002) { if (p.ang !== alvo) { p.ang = alvo; por(i); } return; } p.ang += (alvo - p.ang) * (1 - Math.exp(-(p.quer ? 5 : 4) * dt)); por(i); }); },
+    mover(dt) { portas.forEach((z, i) => { const p = z.porta, alvo = p.quer ? 1.72 : 0; if (Math.abs(p.ang - alvo) < .002) { if (p.ang !== alvo) { p.ang = alvo; por(i); } return; } p.ang += (alvo - p.ang) * (1 - Math.exp(-(p.quer ? 9 : 4) * dt)); por(i); }); },
   };
   return o;
 }

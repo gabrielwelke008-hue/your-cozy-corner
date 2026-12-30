@@ -35,11 +35,22 @@ export function gramado(m) {
       float te = smoothstep(.6, .74, g1 * .45 + g2 * .4 + g3 * .15); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .125, .07) * (.7 + .6 * g3), te * .85);`);
   };
 }
+// Batida: amassa = [frente, traseira, esquerda, direita], de 0 a 1. A lataria afunda e enruga no lado que bateu.
+const AMASSA = `
+attribute vec4 amassa; varying float vDan;
+float ha(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float na(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(ha(i), ha(i + vec3(1,0,0)), f.x), mix(ha(i + vec3(0,1,0)), ha(i + vec3(1,1,0)), f.x), f.y), mix(mix(ha(i + vec3(0,0,1)), ha(i + vec3(1,0,1)), f.x), mix(ha(i + vec3(0,1,1)), ha(i + vec3(1,1,1)), f.x), f.y), f.z); }
+vec4 zonaA(vec3 p){ return amassa * vec4(smoothstep(.5, 2.2, p.z), smoothstep(-.5, -2.2, p.z), smoothstep(.25, .92, p.x), smoothstep(-.25, -.92, p.x)); }
+vec3 entorta(vec3 p){ vec4 w = zonaA(p); vDan = clamp(w.x + w.y + w.z + w.w, 0., 1.); if (vDan < .005) return vec3(0.); float n = na(p * 3.3 + 7.), m = na(p * 7.1); return vec3((w.w - w.z) * (.1 + .3 * n) + (m - .5) * .16 * vDan, (w.x + w.y) * (n - .38) * .34 * smoothstep(.35, .8, p.y) - (w.x + w.y) * m * .07, (w.y - w.x) * (.16 + .5 * n)); }
+vec3 entortaN(vec3 p){ vec4 w = zonaA(p); float d = min(1., w.x + w.y + w.z + w.w); return d < .005 ? vec3(0.) : (vec3(na(p * 5.), na(p * 5. + 31.), na(p * 5. + 63.)) - .5) * d * 1.7; }
+`;
+export function entortar(m) { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>' + AMASSA).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += entorta(position);'); }; }
 // Sujeira na lataria: sobe da saia para cima, em manchas, conforme o carro roda na terra.
 export function sujar(m) {
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float sujo; varying float vSujo; varying vec3 vLoc;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSujo = sujo; vLoc = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSujo; varying vec3 vLoc;\n' + RUIDO).replace('#include <color_fragment>', `#include <color_fragment>
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float sujo; varying float vSujo; varying vec3 vLoc;' + AMASSA).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize(objectNormal + entortaN(position));').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSujo = sujo; vLoc = position; transformed += entorta(position);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSujo, vDan; varying vec3 vLoc;\n' + RUIDO).replace('#include <color_fragment>', `#include <color_fragment>
+      if (vDan > .02) { float a = rn(vec2(vLoc.z * 5. + vLoc.x * 3., vLoc.y * 9.)) * .6 + rn(vec2(vLoc.z * 21., vLoc.y * 25. + vLoc.x * 17.)) * .4; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.075, .072, .07), smoothstep(.62, .5, a + .28 - vDan * .42) * min(1., vDan * 1.6)); } // tinta raspada
       float lama = 0.; if (vSujo > .01) { vec2 q = vec2(vLoc.z + vLoc.x * .7, vLoc.y + vLoc.x * .4); float n = rn(q * 3.1 + 50.) * .5 + rn(q * 9. + 20.) * .32 + rn(q * 27.) * .18;
         float alto = vSujo * 1.25 + .12 + smoothstep(-.6, -2.2, vLoc.z) * vSujo * .3; lama = smoothstep(.02, .16, n * .75 - .3 + (alto - vLoc.y) * .62) * min(1., vSujo * 3.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.2, .125, .068) * (.65 + .7 * n), lama * .94); }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .97, lama);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - lama;');

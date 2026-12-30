@@ -77,14 +77,14 @@ export function criarGente(cena, gltf, { eventos, central, falas, som, descrever
     s.brigar = viu && e.autor === 'jogador' && !e.armado && g > .1 ? q.agressividade * .95 + q.hostilidade * .5 + q.coragem * .4 - x * 1.3 - .35 : -1; s.abrigar = q.medo * .55 + q.paciencia * .3 + x * .5 - .3 - (g < .2 ? .5 : 0); s.ignorar = .3 + (1 - q.atencao) * .35 - g * .45; for (const k in s) s[k] += (R() - .5) * .16; return s;
   }
   function reagir(p, { e, viu, d }) {
-    if (p.plano && /render|brigar/.test(p.plano.tipo) && e.perigo < .7) return; if (p.plano?.tipo === 'ligar' && (e.perigo || 0) * (1 - d / 40) < .5) return; const s = pesar(p, e, viu, d), melhor = Object.keys(s).sort((a, b) => s[b] - s[a])[0], depois = s.ligar > .42 ? 'ligar' : null, o = { x: e.x, z: e.z, e, depois, vitima: e.vitima }; p.decidiu = melhor;
+    if (p.plano?.tipo === 'cena' || p.ladrao) return; if (p.plano && /render|brigar/.test(p.plano.tipo) && e.perigo < .7) return; if (p.plano?.tipo === 'ligar' && (e.perigo || 0) * (1 - d / 40) < .5) return; const s = pesar(p, e, viu, d), melhor = Object.keys(s).sort((a, b) => s[b] - s[a])[0], depois = s.ligar > .42 ? 'ligar' : null, o = { x: e.x, z: e.z, e, depois, vitima: e.vitima }; p.decidiu = melhor;
     if (melhor === 'ignorar') return; planejar(p, melhor, o); if (melhor === 'fugir') falar(p, e.tipo === 'tiro' ? ['Tiro! Corre!', 'Meu Deus!', 'Corre!'] : ['Socorro!', 'Sai fora!', 'Eu, hein!']); else if (melhor === 'observar') falar(p, e.tipo === 'batida' ? ['Eita, que batida!', 'Alguém se machucou?'] : e.tipo === 'discussao' ? ['Olha a briga', 'Que climão'] : ['O que foi isso?', 'Você viu aquilo?']); else if (melhor === 'verificar') falar(p, 'Que barulho foi esse?'); else if (melhor === 'gravar') falar(p, ['Tô filmando!', 'Isso vai pra internet']); else if (melhor === 'ajudar') falar(p, 'Calma, eu ajudo!'); else if (melhor === 'brigar') falar(p, ['Tá maluco?', 'Vem pra cima!']);
   }
   const contar = p => { const v = p.viu; if (!v || v.contou) return; v.contou = true; if (v.oc.fechada && v.oc.conhecida) return; const f = { ...v.fatos }; if (v.viu && v.rumo !== undefined) f.direcao = { valor: v.rumo, certeza: .6 }; central.relatar(v.oc, f, 'testemunha', p.i); lembrar(p, 'ligou'); };
 
   // ---- Percepção do jogador: perto demais, seguindo, encarando, armado, gente conhecida
   function pensar(p, dt) {
-    const d = Math.hypot(J.x - p.x, J.z - p.z);
+    if (p.ladrao) return; const d = Math.hypot(J.x - p.x, J.z - p.z);
     // procurado conhecido passando: quem presta atenção reconhece e avisa a polícia
     if (central.nivel >= 3 && central.semVer > 3 && d < 34 && !recente(p, 'avisou', 25) && R() < p.per.atencao * p.per.confianca && enxerga(p, J.x, J.z, 34, 2) && central.reconhece(descrever(), d) >= .5) { lembrar(p, 'avisou'); central.avistar(J, descrever(), 'testemunha', d); falar(p, 'É ele! Liga pra polícia!'); }
     if (d > 30 || J.veic && d > 14) { p.perto = p.seg = 0; return; } const q = p.per, ve = enxerga(p, J.x, J.z, 24, 1.3), T = p.plano?.tipo, vj = Math.hypot(J.vx, J.vz);
@@ -107,6 +107,7 @@ export function criarGente(cena, gltf, { eventos, central, falas, som, descrever
   const acabar = p => { const k = p.plano; p.pose = null; if (k?.depois === 'ligar' && p.viu && !p.viu.contou) return planejar(p, 'ligar'); planejar(p, 'voltar'); rotaPerto(p); };
   function agir(p, dt) {
     const k = p.plano, q = p.per; k.t += dt; const dj = Math.hypot(J.x - p.x, J.z - p.z);
+    if (k.tipo === 'cena') { k.f(p, dt); return; } // assalto entre personagens: quem comanda é bandidos.js
     if (k.tipo === 'voltar') { const a = na(p); if (mover(p, a.x, a.z, p.v * 1.1, dt) < .45 || k.t > 25) { p.plano = null; } return; }
     if (k.tipo === 'fugir') { const dx = p.x - k.x, dz = p.z - k.z, d = Math.hypot(dx, dz) || 1; k.r ??= (R() - .5) * .7; const a = Math.atan2(dx, dz) + k.r; mover(p, p.x + Math.sin(a) * 6, p.z + Math.cos(a) * 6, 3.6 + q.medo * 1.4, dt); if (k.t > (k.dura ?? 7 + q.medo * 8) && (k.dura || d > 26)) acabar(p); if (!k.gritou && k.e && k.t > .4 && R() < q.impulsividade * dt * 1.5) { k.gritou = true; eventos.emitir({ tipo: 'grito', x: p.x, z: p.z, som: 22, visao: 14, perigo: .35, grave: .3, autor: p }); falar(p, 'Socorro!'); } return; }
     if (k.tipo === 'abrigar') { if (!k.ax) { let m = null, md = 1e9; for (const l of [perto(p.x, p.z), moveis]) for (const b of l) { if (b.y < .85 || b.x1 - b.x0 > 60) continue; const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2, a = Math.atan2(cx - k.x, cz - k.z), r = Math.hypot(b.x1 - b.x0, b.z1 - b.z0) / 2 + .6, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r, d = Math.hypot(x - p.x, z - p.z); if (d < md && d < 18 && !ocupado(x, z)) { md = d; m = [x, z]; } } if (!m) return planejar(p, 'fugir', k); [k.ax, k.az] = m; } if (mover(p, k.ax, k.az, 4.2, dt) < .5) p.pose = 'cabeca'; if (k.t > 9 + q.paciencia * 6) acabar(p); return; }
@@ -126,7 +127,7 @@ export function criarGente(cena, gltf, { eventos, central, falas, som, descrever
   }
 
   let aoBater = null;
-  const api = { lista, civis, policiais, fones, pistolas, toca, animar, mover, vira, poe, derrubar, ocupado, lembrar, planejar, falar, contar, pesar, set aoBater(f) { aoBater = f; }, tempo: () => t,
+  const api = { observadores: 0, lista, civis, policiais, fones, pistolas, toca, animar, mover, vira, poe, derrubar, ocupado, lembrar, planejar, falar, contar, pesar, set aoBater(f) { aoBater = f; }, tempo: () => t,
     // motorista tirado do carro: cai, levanta, foge e quase sempre liga
     expulsar(x, z, a, j) { const p = civis.filter(p => !p.plano && !p.morto && !(p.chao > 0)).sort((a, b) => Math.hypot((b.x ?? 0) - j.x, (b.z ?? 0) - j.z) - Math.hypot((a.x ?? 0) - j.x, (a.z ?? 0) - j.z))[0]; if (!p) return null; p.x = x; p.z = z; p.a = a; p.g.visible = true; poe(p); p.vida = 100; derrubar(p, 1.6); lembrar(p, 'roubado', -.8); p.aoLevantar = () => { planejar(p, 'fugir', { x: j.x, z: j.z, depois: R() < .85 ? 'ligar' : null }); falar(p, ['Meu carro!', 'Ladrão!', 'Pega ele!']); }; return p; },
     ferir(p, dano, j, desmaia = false) { if (p.morto) return; p.vida -= dano; if (!p.cop) lembrar(p, 'agredido', -.6); if (p.vida <= 0) { derrubar(p, desmaia ? 12 : 16); if (desmaia) { p.vida = 60; if (!p.cop) p.aoLevantar = () => planejar(p, 'fugir', { x: j.x, z: j.z, depois: 'ligar' }); } else p.morto = true; return; } if (p.cop) return; if (desmaia && p.per.agressividade + p.per.coragem > 1.05 && p.vida > 45) { planejar(p, 'brigar'); falar(p, ['Vai apanhar!', 'Agora você vai ver!']); } else planejar(p, 'fugir', { x: j.x, z: j.z, depois: p.per.confianca > .3 ? 'ligar' : null }); },

@@ -26,6 +26,7 @@ Abre em `/jogo/index.html`. Three.js puro, sem etapa de build.
 | `js/rede.js` | ruas por onde a polícia anda |
 | `js/cameras.js` | câmeras de segurança |
 | `js/gente.js` | pessoas: personalidade, memória, reações |
+| `js/bandidos.js` | assaltos feitos por outros personagens |
 | `js/falas.js` | balões de fala |
 | `js/controles.js` | joystick, botões, teclado |
 | `js/efeitos.js` | névoa, poças com reflexo, brilho, raios de sol, cor, grama, poeira |

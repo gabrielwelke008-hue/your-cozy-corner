@@ -11,6 +11,10 @@
 - [x] Do vídeo de rally: terra e poça escorregam, suspensão com molas, lataria que suja (abastecer limpa), terra/água nas rodas, rastro na grama, facho do farol
 - [x] Rodovia expressa em anel, à beira-mar, com trânsito e 8 acessos
 
+- [x] Batida amassa o lado que bateu, solta peças e vidro, solta fumaça e pode matar o motor; conserto no posto
+- [x] Pular do carro andando: rola no chão e se machuca conforme a velocidade
+- [x] Trânsito e pedestres em maior quantidade; todo carro perto é desenhado
+
 ## Desempenho
 - [x] Meta: rodar liso em iPhone 14 Pro e em celulares mais simples; níveis leve, médio e alto
 
@@ -20,6 +24,8 @@
 - [x] Vídeo 1 (cidade à noite): dia, tarde e noite (24 min por dia), lua, estrelas, janelas, postes e poças acesas; o botão da hora adianta
 - [x] Vídeo 2 (carro à noite): visão de dentro com volante, mãos e painel vivo; lanternas redondas, pintura envernizada, farol no asfalto, escapamento
 - [x] Vídeo 3 (jogo de tiro): primeira pessoa ao sacar, armas detalhadas, ponto vermelho, contador grande, clarão, cápsulas, faíscas, fumaça, bala que zune. Botão Câmera volta para as costas
+- [x] Porta de loja abre sozinha ao andar reto
+- [ ] Ladeiras e ruas curvas dentro da cidade (próximo)
 - [ ] Túnel com luzes no teto; explosões; reflexo de verdade nos espelhos
 - [ ] Dono vai mandar vídeo de referência do assalto
 - [x] Mapa grande ao tocar no radar: lojas com nome, filtros, destino
@@ -47,6 +53,9 @@ Etapa 1, feita:
 - [x] Testemunhas, câmeras (loja, posto, casa, rua), regiões quentes que continuam depois da fuga
 - [x] Personalidade, percepção (perto, seguindo, mirando, carro rápido), memória curta, marcante e relação salva
 - [x] Policiais com 6 jeitos; abordagem, prisão, rendição; loja de roupas
+- [x] Assaltos entre personagens (pessoa, loja, carro e o próprio jogador); dá para parar o ladrão
+- [x] Assaltar pessoas na rua
+- [ ] Polícia correr atrás dos ladrões que não são o jogador
 Etapa 2, falta:
 - [ ] Rotinas (trabalho, compras, horário, clima) e conversas entre grupos
 Etapa 3, falta:
