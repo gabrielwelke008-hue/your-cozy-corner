@@ -63,9 +63,9 @@ export class Controle {
       if (v > .1 && !am) { let an = Math.atan2(this.lx, this.lz); if (Math.abs(an) > 1.75) { ritmo = -1; an = volta(an + Math.PI); } torce = lim(an, -1.2, 1.2) * mv; }
     } else if (mirando) {
       const mv = S(v, .1, .8), co = lim((v - 2.7) / 1.1, 0, 1); this.nome = mv > .5 ? 'Mirando e andando' : 'Mirando'; tempo = .14; tempoT = .13;
-      const gira = this.passoGiro ? Math.min(.55, Math.abs(this.w) * .3) : 0; bota(P, 'rifle_mira', (1 - mv) * (1 - gira), tt); if (gira) { bota(P, 'pistola_anda_a', gira / 2 * (1 - mv)); bota(P, 'pistola_anda_b', gira / 2 * (1 - mv)); }
+      const gira = this.passoGiro ? Math.min(.55, Math.abs(this.w) * .3) : 0; bota(P, rif ? 'rifle_mira' : 'pistola_parado', (1 - mv) * (1 - gira), tt); if (gira) { bota(P, 'pistola_anda_a', gira / 2 * (1 - mv)); bota(P, 'pistola_anda_b', gira / 2 * (1 - mv)); }
       this.passosMira(bota, P, mv, co); passo = this.passoMira; if (pis) this.passosMira(bota, T, mv * .6, co);
-      if (rif) { bota(T, 'rifle_mira', 1 - mv * .7, tt); bota(T, 'rifle_corre_mira', mv * .7); } else bota(T, 'pistola_joelho', 1 - mv * .6, tt); if (v < .3 && gira) passo = 1.6;
+      if (rif) { bota(T, 'rifle_mira', 1 - mv * .7, tt); bota(T, 'rifle_corre_mira', mv * .7); } else { bota(T, 'pistola_parado', (1 - mv * .6) / 2, tt); bota(T, 'pistola_joelho', (1 - mv * .6) / 2, tt); } if (v < .3 && gira) passo = 1.6;
     } else {
       if (sobe) { bota(P, 'escada', 1); bota(T, rif ? 'rifle_parado' : 'escada', 1, rif ? tt : null); passo = .62; tempo = .2; this.nome = 'Subindo escada'; }
       else { loco(P, 'anda', rif ? 'rifle_corre' : 'corre', 'dispara', rif ? 'rifle_parado' : 'parado', tt); if (rif) { const w = lim((v - 1.75) / 2.6, 0, 1); bota(T, 'rifle_parado', 1 - w, tt); bota(T, 'rifle_corre', w); } else loco(T, 'anda', 'corre', 'dispara', 'parado', tt); this.nome = v < .15 ? 'Parado' : v < 2.6 ? 'Andando' : v < 5.2 ? 'Correndo' : 'Corrida rápida'; }
@@ -80,7 +80,7 @@ export class Controle {
   }
   passosMira(bota, P, p, co) { // passos de quem anda mirando, para qualquer lado
     const rif = this.arma === 'rifle', fr = Math.max(0, this.lz) ** 2, tr = Math.max(0, -this.lz) ** 2, es = Math.max(0, this.lx) ** 2, di = Math.max(0, -this.lx) ** 2, so = fr + tr + es + di || 1; this.passoMira = 0;
-    for (const [n, w] of [['pistola_anda_a', fr * (1 - co) / 2], ['pistola_anda_b', fr * (1 - co) / 2], [rif ? 'rifle_corre_mira' : 'pistola_corre', fr * co], ['pistola_anda_tras_a', tr * (1 - co)], ['pistola_corre_tras', tr * co], ['pistola_esq', es], ['pistola_dir', di]]) { bota(P, n, w / so * p); this.passoMira += w / so * this.c.passo(n); }
+    for (const [n, w] of [['pistola_anda', fr * (1 - co)], [rif ? 'rifle_corre_mira' : 'pistola_corre', fr * co], ['pistola_anda_tras', tr * (1 - co)], ['pistola_corre_tras', tr * co], ['pistola_esq', es], ['pistola_dir', di]]) { bota(P, n, w / so * p); this.passoMira += w / so * this.c.passo(n); }
   }
   passoAcao(dt, L) {
     const A = this.ac, c = this.c, R = c.D.clipes[A.n].raiz; A.t = Math.min(A.fim, A.t + dt * A.ritmo); const f = A.t * 30, i = Math.floor(f), k = f - i, r = R ? R[i].map((x, q) => x + ((R[Math.min(R.length - 1, i + 1)] || R[i])[q] - x) * k) : [0, 0, 0, 0], ex = A.r0, s = Math.sin(A.a), o = Math.cos(A.a), ant = this.p.clone(); let dx = r[0] - ex[0], dz = (r[2] - ex[2]) * A.esc + (A.n === 'escala' ? S(f, 40, 54) * .3 : 0); if (A.n === 'pousa') dx = dz = 0;

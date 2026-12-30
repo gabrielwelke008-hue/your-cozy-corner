@@ -17,6 +17,7 @@ CLIPES = {
     'rifle_parado': ('Rifle_Idle', 'parado'), 'rifle_mira': ('Rifle_Aiming_Idle', 'parado'), 'rifle_corre': ('Rifle_Run', 'ciclo'), 'rifle_corre_mira': ('Rifle_Run_1', 'ciclo'),
     'rifle_freia': ('Rifle_Run_To_Stop', 'vai'), 'recarrega': ('Reloading', 'parado'), 'recarrega_corre': ('Reload', 'parado'), 'recarrega_agacha': ('Reload_1', 'parado'),
     'pega': ('Grabbing_Pistol', 'gira'), 'pistola_pulo': ('pistol_jump', 'ar'), 'pistola_ajoelha': ('pistol_stand_to_kneel', 'parado'), 'pistola_levanta': ('pistol_kneel_to_stand', 'parado'), 'pistola_joelho': ('pistol_kneeling_idle', 'parado'),
+    'pistola_parado': ('pistol_idle', 'parado'), 'pistola_anda': ('pistol_walk', 'ciclo'), 'pistola_anda_tras': ('pistol_walk_backward', 'ciclo'),
     'pistola_corre': ('pistol_run', 'ciclo'), 'pistola_corre_a': ('pistol_run_arc', 'arco'), 'pistola_corre_b': ('pistol_run_arc_2', 'arco'), 'pistola_corre_tras': ('pistol_run_backward', 'ciclo'), 'pistola_corre_tras_a': ('pistol_run_backward_arc', 'arco'), 'pistola_corre_tras_b': ('pistol_run_backward_arc_2', 'arco'),
     'pistola_esq': ('pistol_strafe', 'ciclo'), 'pistola_dir': ('pistol_strafe_2', 'ciclo'), 'pistola_anda_a': ('pistol_walk_arc', 'arco'), 'pistola_anda_b': ('pistol_walk_arc_2', 'arco'), 'pistola_anda_tras_a': ('pistol_walk_backward_arc', 'arco'), 'pistola_anda_tras_b': ('pistol_walk_backward_arc_2', 'arco'),
 }
