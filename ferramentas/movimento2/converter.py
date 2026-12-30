@@ -16,6 +16,7 @@ CLIPES = {
     'escala': ('Sprint_To_Wall_Climb', 'sobe'), 'escada': ('Ascending_Stairs', 'escada'), 'passa': ('Jumping', 'vai'),
     'soco_esq': ('Punching', 'vai'), 'soco_dir': ('Cross_Punch', 'vai'), 'chute': ('Strike_Foward_Jog', 'vai'), 'voadora': ('Drop_Kick', 'vai'), 'chute_alto': ('Mma_Kick', 'vai'), 'chute_giro': ('Roundhouse_Kick', 'vai'), 'chute_frente': ('Standing_Melee_Kick', 'vai'), 'guarda': ('Fighting_Idle', 'parado'), 'apanha': ('Standing_React_Large_From_Right', 'vai'), 'apanha_baixo': ('Kick_To_The_Groin', 'vai'), 'cai': ('Shoulder_Hit_And_Fall', 'vai'), 'derrubado': ('Knocked_Down', 'vai'), 'levanta': ('Getting_Up', 'vai'), 'senta': ('Sitting_Idle', 'parado'), 'bebado': ('Drunk_Walk', 'vai'), 'bebado_torto': ('Walking_1', 'vai'), 'bebado_curva': ('Drunk_Walking_Turn', 'curva'), 'inquieto': ('Offensive_Idle', 'parado'), 'triste': ('Sad_Idle_1', 'parado'), 'chuta_chao': ('Sad_Idle', 'parado'),
     'danca_salsa': ('Salsa_Dancing', 'vai'), 'danca_hiphop': ('Hip_Hop_Dancing', 'vai'), 'danca_balanco': ('Hip_Hop_Dancing_1', 'vai'), 'danca_ventre': ('Belly_Dance', 'vai'), 'danca_break': ('Breakdance_Freeze_Var_2', 'vai'),
+    'gancho': ('Boxing', 'vai'), 'celular': ('Talking_Phone_Pacing', 'gira'), 'conversa': ('Talking_1', 'parado'), 'conversa_sentado': ('Talking', 'parado'), 'bebe': ('Sitting_Drinking', 'gira'), 'volta': ('Walk_In_Circle', 'gira'),
     'rifle_parado': ('Rifle_Idle', 'parado'), 'rifle_mira': ('Rifle_Aiming_Idle', 'parado'), 'rifle_corre': ('Rifle_Run', 'ciclo'), 'rifle_corre_mira': ('Rifle_Run_1', 'ciclo'),
     'rifle_freia': ('Rifle_Run_To_Stop', 'vai'), 'recarrega': ('Reloading', 'parado'), 'recarrega_corre': ('Reload', 'parado'), 'recarrega_agacha': ('Reload_1', 'parado'),
     'pega': ('Grabbing_Pistol', 'gira'), 'pistola_pulo': ('pistol_jump', 'ar'), 'pistola_ajoelha': ('pistol_stand_to_kneel', 'parado'), 'pistola_levanta': ('pistol_kneel_to_stand', 'parado'), 'pistola_joelho': ('pistol_kneeling_idle', 'parado'),
@@ -23,6 +24,8 @@ CLIPES = {
     'pistola_corre': ('pistol_run', 'ciclo'), 'pistola_corre_a': ('pistol_run_arc', 'arco'), 'pistola_corre_b': ('pistol_run_arc_2', 'arco'), 'pistola_corre_tras': ('pistol_run_backward', 'ciclo'), 'pistola_corre_tras_a': ('pistol_run_backward_arc', 'arco'), 'pistola_corre_tras_b': ('pistol_run_backward_arc_2', 'arco'),
     'pistola_esq': ('pistol_strafe', 'ciclo'), 'pistola_dir': ('pistol_strafe_2', 'ciclo'), 'pistola_anda_a': ('pistol_walk_arc', 'arco'), 'pistola_anda_b': ('pistol_walk_arc_2', 'arco'), 'pistola_anda_tras_a': ('pistol_walk_backward_arc', 'arco'), 'pistola_anda_tras_b': ('pistol_walk_backward_arc_2', 'arco'),
 }
+CORTA = {'celular': 431}  # só o começo: tira do bolso, atende e anda falando
+LEVES = ('danca', 'celular', 'conversa', 'bebe', 'volta')  # longas e calmas: guarda um quadro sim, outro não
 YUP = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
 curto = lambda n: n.split(':')[-1]
 def abre(f):
@@ -63,7 +66,7 @@ def giraY(v, g): c, s = np.cos(g), np.sin(g); return np.stack([v[..., 0] * c + v
 J = {n: i for i, n in enumerate(OSSOS)}; PES = [J['LeftFoot'], J['LeftToeBase'], J['RightFoot'], J['RightToeBase']]
 dados, info, ini = [], {}, 0
 for nome, (arq, tipo) in CLIPES.items():
-    a = abre(acha(arq)); S = bpy.context.scene; i, e = map(int, a.animation_data.action.frame_range); F = e - i + 1
+    a = abre(acha(arq)); S = bpy.context.scene; i, e = map(int, a.animation_data.action.frame_range); F = min(e - i + 1, CORTA.get(nome, 1e9))
     Q = np.zeros((F, len(OSSOS), 4)); H = np.zeros((F, 3)); pb = [a.pose.bones['mixamorig:' + n] for n in OSSOS]; W = YUP @ a.matrix_world
     for f in range(F):
         S.frame_set(i + f)
@@ -105,7 +108,7 @@ for nome, (arq, tipo) in CLIPES.items():
     piso = float(P2[:, PES, 1].min()) if tipo not in ('ar', 'sobe', 'caindo') else float(min(P2[0, PES, 1].min(), P2[-1, PES, 1].min())) if tipo != 'caindo' else 0; H2[:, 1] -= piso - PISO if 'PISO' in globals() else 0
     if nome == 'parado': PISO = piso
     for f in range(1, F): Q[f] *= np.where((Q[f] * Q[f - 1]).sum(-1, keepdims=True) < 0, -1, 1)
-    if nome.startswith('danca'): k = slice(0, F - (F + 1) % 2, 2); Q, H2, raiz = Q[k], H2[k], raiz[k]; F = len(H2); c['fps'] = 15  # dança é longa: guarda um quadro sim, outro não
+    if nome.startswith(LEVES) and nome != 'bebado': k = slice(0, F - (F + 1) % 2, 2); Q, H2, raiz = Q[k], H2[k], raiz[k]; F = len(H2); c['fps'] = 15
     c.update(i=ini, f=F, raiz=[[round(float(x), 4) for x in r] for r in raiz] if tipo in ('vai', 'sobe', 'gira', 'curva', 'ar', 'escada') else None); info[nome] = c; ini += F; dados.append((Q, H2))
     print(f"{nome:20} {F:4} q  pé {np.round(c['pe'], 2) if c.get('pe') else '-':} anda {np.round(c['anda'], 2) if c.get('anda') else '-'} vai {np.round(c.get('vai', []), 2)} fase {c.get('fase', 0):.2f} raiz {np.round(raiz[-1], 2)} ar {c.get('ar')} {c.get('salto', c.get('altura', ''))} piso {piso:.3f}")
 Q = np.concatenate([d[0] for d in dados]); H = np.concatenate([d[1] for d in dados])
