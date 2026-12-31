@@ -8,7 +8,7 @@ const bx = (w, h, d, x, y, z, c, rx = 0) => cor(new THREE.BoxGeometry(w, h, d).r
 const ovo = (rx, ry, rz, x, y, z, c, inc = 0) => cor(new THREE.SphereGeometry(1, 22, 16).scale(rx, ry, rz).rotateX(inc).translate(x, y, z), c);
 const cano = (P, r, c, n = 9) => cor(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => new V(...p))), 18, r, n, false), c);
 const RE = .305, ZF = .72, ZT = -.62; let G0 = null;
-function pecas() {
+export function pecas() {
   if (G0) return G0; const j = l => mergeGeometries(l), PR = 0x17181a, AC = 0x9a9ea2, ES = 0x3a3d40;
   const pint = j([ovo(.155, .135, .27, 0, .83, .13, 0xffffff, .1), ovo(.115, .075, .2, 0, .79, -.56, 0xffffff, .22), ovo(.06, .11, .2, .13, .68, .3, 0xffffff, .35), ovo(.06, .11, .2, -.13, .68, .3, 0xffffff, .35), ovo(.07, .09, .17, .1, .66, -.33, 0xffffff, .3), ovo(.07, .09, .17, -.1, .66, -.33, 0xffffff, .3)]);
   const resto = [ovo(.135, .06, .3, 0, .82, -.22, PR, .05), ovo(.12, .055, .2, 0, .86, -.5, PR, .12), bx(.24, .22, .3, 0, .44, .1, ES), cil(.1, .3, 0, .42, .02, AC), cor(new THREE.CylinderGeometry(.085, .085, .24, 16).rotateX(.35).translate(0, .6, .16), AC)]; for (let i = 0; i < 5; i++) resto.push(cor(new THREE.CylinderGeometry(.115, .115, .012, 18).rotateX(.35).translate(0, .52 + i * .038, .13 + i * .014), ES));

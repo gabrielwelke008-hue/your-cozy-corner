@@ -40,12 +40,12 @@ export function criarMundo() {
       const e = .4; return new T(altura(p.x - e, p.z) - altura(p.x + e, p.z), 2 * e, altura(p.x, p.z - e) - altura(p.x, p.z + e)).normalize(); },
     // reta contra tudo, andando de casa em casa da malha. camera: ignora poste, tronco e placa
     raio(o, d, camera, max = 60) {
-      let m = Math.min(max, this.raioCarro(o, d)); const hit = { mat: m < max ? this.vidro ? 'vidro' : 'metal' : 'pedra', cor: 0x9c978d }, ve = b => { if (camera && b.fino) return; const a = naCaixa(o, d, b); if (a < m) { m = a; hit.mat = b.mat || 'pedra'; hit.cor = b.cor; } };
+      let m = Math.min(max, this.raioCarro(o, d)); const hit = { mat: m < max ? this.vidro ? 'vidro' : 'metal' : 'pedra', cor: 0x9c978d }, ve = b => { if (camera && b.fino) return; const a = naCaixa(o, d, b); if (a < m) { m = a; hit.mat = b.mat || 'pedra'; hit.cor = b.cor; hit.b = b; } };
       let i = Math.floor(o.x / L), j = Math.floor(o.z / L); const si = Math.sign(d.x), sj = Math.sign(d.z), di = si ? L / Math.abs(d.x) : 1e9, dj = sj ? L / Math.abs(d.z) : 1e9; let ti = si ? ((si > 0 ? i + 1 : i) * L - o.x) / d.x : 1e9, tj = sj ? ((sj > 0 ? j + 1 : j) * L - o.z) / d.z : 1e9, t = 0; for (let n = 0; n < 24 && t < m; n++) { for (const b of G.get(k(i, j)) || VAZIO) ve(b); if (ti < tj) { t = ti; ti += di; i += si; } else { t = tj; tj += dj; j += sj; } }
       for (const b of this.moveis) ve(b);
       // o terreno: avança conforme a folga até o chão e refina quando passa por baixo
       { let a = 0, p = 0; while (a < m) { const f = o.y + d.y * a - solo(o.x + d.x * a, o.z + d.z * a); if (f < 0) { if (a === 0) break; let lo = p, hi = a; for (let q = 0; q < 9; q++) { const w = (lo + hi) / 2; if (o.y + d.y * w < solo(o.x + d.x * w, o.z + d.z * w)) hi = w; else lo = w; } if (hi < m) { m = hi; hit.mat = 'pedra'; hit.cor = guia(o.x + d.x * hi, o.z + d.z * hi) > 0 ? 0x77746f : 0xb5ada0; } break; } p = a; a += lim(f * .8, .12, 3); } }
-      return { t: m, alvo: null, saco: null, mat: hit.mat, cor: hit.cor }; },
+      return { t: m, alvo: null, saco: null, mat: hit.mat, cor: hit.cor, b: hit.b }; },
   };
   return eu;
 }

@@ -13,3 +13,7 @@
 - `itens.js`: roda de itens (Tab), granada e explosão (carro perto pega fogo e explode), colete, curativo, marmita, galão e armas que ficam no chão.
 - `casa.js`: a casa do jogador (dois andares, quintal, piscina). `loteCasa()` escolhe o lote; o jogo começa na frente dela.
 - `moto.js`: moto (desenho, garfo, inclinação, piloto montado). Fica na lista `soltos` de `jogo.js`; subir, descer e cair passam por `largaMoto`.
+- `doze.js`: espingarda. Usa as animações do fuzil (`J.arma` = 'rifle'); `S.longa` diz qual arma longa está na mão.
+- `quebra.js`: placas, lixeiras, hidrantes e cones que caem quando o carro bate.
+- `motoboy.js`: motoqueiros do trânsito (a direção deles é a mesma de `frota.js`; o piloto é assado na pose uma vez).
+- Pneu furado: `direcao.fura(i)`, `E.furo`; conserto na loja do posto (`direcao.conserta`).
