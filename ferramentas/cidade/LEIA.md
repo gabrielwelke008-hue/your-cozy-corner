@@ -65,7 +65,12 @@
 - Drive-thru: de carro, parado perto da janela da lanchonete (`cx, cz`).
 - `seca(lote, u0, u1, f0, f1, k)` em acende.js: área coberta, onde a chuva não molha o chão (canal G do mapa de areia).
 
-## Mapinha em perspectiva, velocímetro e guia
+## Mapinha em perspectiva, velocímetro e escape
 - **mapinha.js**: `perto()` desenha o mapinha como uma câmera inclinada atrás do jogador. O chão é calculado ponto a ponto a partir da distância até a rua (`M.sd`), os prédios são caixas (altura encurtada), a rota é a faixa rosa. Destino e norte ficam presos na beirada. `grande()` é o mapa aberto, com as mesmas cores.
 - **direcao.js** `contagiros(gas, tanque)`: giro em verde com fim vermelho, marcha no meio, velocidade embaixo e o tanque no arco de fora.
-- **guia.js**: linha amarela sobre a rua até o destino e fogo azul no escape dos esportivos.
+- **escape.js**: fogo azul no escape dos esportivos. A fome não tem barra: o jogo avisa quando ela aperta.
+
+## Queda, trânsito e briga
+- **mole.js**: corpo mole. `K.derruba({ vx, vy, vz, gx, gy, gz })` solta as juntas de qualquer pessoa (20 pontos, passo de 1/120 s); ela rola, para e se levanta de onde caiu. Só cai em batida muito forte: carro acima de 21 m/s de impacto, moto acima de 11. Queda de mais de 4 m também.
+- **frota.js**: cada motorista tem destino e segue o caminho mais curto (`planeja`). Carro parado na frente: espera de 4 a 10 s, dá ré, dá seta e contorna se os lados estiverem livres (`abre`).
+- **multidao.js** e **reage.js**: parte das pessoas revida quando apanha; desistem se você saca arma, foge ou bate demais.

@@ -1,4 +1,4 @@
-// Cena de ação: rampas listradas, salto com câmera lenta, carro que capota, táxis e o helicóptero da polícia.
+// Cena de ação: rampas listradas, salto grande com câmera lenta curta, carro que capota, táxis e o helicóptero da polícia.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { M as MAPA } from './mapa.js'; import { altura, rua } from './pista.js'; import { caixa } from './mundo.js';
@@ -53,7 +53,7 @@ export function criarAcao({ cena, J, carro, mundo, frota, policia, direcao, povo
   // ---- câmera lenta de cinema: curta, só no salto grande e quando você capota alguém
   function tempo(dt, real) { if (eu.lento > 0) { eu.lento -= real; return dt * (eu.lento > .25 ? .36 : .36 + .64 * (1 - Math.max(0, eu.lento) / .25)); } return dt; }
   let folga = 0; const cine = t => { if (folga > 0) return; eu.lento = t; folga = t + 7; }; carro.aoSaltar = vy => { if (vy > 2.6 && Math.abs(carro.v) > 12) cine(Math.min(2.4, .7 + vy * .22)); }; carro.aoCair = vy => { pancada(Math.min(4, vy * .5)); C.treme = Math.max(C.treme || 0, Math.min(.12, vy * .014)); if (vy > 4) { const s = Math.sin(carro.a), c = Math.cos(carro.a); faisca(carro.p.x + s * 1.8, carro.p.y + .1, carro.p.z + c * 1.8, 3); for (const l of [-.8, .8]) for (const f of [1.35, -1.35]) direcao.solta(carro.p.x + s * f + c * l, carro.p.y + .1, carro.p.z + c * f - s * l, (R() - .5) * 2, .8, (R() - .5) * 2, 0, .8, .62, .6, .56, .35, .4, 1.8); } };
-  eu.capotou = (p, meu) => { faisca(p.x, p.y + .3, p.z, 5); if (meu && Math.hypot(p.x - carro.p.x, p.z - carro.p.z) < 25) cine(1.7); }; eu.raspa = p => { if (Math.hypot(p.x - J.p.x, p.z - J.p.z) < 70) { faisca(p.x, p.y + .08, p.z, 1); pancada(1.2); } };
+  eu.capotou = (p, meu) => { faisca(p.x, p.y + .3, p.z, 5); }; eu.raspa = p => { if (Math.hypot(p.x - J.p.x, p.z - J.p.z) < 70) { faisca(p.x, p.y + .08, p.z, 1); pancada(1.2); } };
   function passo(dt, real) { folga -= real; { const u = eu.torres.material.uniforms; u.t.value = (u.t.value + dt) % 1e4; u.n.value = noite.value.x; eu.torres.visible = u.n.value > .05; } heli(dt); mPl.emissiveIntensity = .1 + noite.value.x * 1.3; taxis.forEach((c, i) => { if (!c.taxi || c.cor !== 0xf0b20a) { iPl.setMatrixAt(i, Q.makeScale(0, 0, 0)); return; } qt.setFromEuler(E.set(c.inc || 0, c.a, c.rol || 0)); iPl.setMatrixAt(i, Q.compose(pv.set(c.x, c.y || 0, c.z), qt, um)); }); iPl.instanceMatrix.needsUpdate = true;
     // raspa a lataria no chão: pneu estourado em velocidade solta faísca
     if (J.noCarro && direcao.furos() > 1 && Math.abs(carro.v) > 8 && R() < dt * 14) { const s = Math.sin(carro.a), c = Math.cos(carro.a); faisca(carro.p.x - s * 1.5, carro.p.y + .06, carro.p.z - c * 1.5, 1); } }
