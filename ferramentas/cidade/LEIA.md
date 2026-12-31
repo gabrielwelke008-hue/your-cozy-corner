@@ -71,6 +71,6 @@
 - **escape.js**: fogo azul no escape dos esportivos. A fome não tem barra: o jogo avisa quando ela aperta.
 
 ## Queda, trânsito e briga
-- **mole.js**: corpo mole. `K.derruba({ vx, vy, vz, gx, gy, gz })` solta as juntas de qualquer pessoa (20 pontos, passo de 1/120 s); ela rola, para e se levanta de onde caiu. Só cai em batida muito forte: carro acima de 21 m/s de impacto, moto acima de 11. Queda de mais de 4 m também.
+- **mole.js**: corpo mole. `K.derruba({ vx, vy, vz, gx, gy, gz })` solta as juntas de qualquer pessoa (20 pontos, passo de 1/120 s); ela rola, para e se levanta de onde caiu. Só cai em batida muito forte: carro acima de 21 m/s de impacto, moto acima de 11. Queda de mais de 5,5 m também, e tira vida conforme a altura (menos que isso ele rola).
 - **frota.js**: cada motorista tem destino e segue o caminho mais curto (`planeja`). Carro parado na frente: espera de 4 a 10 s, dá ré, dá seta e contorna se os lados estiverem livres (`abre`).
 - **multidao.js** e **reage.js**: parte das pessoas revida quando apanha; desistem se você saca arma, foge ou bate demais.

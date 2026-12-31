@@ -48,7 +48,7 @@ class Mole {
       toca = 0; for (let i = 0; i < P.length; i++) { const v = W[i], vy = v.y; v.copy(P[i]).sub(X[i]).divideScalar(H); const l = v.length(); if (l > 32) v.multiplyScalar(32 / l); if (P[i].y < this.solo[i] + RAIO[i] + .004) { toca++; if (vy < -2.5) { this.forte = Math.max(this.forte, -vy * (i === HI || i === S2 || i === CA ? 1 : .5)); v.y = -vy * .12; } const h = Math.hypot(v.x, v.z), k = h > 1e-3 ? Math.max(0, h - 7.5 * H) / h * Math.exp(-1.6 * H) : 0; v.x *= k; v.z *= k; } else v.multiplyScalar(1 - .12 * H); }
       if (toca > 3) for (const v of W) v.multiplyScalar(1 - 1.7 * H); // o corpo no chão absorve o balanço
     }
-    let ene = 0; for (const i of [HI, S2, CA, LJ, RJ]) ene = Math.max(ene, W[i].length()); this.calmo = toca > 3 && ene < .55 ? this.calmo + dt : 0; const p = P[HI]; if (toca && !this.bateu) { this.bateu = true; K.aoTombo?.(Math.max(this.forte, 3), this); } else if (this.forte > 3) K.aoTombo?.(this.forte, this); this.som = 0;
+    let ene = 0; for (const i of [HI, S2, CA, LJ, RJ]) ene = Math.max(ene, W[i].length()); this.calmo = toca > 3 && ene < .55 ? this.calmo + dt : 0; const p = P[HI]; if (toca && !this.bateu) { this.bateu = true; if (this.topo) K.aoQueda?.(this.topo - p.y); K.aoTombo?.(Math.max(this.forte, 3), this); } else if (this.forte > 3) K.aoTombo?.(this.forte, this); this.som = 0;
     K.p.set(p.x, 0, p.z); K.y = Math.max(this.solo[HI], p.y - .95); K.v.set(W[HI].x, 0, W[HI].z); K.vy = W[HI].y; this.ux = p.x; this.uz = p.z; this.mostra(); return this.calmo > .55 && this.t > 1.4 || this.t > 9;
   }
   mostra() { // dos pontos para os ossos
@@ -72,7 +72,7 @@ export function instalaMole(Controle) {
     }
     passo.call(this, dt, mx, mz, cam);
     // caiu de muito alto: perde o equilíbrio no ar
-    if (!this.chao && this.ar && this.ar.voa && this.vy < -11.5 && !this.ac && this.ar.topo - this.y > 4.2) return this.derruba({ vx: this.v.x, vy: this.vy, vz: this.v.z, gx: Math.cos(this.a) * 1.6, gz: -Math.sin(this.a) * 1.6, gy: (R() - .5) * 2 });
+    if (!this.chao && this.ar && this.ar.voa && this.vy < -3.5 && !this.ac && this.ar.topo - this.m.liso(this.p.x, this.p.z, this.y + .12) > 5.5) { const topo = this.ar.topo; this.derruba({ vx: this.v.x, vy: this.vy, vz: this.v.z, gx: Math.cos(this.a) * 2.2, gz: -Math.sin(this.a) * 2.2, gy: (R() - .5) * 2 }); this.mole.topo = topo; return; }
     const w = this.volta; if (w) { w.t += dt; const C = this.c, k = lim(w.t / w.d, 0, 1), s = k * k * (3 - 2 * k), H = C.b[0]; if (k >= 1 || !this.ac || this.ac.n !== 'levanta') { this.volta = null; return; } H.parent.updateWorldMatrix(true, false); a.setFromMatrixPosition(H.matrixWorld).lerp(w.h, 1 - s); H.position.copy(H.parent.worldToLocal(a)); H.parent.getWorldQuaternion(q1); q2.copy(q1).multiply(H.quaternion).slerp(w.hq, 1 - s); H.quaternion.copy(q1.invert().multiply(q2)); for (let i = 1; i < C.b.length; i++) C.b[i].quaternion.slerp(w.q[i], 1 - s); C.mundo(); C.ult = C.ultH = undefined; }
   };
   // levanta de onde parou: a animação começa deitada no mesmo lugar e rumo, e o corpo passa de uma pose à outra
