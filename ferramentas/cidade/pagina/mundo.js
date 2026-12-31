@@ -21,6 +21,7 @@ export function criarMundo() {
   const eu = {
     alvos: [], gente: [], sacos: [], moveis: [], redondos: [], lados: [], ESC: { x0: 1e4, x1: 1e4 + 1, z0: 1e4, z1: 1e4 + 1 }, cadeira: { x: 1e4, z: 1e4, a: 0, r: .2, garrafa: new THREE.Vector3(1e4, 0, 1e4) }, foco, lata: naLata, solo, rampa, perto, get CX() { return perto(foco.x, foco.z); },
     poe(S) { for (const b of S) casas(b, q => { if (!G.has(q)) G.set(q, []); G.get(q).push(b); }); }, tira(S) { const T = new Set(S), Q = new Set(); for (const b of S) casas(b, q => Q.add(q)); for (const q of Q) { const l = G.get(q); if (l) G.set(q, l.filter(b => !T.has(b))); } },
+    tapado(x, z, y) { for (const b of perto(x, z)) if (b.y0 < y + .3 && b.h > y + .3 && !b.fino && dentro(b, x, z)) return true; return false; },
     coberto(x, z, y) { for (const b of perto(x, z)) if (b.y0 > y - .3 && b.h > y && dentro(b, x, z)) return true; return false; },
     chao(x, z, teto) { let h = solo(x, z); for (const b of perto(x, z)) if (b.h <= teto && b.h > h && dentro(b, x, z)) h = b.h; for (const b of this.moveis) if (b.h <= teto && b.h > h && dentro(b, x, z)) h = b.h; const l = naLata(x, z); return l <= teto && l > h ? l : h; },
     liso(x, z, teto) { const h = this.chao(x, z, teto); return h <= solo(x, z) + .001 ? rampa(x, z) : h; },

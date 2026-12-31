@@ -36,3 +36,13 @@
 - **punho.js**: arma em primeira pessoa. A arma mora na frente da câmera (`POSE`: solta, pronta, correndo, mirando, parede) com molas de atraso e coice; os braços são resolvidos por último, do ombro do corpo até o cabo. `ferrolho` e `pente` de `armas.js` se mexem no tiro e na recarga.
 - **vida.js**: 48 moradores com nome, trabalho, jeito e opinião sobre o jogador (guardada em `cidade_gente1`). `decide` dá nota a cada vontade (passear, loja, atravessar no sinal, casa, trabalho) e escolhe. O motorista em que você bate desce para cobrar (`cobra`). `frota.pedestres` faz o trânsito parar para quem atravessa.
 - Falas novas: `sons/*.mp3` guarda uma voz por arquivo; o `.json` diz onde começa cada frase, então dá para acrescentar no fim sem regravar.
+
+## Gráfico realista (luz, nuvem, planta e material)
+
+- `realce.js`: muda os pedaços de shader do Three antes de tudo nascer. Sombra que fica mais mole quanto mais longe do objeto, sol que rebate do chão, sujeira e escorrido na parede, relevo miúdo e neblina com altura e cor do sol. `superficie(material, ...)` diz quanto cada material tem de cada coisa.
+- `imagem.js`: sombra de encosto (N8AO), chão molhado, luz que passa de um objeto para o outro, sombra de contato, raios de sol, exposição automática, brilho, cor e serrilhado. Desfoque só ao mirar. `degraus` é a escada de qualidade: abaixo de 42 quadros por segundo por uns 5 s desce um degrau; com folga, sobe.
+- `nuvens.js`: nuvem com volume, atravessada raio a raio numa caixa de ruído 3D e guardada num mapa do céu, refeito uma tira por quadro. `ceu.js` só pinta a cor.
+- `verde.js`: plantas modeladas por código (estrelítzia, helicônia, areca, agave, capim, ixora, lantana, forração), folhas da cerca viva e grama em volta do jogador. Tudo por instância, com vento, e abre quando alguém passa. Na obra: `o.planta(tipo, x, y, z, tamanho, giro, claridade)`; caixa de `'cerca'` vira cerca viva sozinha. A geometria é compartilhada (`userData.comum`): nunca dar `dispose` nela.
+- `assar/superficies.py <pasta tex>`: desenha madeira, pedra natural e porcelanato (cor e relevo).
+- `acende.js`, `QUARTO`: o cômodo atrás de cada janela, com profundidade, cortina e luz à noite. Só no máximo.
+

@@ -1,11 +1,11 @@
 // As luzes da cidade à noite. Em vez de centenas de luzes de verdade (pesado), um mapa visto de cima guarda quanta luz de poste
 // chega em cada ponto do chão e de que lado ela vem; todo material lê esse mapa. As janelas acendem no próprio vidro.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { ruidoR, solR, corAr } from './realce.js';
 export const areiaM = { value: null }, tempoM = { value: 0 }, noite = { value: new THREE.Vector4(0, 1, 0, 0) }, mapaLuz = { value: null }, meia = { value: 880 }, chuva = { value: new THREE.Vector2(0, 0) }; // noite: x acesa, y força, z janelas
 export const POCA = '\nfloat hp(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } float vp(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hp(i),hp(i+vec2(1.,0.)),f.x),mix(hp(i+vec2(0.,1.)),hp(i+vec2(1.,1.)),f.x),f.y); } float poca(vec2 p){ return smoothstep(.46-.17*chuvaM.y,.68-.14*chuvaM.y,vp(p*.33)*.62+vp(p*1.1+9.)*.38); }\n';
 const L = []; export const lampada = (x, z, chao, h = 7.7, raio = 24, forca = 1, escondida) => L.push([x, z, chao, h, raio, forca, escondida]);
 { // todo material com luz passa a conhecer o mapa, sem mexer em cada um
-  const usa = s => { s.uniforms.chuvaM = chuva; s.uniforms.tempoM = tempoM; s.uniforms.areiaM = areiaM; s.uniforms.noite = noite; s.uniforms.mapaLuz = mapaLuz; s.uniforms.meiaLuz = meia; }, nada = function () {}, P = THREE.Material.prototype;
+  const usa = s => { s.uniforms.chuvaM = chuva; s.uniforms.tempoM = tempoM; s.uniforms.areiaM = areiaM; s.uniforms.noite = noite; s.uniforms.mapaLuz = mapaLuz; s.uniforms.meiaLuz = meia; s.uniforms.ruidoR = ruidoR; s.uniforms.solR = s.uniforms.solAr = solR; s.uniforms.corAr = corAr; }, nada = function () {}, P = THREE.Material.prototype;
   Object.defineProperty(P, 'onBeforeCompile', { configurable: true, get() { return this._antes || base; }, set(f) { const w = function (s, r) { f.call(this, s, r); usa(s); }; w.toString = () => f.toString(); this._antes = w; } });
   const base = function (s) { usa(s); }; base.toString = () => nada.toString();
   const C = THREE.ShaderChunk; C.lights_pars_begin += '\nuniform sampler2D mapaLuz, areiaM; uniform vec4 noite; uniform float meiaLuz, tempoM; uniform vec2 chuvaM;\n' + POCA;
@@ -47,9 +47,24 @@ export function criarHalos(cena, frota, carro, direcao, J, policia) {
 }
 // vidro das janelas: cada uma sabe o próprio número e o tamanho (postos pelo kit) e decide se está acesa
 export const janelas = m => { m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vJan;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvJan=uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vJan; float hj(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  vec3 luzQ=vec3(0.);
   if(noite.z>.01){ float id=floor(vJan.x/64.), xm=vJan.x-id*64., W=floor(vJan.y/64.), ym=vJan.y-W*64.; vec2 ce=W>3.?vec2(floor(xm/1.55),floor(ym/3.05)):vec2(0.); float a=hj(vec2(id,ce.x*7.+ce.y*3.1)), b=hj(vec2(ce.y+id*1.7,a*9.)); if(W>3.) a=mix(a,hj(vec2(id*.7,ce.y)),.55); float on=1.-smoothstep(noite.z*.98,noite.z,a);
     vec3 co=b<.5?vec3(1.,.66,.32):b<.78?vec3(1.,.84,.62):b<.93?vec3(.78,.90,1.):vec3(.35,.55,1.)*(.8+.2*sin(noite.w*7.+a*40.)*sin(noite.w*3.1)); float g=W>3.?.55+.45*smoothstep(0.,3.,mod(ym,3.05)):.6+.4*smoothstep(0.,1.2,ym); g*=.86+.14*sin(xm*(9.+b*14.)+a*20.);
-    totalEmissiveRadiance+=co*on*g*(.42+.75*b); }`); }; m.customProgramCacheKey = () => 'janelas'; };
+    #ifdef QUARTO
+    luzQ=co*on*(.5+.8*b);
+    #else
+    totalEmissiveRadiance+=co*on*g*(.42+.75*b);
+    #endif
+  }
+  #ifdef QUARTO
+  // o cômodo atrás do vidro: paredes, piso, teto e um móvel, com a profundidade certa para quem olha de lado
+  { vec3 pQ=cameraPosition-vViewPosition*mat3(viewMatrix), vQ=normalize(pQ-cameraPosition), nQ=normalize(vNormal)*mat3(viewMatrix); if(abs(nQ.y)<.5){ float id=floor(vJan.x/64.), xm=vJan.x-id*64., W=floor(vJan.y/64.), ym=vJan.y-W*64.; vec2 ce=W>3.?vec2(floor(xm/3.1),floor(ym/3.05)):vec2(0.); vec3 R=W>3.?vec3(3.1,3.05,4.):vec3(W+2.4,2.75,3.6), T=normalize(cross(vec3(0.,1.,0.),nQ)), p=W>3.?vec3(xm-ce.x*3.1,ym-ce.y*3.05,0.):vec3(xm+.7,ym+.95,0.); if(W<=3.) p.y=min(p.y,2.7);
+    vec3 d=vec3(dot(vQ,T),vQ.y,max(-dot(vQ,nQ),.02)); d+=step(abs(d),vec3(1e-4))*1e-3; vec3 t3=(step(0.,d)*R-p)/d; float t=max(min(t3.x,min(t3.y,t3.z)),0.); vec3 h=clamp(p+d*t,vec3(0.),R); float s1=hj(vec2(id+ce.x*3.7,ce.y*5.3+1.)), s2=hj(vec2(s1*91.,id)), s3=hj(vec2(s2*37.,ce.x+id)); vec3 pa=mix(vec3(.80,.76,.69),s2<.33?vec3(.62,.68,.66):s2<.66?vec3(.78,.66,.52):vec3(.70,.70,.72),s3), c;
+    if(t==t3.y) c=d.y>0.?vec3(.84,.83,.80):vec3(.40,.28,.18)*(.85+.15*step(.5,fract(h.x*3.1))); else { c=pa; if(t==t3.z){ float qx=h.x/R.x; if(abs(qx-.3-s1*.4)<.17&&h.y>1.25&&h.y<1.95) c=mix(vec3(.18,.24,.30),vec3(.55,.36,.22),s3); if(abs(qx-.5+s2*.2)<.30&&h.y<.82) c=mix(vec3(.30,.27,.24),vec3(.22,.28,.33),s1); } else if(h.z>1.6&&h.z<2.5+s1&&h.y<1.5*s3+.6) c=vec3(.32,.21,.13); }
+    float lu=mix(.10,.95,exp(-h.z*.62))*(.75+.25*h.y/R.y); vec3 fora=vec3(1.,1.02,1.05)*(1.-clamp(noite.x*1.15,0.,1.))*.15, som2=c*(fora*lu+luzQ*(.75+.25*h.y/R.y));
+    float cu=s3<.45?.18+s1*.5:s3>.9?1.1:0.; if(W>3.&&(p.x/R.x<cu)){ float pr=.82+.18*sin(p.x*46.+sin(p.x*9.)*2.); som2=vec3(.80,.77,.70)*pr*(fora*1.5+luzQ*.55); }
+    float fr=pow(1.-clamp(d.z,0.,1.),5.); som2*=(1.-fr)*mix(vec3(.62),diffuseColor.rgb*2.4+.1,.5); if(all(greaterThanEqual(som2,vec3(0.)))) totalEmissiveRadiance+=min(som2,vec3(4.)); } }
+  #endif`); }; m.customProgramCacheKey = () => 'janelas'; };
 // prédios longe: a mesma ideia, contando as janelas do desenho da parede
 export const janelasLonge = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nfloat hj(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if(noite.z>.01){ vec2 u=vMapUv*vec2(6.,8.), c=floor(u), f=fract(u); float jn=step(.2,f.x)*step(f.x,.82)*step(.27,f.y)*step(f.y,.75), se=floor(vColor.r*61.)+floor(vColor.b*83.)*7.; float a=mix(hj(c+se),hj(vec2(c.y,se)),.4), b=hj(c*1.7+se+3.), on=1.-smoothstep(noite.z*.98,noite.z,a); totalEmissiveRadiance+=(b<.5?vec3(1.,.66,.32):b<.8?vec3(1.,.84,.62):vec3(.7,.86,1.))*on*jn*(.35+.6*b); }`); }; m.customProgramCacheKey = () => 'janelasLonge'; };
