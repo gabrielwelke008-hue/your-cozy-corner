@@ -1,4 +1,4 @@
-# Cidade
+# Cidade: Balneário Camboriú
 
 - `pagina/`: o código. Usa os módulos do boneco e do carro de `../movimento2/pagina/`.
 - `montar.sh <pasta>`: junta tudo numa pasta que já tenha `lib/` (three r170 com postprocessing, `N8AO.js`, `vazio.js`), `dados/boneco.glb` e `dados/movimentos.bin` (fora do repositório, por causa da licença do Mixamo), mais o conteúdo de `arquivos/`.
@@ -26,3 +26,8 @@
 - **cabine.js**: por dentro do carro (limpador, gotas no para-brisa, rádio com a hora) e água/areia levantada pelo pneu.
 - **garagens.js**: seis garagens trancadas. `lotesGaragem` escolhe lotes planos e com a frente livre; `oficina` constrói a sala; `criarGaragens` cuida do anel da fechadura (3 pontos, grampo que quebra), do portão e do carro raro (`casca.raro`, que anda mais: `RARO` em `direcao.js`). As garagens voltam trancadas quando a página recarrega.
 - Primeira pessoa: chute (Z, funciona com arma na mão), pistola erguida (`E.empunha` em `olhos.js`), tela que sente a pancada (`imagem.sente`).
+- **balneario.js**: roda-gigante, molhes, teleférico, Cristo, cais do rio, letreiros de néon e a Ilha das Cabras. `arranha.js`: as torres. `lazer.js`: academia, parquinho, coreto, tendas e boias da praia. `assar/recorte.py` recorta e encolhe a cidade real (o miolo da praia foi encurtado).
+- **multidao.js**: até 170 pessoas desenhadas por instância, com as poses guardadas numa textura (assadas na entrada, a partir do esqueleto). Andam na calçada e no calçadão, sentam nas cadeiras (`CADEIRAS` de `mar.js`), desviam, correm de tiro e caem. As 14 pessoas de `povo.js` continuam sendo as que reagem de perto.
+- **gerador.js**: carros feitos só por código. `FICHAS` tem as medidas de cada modelo; `gerar(tipo)` monta as malhas (guardadas) e `montar(tipo, cor)` devolve o carro com a mesma interface de `frota.casca`, mais `luzes()` e suspensão por roda. O `gt` está no jogo; o `sedan` prova que o mesmo gerador faz outro carro.
+- **acao.js**: rampas, salto (`carro.voa`), câmera lenta, carro que capota (`capota`/`tomba`), táxis, luzes no topo das torres e o helicóptero (4 estrelas ou mais).
+- Troca de faixa: `v.lados` em `frota.js`. Farol alto: tecla L (baixo, alto, apagado).

@@ -6,7 +6,7 @@ const sorteio = s => () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>>
 const tela = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
 const luzInterna = (m, q) => { m.onBeforeCompile = s => { s.uniforms.brilho = q; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float brilho;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1., .9, .76) * brilho;'); }; m.customProgramCacheKey = () => 'interna'; return m; };
 // o lote que vira a casa do jogador: grande o bastante e o mais perto do começo
-let L_ = null; export function loteCasa() { if (L_) return L_; let m = 1e9; MAPA.lotes.forEach((l, i) => { const d = Math.hypot(l[1] - 20, l[2] - 130); if (l[0] === 'casa' && l[4] >= 14 && l[5] >= 22 && d < m) { const [, px, pz, a, w, D, , y] = l, s = Math.sin(a), c = Math.cos(a); m = d; L_ = { i, a, w, d: D, x: px - c * w / 2, z: pz + s * w / 2, y: y + PASSEIO }; } }); return L_; }
+let L_ = null; export function loteCasa() { if (L_) return L_; let m = 1e9; MAPA.lotes.forEach((l, i) => { const d = Math.hypot(l[1] + 330, l[2] - 210); if (l[0] === 'casa' && l[4] >= 14 && l[5] >= 22 && d < m) { const [, px, pz, a, w, D, , y] = l, s = Math.sin(a), c = Math.cos(a); m = d; L_ = { i, a, w, d: D, x: px - c * w / 2, z: pz + s * w / 2, y: y + PASSEIO }; } }); return L_; }
 
 const T = .22, A = 3.2, TETO = 6.15, F0 = 4.6, F1 = 12.1, L = 5; // térreo, andar de cima, forro, frente, fundos, meia largura
 const RAMPA = { u0: 3.74, u1: 4.82, f0: 6.2, f1: 10.6 };
