@@ -16,7 +16,7 @@ export function amassavel(m, { inst = false, G = null, desl = [0, 0, 0], vidro =
   m.onBeforeCompile = (s, r) => {
     antes.call(m, s, r); if (!inst) ['amassa', 'amassa2', 'amassa3'].forEach((n, i) => { s.uniforms[n] = G[i]; });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>' + AMASSA.replace('QUAL', inst ? 'attribute' : 'uniform')).replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nobjectNormal = normalize(objectNormal + entortaN(${p}));`).replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += entorta(${p});`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDan;').replace('#include <color_fragment>', `#include <color_fragment>\n${vidro ? 'if (vDan > .3) discard;' : 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.13,.125,.12), smoothstep(.22,.95,vDan) * .6);'}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDan;').replace('#include <color_fragment>', `#include <color_fragment>\n${vidro ? 'if (vDan > .62) discard;' : 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.13,.125,.12), smoothstep(.22,.95,vDan) * .6);'}`);
   }; m.customProgramCacheKey = () => k; return m;
 }
 export const novoG = () => [0, 1, 2].map(() => ({ value: new THREE.Vector4() }));
