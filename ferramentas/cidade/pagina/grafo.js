@@ -11,5 +11,14 @@ export function criarGrafo(V) {
     if (g[B.v.id] >= 1e9) return null; const C = []; for (let n = B.v.id; n >= 0 && C.length < 900; n = de[n]) C.push(V[n]); C.reverse(); const P = corta(A.v, A.s, A.v.L, []); C.forEach((v, i) => corta(v, 0, i === C.length - 1 ? B.s : v.L, P)); return P;
   }
   const corta = (v, a, b, P) => { const em = s => { let i = 1; while (i < v.n - 1 && v.d[i] < s) i++; const t = (s - v.d[i - 1]) / Math.max(.01, v.d[i] - v.d[i - 1]), q = i * 2; return [v.l[q - 2] + (v.l[q] - v.l[q - 2]) * t, v.l[q - 1] + (v.l[q + 1] - v.l[q - 1]) * t]; }; P.push(em(a)); for (let i = 1; i < v.n - 1; i++) if (v.d[i] > a && v.d[i] < b) P.push([v.l[i * 2], v.l[i * 2 + 1]]); P.push(em(b)); return P; };
-  return { perto, rota };
+  // caminho de emergência: a polícia pode ir na contramão (custa mais) e dar meia-volta. Cada faixa vale por duas: k = id*2 (na mão) ou id*2+1 (contra)
+  const antes = V.map(() => []); for (const v of V) for (const p of v.prox || []) antes[p.id].push(v); const g2 = new Float64Array(V.length * 2), d2 = new Int32Array(V.length * 2);
+  function urgente(A, B, giro) {
+    if (!A || !B) return null; const volta = Math.cos(A.a - giro) < 0; if (A.v === B.v) { const f = B.s >= A.s; if (Math.abs(B.s - A.s) < 60 || f !== volta) return f ? corta(A.v, A.s, B.s, []) : corta(A.v, B.s, A.s, []).reverse(); }
+    g2.fill(1e9); d2.fill(-1); const H = [], poe = (f, n) => { let i = H.push([f, n]) - 1; while (i) { const p = i - 1 >> 1; if (H[p][0] <= f) break; H[i] = H[p]; H[p] = [f, n]; i = p; } }, tira = () => { const r = H[0], u = H.pop(); if (H.length) { let i = 0; for (;;) { let q = 2 * i + 1; if (q >= H.length) break; if (q + 1 < H.length && H[q + 1][0] < H[q][0]) q++; if (H[q][0] >= u[0]) break; H[i] = H[q]; i = q; } H[i] = u; } return r; }, solta = (n, c, de) => { if (c < g2[n]) { g2[n] = c; d2[n] = de; poe(c, n); } };
+    const c0 = A.v.L - A.s + (volta ? 30 : 0), c1 = A.s * 1.35 + (volta ? 0 : 30); for (const p of A.v.prox) solta(p.id * 2, c0, -2); for (const p of antes[A.v.id]) solta(p.id * 2 + 1, c1, -3); let fim = -1;
+    while (H.length) { const [f, n] = tira(); if (f > g2[n]) continue; if (n >> 1 === B.v.id) { fim = n; break; } const v = V[n >> 1], c = f + v.L * (n & 1 ? 1.35 : 1); if (n & 1) for (const p of antes[v.id]) solta(p.id * 2 + 1, c, n); else for (const p of v.prox) solta(p.id * 2, c, n); }
+    if (fim < 0) return rota(A, B); const C = []; let n = fim; while (n >= 0 && C.length < 900) { C.push(n); n = d2[n]; } C.reverse(); const P = n === -2 ? corta(A.v, A.s, A.v.L, []) : corta(A.v, 0, A.s, []).reverse(); C.forEach((k, i) => { const v = V[k >> 1], u = i === C.length - 1; if (k & 1) P.push(...corta(v, u ? B.s : 0, v.L, []).reverse()); else corta(v, 0, u ? B.s : v.L, P); }); return P;
+  }
+  return { perto, rota, urgente };
 }

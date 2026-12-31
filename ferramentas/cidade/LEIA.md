@@ -20,3 +20,9 @@
 - **salas.js**: lanchonetes, lojas de armas e de roupas por dentro (chão, balcão, móveis). `criarLugares` marca o lote (`l.lote`) e põe o ponto de compra no balcão; `cidade.js` passa o tipo para `predios.comercial`, que abre o térreo. `criarAtendente` usa uma pessoa só, que aparece na loja mais próxima, cumprimenta, se encolhe no assalto e, se morrer, a loja fica sem ninguém por 5 min.
 - **rotina.js**: costumes do povo ao aparecer (celular, mensagem, cigarro, dupla conversando) e os objetos na mão; `est` 'para' é gente parada. Dois clientes conversam sentados na lanchonete mais próxima (`salas.js`).
 - **longe.js**: fachadas dos prédios distantes (4 tipos numa imagem, escolhidos pela cor) e murais pintados nas empenas dos comerciais.
+- **grau.js**: empinar, RL (roda de trás no ar), em pé no banco e mão no chão. Guarda o recorde em `cidade_grau`.
+- Polícia: `grafo.urgente` (pode ir na contramão), `asfalto` em `policia.js` (ruas sem faixa) e `ronda` (primeiro vai ao último lugar em que te viu).
+- **reage.js**: conversa e reação do povo (cumprimentar, provocar, briga, desviar do carro, olhar a batida). `movimento(h)` e `pressa(h, chuva)` dizem quanta gente há na rua e a que passo.
+- **cabine.js**: por dentro do carro (limpador, gotas no para-brisa, rádio com a hora) e água/areia levantada pelo pneu.
+- **garagens.js**: seis garagens trancadas. `lotesGaragem` escolhe lotes planos e com a frente livre; `oficina` constrói a sala; `criarGaragens` cuida do anel da fechadura (3 pontos, grampo que quebra), do portão e do carro raro (`casca.raro`, que anda mais: `RARO` em `direcao.js`). As garagens voltam trancadas quando a página recarrega.
+- Primeira pessoa: chute (Z, funciona com arma na mão), pistola erguida (`E.empunha` em `olhos.js`), tela que sente a pancada (`imagem.sente`).
