@@ -54,8 +54,9 @@ for n in ('black', 'black2'):
         c = P[T].mean(1); frente = (c[:, 1] < 1.0) & (abs(c[:, 0]) < .74) & (c[:, 2] > .3) & (c[:, 2] < .7) & (hi[2] - lo[2] > 1)          # a frente do painel que vinha no forro cobria os ponteiros
         if not fora: bota('corpo', 'fundo', P, N, U, T[(I == i) & ~frente])
 P, N, U, T, K, M = ler('wheels'); I = ilhas(P, T); L = caixas(P, T, I); C = P[T].mean(1)
+t = np.radians(10); GIRO = np.array([[np.cos(t), 0, np.sin(t)], [0, 1, 0], [-np.sin(t), 0, np.cos(t)]])     # o modelo vem com as rodas da frente viradas 10 graus: torta, a roda bambeia ao girar
 for s, g in ((1, 'roda'), (-1, 'rodaD')):                   # só as da frente; as de trás são as mesmas
-    q = (C[:, 0] * s > 0) & (C[:, 2] > 0); c = P[T[q]].reshape(-1, 3); c = (c.min(0) + c.max(0)) / 2; print('roda', c.round(3)); pn = np.array([L[i][1][1] - L[i][0][1] > .6 for i in I]); Q = P - c; bota(g, 'pneu', Q, N, U, T[q & pn]); bota(g, 'aroT', Q, N, U, T[q & ~pn])
+    q = (C[:, 0] * s > 0) & (C[:, 2] > 0); c = P[T[q]].reshape(-1, 3); c = (c.min(0) + c.max(0)) / 2; print('roda', c.round(3)); pn = np.array([L[i][1][1] - L[i][0][1] > .6 for i in I]); Q = (P - c) @ GIRO.T; d = Q[T[q & pn]].reshape(-1, 3); d = (d.min(0) + d.max(0)) / 2; Q = Q - d; bota(g, 'pneu', Q, N @ GIRO.T, U, T[q & pn]); bota(g, 'aroT', Q, N @ GIRO.T, U, T[q & ~pn])
 J, B, off, tot = {}, [], 0, 0
 def soma(a):
     global off

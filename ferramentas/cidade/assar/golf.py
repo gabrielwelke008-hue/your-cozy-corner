@@ -42,6 +42,7 @@ for o in bpy.data.objects:
         if i not in (1, 173, 518, 550): continue
         s = 1 if i in (1, 518) else -1; E = np.array([s * .764, .32, 1.505 + DZ]); Q = P - E
         if i < 500:
+            t = np.radians(-1.5 * s); R = np.array([[np.cos(t), -np.sin(t), 0], [np.sin(t), np.cos(t), 0], [0, 0, 1]]); Q = Q @ R.T; N = N @ R.T        # tira a cambagem do modelo: torta, a roda bambeia ao girar
             r = np.hypot(Q[T][..., 1], Q[T][..., 2]).min(1); pn = r > .222; g = 'roda' if s > 0 else 'rodaD'
             bota(g, 'pneu', Q, N, U, T[pn]); bota(g, 'aroT', Q, N, U, T[~pn])
         else: bota('pinca' if s > 0 else 'pincaD', 'pinca', Q, N, U, T)

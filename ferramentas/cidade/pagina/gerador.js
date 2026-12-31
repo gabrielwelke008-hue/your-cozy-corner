@@ -5,7 +5,7 @@
 // Convenção do jogo: +z frente, +x esquerda (motorista), chão em y = 0.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { amassavel, novoG, novoEstrago } from './batida.js'; import { pintura, VERNIZ } from './pintura.js'; import { GOLF, materiaisGolf } from './golf.js'; import { ANTIGO, materiaisAntigo } from './antigo.js';
+import { amassavel, novoG, novoEstrago } from './batida.js'; import { pintura, VERNIZ } from './pintura.js'; import { GOLF, materiaisGolf } from './golf.js'; import { ANTIGO, materiaisAntigo } from './antigo.js'; import { CUPE, materiaisCupe } from './cupe.js';
 const PI = Math.PI, V = THREE.Vector3, lim = THREE.MathUtils.clamp, S01 = THREE.MathUtils.smoothstep, mix = (a, b, t) => a + (b - a) * t;
 const cr = (a, b, c, d, t) => .5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
 const curva = (l, t) => { const n = l.length - 1, i = Math.min(n - 1, Math.max(0, Math.floor(t))), f = t - i, p = k => l[Math.max(0, Math.min(n, k))]; return l[0].map((_, k) => cr(p(i - 1)[k], p(i)[k], p(i + 1)[k], p(i + 2)[k], f)); };
@@ -17,6 +17,7 @@ export const FICHAS = {
     [.45, .925, .14, .54, .79, .83, 1.04, .735, .51], [.1, .92, .14, .54, .80, .845, 1.195, .75, .54], [-.25, .925, .14, .55, .81, .855, 1.262, .75, .555], [-.6, .935, .14, .56, .825, .86, 1.25, .735, .545], [-.95, .965, .14, .57, .85, .87, 1.18, .695, .50], [-1.35, 1.0, .15, .58, .885, .875, 1.06, .63, .44], [-1.7, .99, .17, .58, .885, .87, .955, .57, .39], [-2.0, .955, .20, .58, .865, .875, .905, .54, .36], [-2.17, .90, .24, .58, .85, .865, .885, .52, .35]],
     bico: .10, cauda: .06, eixos: [1.38, -1.35], bitola: .80, raioRoda: .35, larguraPneu: .245, arco: .392, para: [.86, .17], cabine: { frente: [.80, .16], tras: [-.72, -1.66], lado: [.60, -1.02], coluna: -.50 }, porta: [.79, -.60], tetoVidro: true, farolC: [.705, 1.90], farolG: .60, farolT: [.215, .052], lanterna: [.745, .016], faixa: .046, assento: .42, raios: 10, tomada: true, asa: false },
   golf: { nome: 'Hatch turbo', eixos: [1.28, -1.363], bitola: .764, raioRoda: .32, larguraPneu: .24, porta: [.80, -.53], assento: .21, tela: [0, .945, .66], painel: null },
+  cupe: { nome: 'Cupê turbo', eixos: [1.279, -1.37], bitola: .785, raioRoda: .32, larguraPneu: .23, porta: [.80, -.62], assento: .245, tela: [-.016, .962, .50], mostra: [.364, .925, .55] },
   sedan: { nome: 'Sedã', costelas: [
     [2.24, .74, .26, .48, .66, .66, .675, .5, .3], [2.08, .85, .23, .52, .755, .74, .75, .55, .34], [1.75, .905, .2, .58, .84, .81, .825, .6, .4], [1.38, .925, .2, .6, .885, .865, .885, .64, .44], [1.1, .92, .2, .62, .9, .895, .93, .69, .47], [.85, .915, .2, .62, .91, .92, .985, .73, .5],
     [.45, .91, .2, .63, .92, .94, 1.23, .765, .55], [.1, .91, .2, .63, .925, .945, 1.41, .775, .6], [-.3, .91, .2, .63, .93, .95, 1.455, .775, .61], [-.7, .91, .2, .63, .935, .955, 1.44, .77, .6], [-1.05, .915, .2, .64, .94, .96, 1.36, .75, .57], [-1.4, .925, .2, .64, .95, .965, 1.17, .71, .5], [-1.7, .92, .22, .64, .955, .965, 1.02, .67, .46], [-2.05, .9, .25, .64, .95, .96, .985, .62, .43], [-2.24, .85, .3, .63, .93, .945, .96, .58, .4]],
@@ -24,7 +25,7 @@ export const FICHAS = {
 };
 
 // carros trazidos pelo usuário: só existem quando os arquivos deles carregaram
-export const TRAZIDO = { golf: GOLF, antigo: ANTIGO };
+export const TRAZIDO = { golf: GOLF, antigo: ANTIGO, cupe: CUPE };
 // casca pronta (antigo.js) com a cabine feita aqui, nas medidas do sedã
 FICHAS.antigo = { ...FICHAS.sedan, nome: 'Sedã clássico', eixos: [1.43, -1.505], bitola: .807, raioRoda: .33, larguraPneu: .24, assento: .22, soCabine: true, classico: true, porta: [.79, -.36] };
 
@@ -62,7 +63,7 @@ const caixaR = (a, b, w, h, r) => { const x = Math.abs(a) - w + r, y = Math.abs(
 // ---------- monta as peças de uma ficha. Resultado: geometrias por material, para o corpo e para a porta
 const pronto = new Map();
 export function gerar(tipo, fino = true) {
-  if (tipo === 'golf') return GOLF.R; const chave = tipo + fino; if (pronto.has(chave)) return pronto.get(chave);
+  if (tipo === 'golf') return GOLF.R; if (tipo === 'cupe') return CUPE.R; const chave = tipo + fino; if (pronto.has(chave)) return pronto.get(chave);
   const F = FICHAS[tipo], [ef, et] = F.eixos, ry = F.raioRoda, Cb = F.cabine, corpo = {}, porta = {}, poe = (o, m, g) => (o[m] = o[m] || []).push(g), par = (m, T, naPorta) => { if (!T.length) return; if (naPorta) { poe(porta, m, geo(T)); poe(corpo, m, geo(espelha(T))); } else { poe(corpo, m, geo(T)); poe(corpo, m, geo(espelha(T))); } }, FOL = .0032;
   let T = malhaBase(F, fino);
   // caixas de roda
@@ -157,7 +158,7 @@ export function materiais(cor, alto) {
 }
 // ---------- o carro pronto para o jogo: mesma tomada das outras cascas (abre, poe, luz) e mais luzes e suspensão por roda
 export function montar(tipo, cor, { alto = true, chao = null } = {}) {
-  const R = gerar(tipo, alto), F = R.F, G = novoG(), g = new THREE.Group(), lata = new THREE.Group(), M = tipo === 'golf' ? materiaisGolf(materiais(cor, alto)) : tipo === 'antigo' ? materiaisAntigo(materiais(cor, alto)) : materiais(cor, alto), porta = new THREE.Group(), px = .88, pz = F.porta[0]; g.rotation.order = 'YXZ'; g.add(lata);
+  const R = gerar(tipo, alto), F = R.F, G = novoG(), g = new THREE.Group(), lata = new THREE.Group(), M = tipo === 'golf' ? materiaisGolf(materiais(cor, alto)) : tipo === 'antigo' ? materiaisAntigo(materiais(cor, alto)) : tipo === 'cupe' ? materiaisCupe(materiais(cor, alto)) : materiais(cor, alto), porta = new THREE.Group(), px = .88, pz = F.porta[0]; g.rotation.order = 'YXZ'; g.add(lata);
   const am = new Map(), amassa = (k, desl) => { const q = k + desl[0]; if (!am.has(q)) { const m = M[k].clone(); m.onBeforeCompile = M[k].onBeforeCompile; m.customProgramCacheKey = M[k].customProgramCacheKey; am.set(q, amassavel(m, { G, desl, vidro: k === 'vidro' || k === 'lente' })); } return am.get(q); };
   const LUZ = {}, poe = (o, pai, desl) => { for (const k in o) { const m = amassa(k, desl), q = new THREE.Mesh(o[k], m); q.castShadow = !m.transparent; q.receiveShadow = !m.transparent && k !== 'tinta'; if (m.transparent) q.renderOrder = 3; if (desl[0]) q.geometry = o[k].clone().translate(-desl[0], 0, -desl[2]); pai.add(q); if (m.emissive && M[k].emissiveIntensity !== 1) (LUZ[k] = LUZ[k] || []).push(m); } };
   poe(R.corpo, lata, [0, 0, 0]); porta.position.set(px, 0, pz); lata.add(porta); poe(R.porta, porta, [px, 0, pz]);
@@ -167,7 +168,7 @@ export function montar(tipo, cor, { alto = true, chao = null } = {}) {
   // rodas: manga (altura e esterço) > cubo (giro). A pinça fica na manga: não gira
   const rodas = [], uC = []; for (const Z of F.eixos) for (const s of [-1, 1]) { const manga = new THREE.Group(), cubo = new THREE.Group(), O = s > 0 ? R.roda : R.rodaD, u = { value: new THREE.Vector4(0, 1, 0, -99) }; manga.position.set(s * F.bitola, F.raioRoda, Z); manga.add(cubo); g.add(manga); for (const k in O) { let m = M[k]; if (k === 'pneu') { m = m.clone(); m.onBeforeCompile = q => { q.uniforms.solo = u; q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 solo;').replace('#include <project_vertex>', `vec4 wP=modelMatrix*vec4(transformed,1.); float fz=dot(solo.xyz,wP.xyz)-solo.w; if(fz<0.){ wP.xyz-=solo.xyz*fz; vec3 ex=normalize(modelMatrix[0].xyz); wP.xyz+=ex*sign(transformed.x)*min(.018,-fz*.9)*smoothstep(.03,.08,abs(transformed.x)); } vec4 mvPosition=viewMatrix*wP; gl_Position=projectionMatrix*mvPosition;`); }; m.customProgramCacheKey = () => 'pneuG'; } const q = new THREE.Mesh(O[k], m); q.castShadow = q.receiveShadow = true; cubo.add(q); } const PI_ = s < 0 && R.pincaD || R.pinca; for (const k in PI_) { const q = new THREE.Mesh(PI_[k], M[k]); q.position.x = R.pincaD ? 0 : s * F.larguraPneu * .15; q.rotation.x = Z > 0 ? 0 : PI; manga.add(q); } rodas.push({ manga, cubo, Z, s, h: 0, solo: u.value }); uC.push(u); }
   const v = new V(), est = { farol: 0, freio: 0, seta: 0, re: 0, t: 0 };
-  const K = { g, G, t: tipo, cor, E: novoEstrago(), gerado: true, desce: F.assento, triangulos: R.triangulos, lata, eixo, volante, telaP: F.tela || [0, F.costelas[5][6] - .15, Cb0(F) - .3565], tintas: new Set([...am].filter(([k]) => k.startsWith('tinta')).map(([, m]) => m)), rodas, M, abre(a) { porta.rotation.y = -a; },
+  const K = { g, G, t: tipo, cor, E: novoEstrago(), gerado: true, desce: F.assento, mostra: F.mostra, triangulos: R.triangulos, lata, eixo, volante, telaP: F.tela || [0, F.costelas[5][6] - .15, Cb0(F) - .3565], tintas: new Set([...am].filter(([k]) => k.startsWith('tinta')).map(([, m]) => m)), rodas, M, abre(a) { porta.rotation.y = -a; },
     // anda: metros andados. Cada roda procura o próprio chão; a lataria balança por cima
     poe(p, a, inc, rol, anda, est2 = 0, balX = 0, balZ = 0) { g.position.copy(p); g.rotation.set(inc, a, rol); lata.rotation.set(balX, 0, balZ); g.updateMatrixWorld(true); volante.rotation.z = -est2 / .62 * 2.2; for (const r of rodas) { let h = 0; if (chao) { v.set(r.s * F.bitola, 0, r.Z).applyMatrix4(g.matrixWorld); const y = chao(v.x, v.z); h = lim(y - v.y, -.09, .10); r.solo.set(0, 1, 0, y + .004); } else r.solo.w = -99; r.h += (h - r.h) * .45; r.manga.position.y = F.raioRoda - .008 + r.h; r.manga.rotation.y = r.Z > 0 ? est2 : 0; r.manga.rotation.z = r.s * r.h * .35; r.cubo.rotation.x += anda / F.raioRoda; } },
     // farol 0 apagado, 1 baixo, 2 alto; seta -1 direita, 1 esquerda, 2 pisca-alerta
