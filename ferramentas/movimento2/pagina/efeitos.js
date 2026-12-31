@@ -55,7 +55,7 @@ export function criarEfeitos(cena) {
       const c = capsulas.pega(); c.position.copy(boca).addScaledVector(dir, forte ? -.62 : -.1); c.userData.v = lado.clone().multiplyScalar(1.5 + Math.random()).setY(1.8 + Math.random() * .8); c.userData.t = 3; c.visible = true;
     },
     // a bala chegou. mat: do que é feito; cor: a cor da superfície; n: para fora dela
-    acerta(p, n, { mat = 'pedra', cor: c = 0x98a3a8, alvo, forte, dir, chao }) {
+    acerta(p, n, { mat = 'pedra', cor: c = 0x98a3a8, alvo, forte, dir, chao }) { if (mat !== 'carne' && !FEITO[mat]) mat = 'pedra';
       if (mat === 'carne') { // pessoa: borrifo de sangue saindo do lado de lá e um pouco de volta, e gotas no chão
         fumo(p, 0x7a0f0d, .3, .05, .3, .75, n.clone().multiplyScalar(.6)); fumo(q.copy(p).addScaledVector(dir, .16), 0x6a0b0a, .36, .06, .4, .6, dir.clone().multiplyScalar(1.6)); for (let i = 0; i < 15; i++) { const vai = i % 3 ? dir : n, s = .005 + Math.random() * .009; pedaco(p, espalha(vai, 1 + Math.random() * 2.4, 1.7), new V(s, s * .8, s * 1.7), i % 2 ? 0x6b0a08 : 0x4d0605, .9); }
         const y = chao(p.x + dir.x * .5, p.z + dir.z * .5, p.y); suja(new V(p.x + dir.x * (.35 + Math.random() * .4) + r() * .3, y, p.z + dir.z * (.35 + Math.random() * .4) + r() * .3), new V(0, 1, 0), .22 + Math.random() * .22); return; }

@@ -10,7 +10,7 @@ PASTA, SAIDA = arg[0], arg[1]; os.makedirs(SAIDA, exist_ok=True)
 # nome no jogo: (arquivo, tipo). ciclo = repete e fica no lugar; arco = repete fazendo curva; parado = repete sem andar;
 # vai = acontece uma vez e carrega o corpo junto; ar = acontece uma vez, saindo do chão
 CLIPES = {
-    'parado': ('Breathing_Idle', 'parado'), 'anda': ('Walking', 'ciclo'), 'corre': ('Running', 'ciclo'), 'dispara': ('Sprint', 'ciclo'),
+    'parado': ('Breathing_Idle', 'parado'), 'anda': ('Walking', 'ciclo'), 'anda2': ('Walking_2', 'ciclo'), 'corre': ('Running', 'ciclo'), 'dispara': ('Sprint', 'ciclo'),
     'pulo': ('Jump_1', 'ar'), 'caindo': ('Falling_Idle', 'caindo'), 'pousa': ('Falling_To_Landing', 'ar'), 'rola': ('Falling_To_Roll', 'vai'),
     'agacha_pose': ('Crouch_Idle', 'parado'), 'agacha_anda': ('Crouched_Walking', 'ciclo'), 'desliza': ('Running_Slide', 'vai'),
     'escala': ('Sprint_To_Wall_Climb', 'sobe'), 'escada': ('Ascending_Stairs', 'escada'), 'passa': ('Jumping', 'vai'),
@@ -70,7 +70,7 @@ J = {n: i for i, n in enumerate(OSSOS)}; PES = [J['LeftFoot'], J['LeftToeBase'],
 dados, info, ini = [], {}, 0
 for nome, (arq, tipo) in CLIPES.items():
     a = abre(acha(arq)); S = bpy.context.scene; i, e = map(int, a.animation_data.action.frame_range); F = min(e - i + 1, CORTA.get(nome, 1e9))
-    Q = np.zeros((F, len(OSSOS), 4)); H = np.zeros((F, 3)); pb = [a.pose.bones['mixamorig:' + n] for n in OSSOS]; W = YUP @ a.matrix_world
+    Q = np.zeros((F, len(OSSOS), 4)); H = np.zeros((F, 3)); pn = {curto(b.name): b for b in a.pose.bones}; pb = [pn[n] for n in OSSOS]; W = YUP @ a.matrix_world
     for f in range(F):
         S.frame_set(i + f)
         for j, b in enumerate(pb):

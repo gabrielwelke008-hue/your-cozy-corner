@@ -185,7 +185,7 @@ export class Controle {
     } else {
       if (this.bb) { bota(P, this.bb.n, 1, this.bb.t); bota(T, this.bb.n, 1, this.bb.t); this.nome = 'Bêbado'; tempo = tempoT = .2; }
       else if (sobe) { bota(P, 'escada', 1); bota(T, rif ? 'rifle_parado' : 'escada', 1, rif ? tt : null); passo = .62; tempo = .2; this.nome = 'Subindo escada'; }
-      else { loco(P, 'anda', rif ? 'rifle_corre' : 'corre', 'dispara', rif ? 'rifle_parado' : 'parado', tt); if (rif) { const w = lim((v - 1.75) / 2.6, 0, 1); bota(T, 'rifle_parado', 1 - w, tt); bota(T, 'rifle_corre', w); } else loco(T, 'anda', 'corre', 'dispara', 'parado', tt); this.nome = v < .15 ? 'Parado' : v < 2.6 ? 'Andando' : v < 5.2 ? 'Correndo' : 'Corrida rápida'; }
+      else { const an = this.passada || 'anda'; loco(P, an, rif ? 'rifle_corre' : 'corre', 'dispara', rif ? 'rifle_parado' : 'parado', tt); if (rif) { const w = lim((v - 1.75) / 2.6, 0, 1); bota(T, 'rifle_parado', 1 - w, tt); bota(T, 'rifle_corre', w); } else loco(T, an, 'corre', 'dispara', 'parado', tt); this.nome = v < .15 ? 'Parado' : v < 2.6 ? 'Andando' : v < 5.2 ? 'Correndo' : 'Corrida rápida'; }
       if (fren && v > .1 && !sobe) { let an = Math.atan2(this.lx, this.lz); if (Math.abs(an) > 1.75) { ritmo = -1; an = volta(an + Math.PI); } torce = lim(an, -1.25, 1.25) * S(v, .1, .8); }
       if (!sobe && !this.bb) for (const n in P) { const w = P[n][0]; if (n !== 'parado' && n !== 'rifle_parado') passo += w * c.passo(n); } if (!sobe && v < 1.5) passo /= Math.max(.01, S(v, .05, 1.2)); if (this.w && v < .4 && L > .08) tempo = .12;
     }

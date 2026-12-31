@@ -12,7 +12,7 @@ function calcadas() {
 const OCO = () => ({ pistola: { userData: { suporte: {} } }, rifle: { userData: { suporte: {} } } });
 export class Pessoa {
   constructor(povo, DD, tipo, armado) {
-    Object.assign(this, { povo, DD, tipo, vida: 100, est: 'fora', t: 0, sobra: 0 }); this.corpo = new Corpo(DD); this.armas = armado ? criarArmas(this.corpo) : OCO(); this.J = new Controle(this.corpo, povo.mundo, this.armas); this.J.semCapa = true; this.J.corta = true; povo.cena.add(this.corpo.g); this.corpo.g.visible = false; this.sombra = { dono: this.J, x: 1e4, z: 1e4, caido: true, leva: (dx, dz, f) => this.golpe(dx, dz, f) }; povo.mundo.gente.push(this.sombra); this.vez = Math.random() * 6 | 0;
+    Object.assign(this, { povo, DD, tipo, vida: 100, est: 'fora', t: 0, sobra: 0 }); this.corpo = new Corpo(DD); this.armas = armado ? criarArmas(this.corpo) : OCO(); this.J = new Controle(this.corpo, povo.mundo, this.armas); this.J.semCapa = true; if (DD.clipes.anda2 && Math.random() < .5) this.J.passada = 'anda2'; this.J.corta = true; povo.cena.add(this.corpo.g); this.corpo.g.visible = false; this.sombra = { dono: this.J, x: 1e4, z: 1e4, caido: true, leva: (dx, dz, f) => this.golpe(dx, dz, f) }; povo.mundo.gente.push(this.sombra); this.vez = Math.random() * 6 | 0;
   }
   nasce(x, z, a = Math.random() * 6) { const K = this.J; K.p.set(x, 0, z); K.y = this.povo.mundo.solo(x, z); K.v.set(0, 0, 0); K.a = a; K.ac = K.ar = K.rec = K.peek = null; K.chao = true; K.levanta = K.vy = 0; K.agachado = K.mira = K.rapido = false; K.arma = 'nada'; this.vida = 100; this.sombra.caido = false; this.preso = 0; this.sobra = 0; this.roubado = false; this.ligando = 0; this.via = null; this.corpo.g.visible = true; this.est = 'anda'; this.novo = true; }
   some() { this.est = 'fora'; this.corpo.g.visible = false; this.sombra.caido = true; this.sombra.x = 1e4; }
@@ -57,5 +57,6 @@ export async function criarPovo({ cena, D, mundo, J, cam, alto, pasta }) {
   }
   function raio(o, d, ate, lista = eu.gente) { let me = null; for (const g of lista) { if (!g.vivo || !g.corpo.g.visible) continue; const h = raioPessoa(g.corpo, o, d, me ? me.t : ate); if (h) { me = h; h.quem = g; } } return me; }
   function ouve(r = 45) { for (const g of eu.gente) if (g.est === 'anda' && Math.hypot(g.J.p.x - J.p.x, g.J.p.z - J.p.z) < r) g.assusta(); }
+  eu.aquece = async () => { while (eu.gente.length < Math.min(N, F.tipos.length)) { if (vindo) await new Promise(q => setTimeout(q, 20)); else await mais(); } };
   return eu;
 }
