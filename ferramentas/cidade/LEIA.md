@@ -9,3 +9,4 @@
 - `?em=x,z` começa na vaga mais perto daquele ponto.
 - `favela.js`: o morro. `olhos.js`: primeira pessoa (tecla P, `?v=1`).
 - `mar.js`: orla, praia, píer e mar. `ceu.js`: hora do dia, sol, nuvens. `acende.js`: postes (mapa de luz da cidade), janelas e faróis. `blitz.js`: a blitz. `?hora=20` começa naquela hora.
+- `chuva.js`: chuva, chão molhado (o reflexo na tela fica em `imagem.js`) e trovão; `?chuva=1` começa chovendo. `bandidos.js`: assaltos. As vozes vêm de `public/jogo/sons/` e `public/jogo/js/vozes.js`.

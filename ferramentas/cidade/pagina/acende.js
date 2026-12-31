@@ -1,13 +1,18 @@
 // As luzes da cidade à noite. Em vez de centenas de luzes de verdade (pesado), um mapa visto de cima guarda quanta luz de poste
 // chega em cada ponto do chão e de que lado ela vem; todo material lê esse mapa. As janelas acendem no próprio vidro.
 import * as THREE from 'three';
-export const noite = { value: new THREE.Vector4(0, 1, 0, 0) }, mapaLuz = { value: null }, meia = { value: 880 }, chuva = { value: new THREE.Vector2(0, 0) }; // noite: x acesa, y força, z janelas
+export const areiaM = { value: null }, tempoM = { value: 0 }, noite = { value: new THREE.Vector4(0, 1, 0, 0) }, mapaLuz = { value: null }, meia = { value: 880 }, chuva = { value: new THREE.Vector2(0, 0) }; // noite: x acesa, y força, z janelas
+export const POCA = '\nfloat hp(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } float vp(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hp(i),hp(i+vec2(1.,0.)),f.x),mix(hp(i+vec2(0.,1.)),hp(i+vec2(1.,1.)),f.x),f.y); } float poca(vec2 p){ return smoothstep(.46,.68,vp(p*.33)*.62+vp(p*1.1+9.)*.38); }\n';
 const L = []; export const lampada = (x, z, chao, h = 7.7, raio = 24, forca = 1) => L.push([x, z, chao, h, raio, forca]);
 { // todo material com luz passa a conhecer o mapa, sem mexer em cada um
-  const usa = s => { s.uniforms.noite = noite; s.uniforms.mapaLuz = mapaLuz; s.uniforms.meiaLuz = meia; }, nada = function () {}, P = THREE.Material.prototype;
+  const usa = s => { s.uniforms.chuvaM = chuva; s.uniforms.tempoM = tempoM; s.uniforms.areiaM = areiaM; s.uniforms.noite = noite; s.uniforms.mapaLuz = mapaLuz; s.uniforms.meiaLuz = meia; }, nada = function () {}, P = THREE.Material.prototype;
   Object.defineProperty(P, 'onBeforeCompile', { configurable: true, get() { return this._antes || base; }, set(f) { const w = function (s, r) { f.call(this, s, r); usa(s); }; w.toString = () => f.toString(); this._antes = w; } });
   const base = function (s) { usa(s); }; base.toString = () => nada.toString();
-  const C = THREE.ShaderChunk; C.lights_pars_begin += '\nuniform sampler2D mapaLuz; uniform vec4 noite; uniform float meiaLuz;\n';
+  const C = THREE.ShaderChunk; C.lights_pars_begin += '\nuniform sampler2D mapaLuz, areiaM; uniform vec4 noite; uniform float meiaLuz, tempoM; uniform vec2 chuvaM;\n' + POCA;
+  // molhado: tudo que olha para cima escurece e brilha; nas poças o chão vira espelho e os pingos fazem anéis
+  C.lights_physical_fragment = `float mW=0., pW=0.; if(chuvaM.x>.01){ vec3 wW=cameraPosition-vViewPosition*mat3(viewMatrix), nW=nonPerturbedNormal*mat3(viewMatrix); float lW=length(vViewPosition); mW=chuvaM.x*smoothstep(1.,1.7,lW)*(.25+.75*smoothstep(.45,.95,nW.y)); pW=mW*smoothstep(.93,.985,nW.y)*poca(wW.xz)*(1.-texture2D(areiaM,(wW.xz+meiaLuz)/(2.*meiaLuz)).r); normal=normalize(mix(normal,nonPerturbedNormal,pW));
+    if(chuvaM.y>.02&&lW<16.&&nW.y>.9){ vec2 an=vec2(0.); for(int i=0;i<2;i++){ vec2 q=wW.xz*(i==0?2.6:3.7)+float(i)*7.3, ce=floor(q), f=fract(q)-.5; float h=fract(sin(dot(ce,vec2(12.9898,78.233)))*43758.5453), t=fract(tempoM*1.35+h*9.), r=length(f+(h-.5)*.4); float o=sin((r-t*.42)*48.)*smoothstep(.09,.0,abs(r-t*.42))*(1.-t); an+=normalize(f+1e-4)*o; } normal=normalize(normal+vec3((viewMatrix*vec4(an.x,0.,an.y,0.)).xyz)*.34*chuvaM.y*(.25+.75*pW)*smoothstep(16.,9.,lW)); }
+    diffuseColor.rgb*=1.-mW*(.34+.22*pW); }\n` + C.lights_physical_fragment + `\n  if(mW>.01){ material.roughness=mix(material.roughness,mix(.36,.05,pW),mW*(1.-metalnessFactor*.6)); material.specularColor=max(material.specularColor,vec3(.035*mW)); }\n`;
   C.lights_fragment_end += `
   if(noite.x>.01){ vec3 wL=cameraPosition-vViewPosition*mat3(viewMatrix); vec4 gL=texture2D(mapaLuz,(wL.xz+meiaLuz)/(2.*meiaLuz)); float hL=wL.y-gL.a; if(gL.r>.003&&hL<13.){
     vec3 nL=normalize(geometryNormal*mat3(viewMatrix)); vec2 dL=gL.gb/gL.r; float uL=sqrt(max(.02,1.-dot(dL,dL)))*clamp((7.7-hL)/7.7,-.35,1.); vec3 lL=normalize(vec3(dL.x,uL+.001,dL.y));
@@ -17,7 +22,8 @@ const L = []; export const lampada = (x, z, chao, h = 7.7, raio = 24, forca = 1)
     #endif
   } }
 `; }
-export function fazMapaLuz(meio, altura) {
+export function fazMapaLuz(meio, altura, praia) {
+  { const n = 512, d = new Uint8Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d[j * n + i] = praia((i + .5) / n * 2 * meio - meio, (j + .5) / n * 2 * meio - meio) ? 255 : 0; const t = new THREE.DataTexture(d, n, n, THREE.RedFormat); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; areiaM.value = t; } // onde é areia não faz poça
   const N = 1024, q = 2 * meio / N, A = new Float32Array(N * N * 4); meia.value = meio; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) A[(j * N + i) * 4 + 3] = altura((i + .5) * q - meio, (j + .5) * q - meio);
   for (const [x, z, , h, R, f] of L) { const i0 = Math.max(0, Math.floor((x - R + meio) / q)), i1 = Math.min(N - 1, Math.ceil((x + R + meio) / q)), j0 = Math.max(0, Math.floor((z - R + meio) / q)), j1 = Math.min(N - 1, Math.ceil((z + R + meio) / q)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const dx = x - ((i + .5) * q - meio), dz = z - ((j + .5) * q - meio), r2 = dx * dx + dz * dz, r = Math.sqrt(r2); if (r > R) continue; const d = Math.sqrt(r2 + h * h), v = f * (h / d) ** 2.2 * (1 - (r / R) ** 2) ** 2, k = (j * N + i) * 4; A[k] += v; A[k + 1] += v * dx / d; A[k + 2] += v * dz / d; } }
   const H = new Uint16Array(A.length); for (let i = 0; i < A.length; i++) H[i] = THREE.DataUtils.toHalfFloat(A[i]); const t = new THREE.DataTexture(H, N, N, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; mapaLuz.value = t;

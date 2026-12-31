@@ -5,3 +5,4 @@ mkdir -p "$1/dados" "$1/tex"; cp "$D"/arquivos/dados/* "$1/dados/"; cp "$D"/arqu
 J="$D/../../public/jogo"; mkdir -p "$1/dados/gente/pecas" "$1/dados/gente/tex" "$1/lib/libs"; cp "$J/modelos/personagem.glb" "$1/dados/gente/"; cp "$J/js/lib/libs/meshopt_decoder.module.js" "$1/lib/libs/"
 for n in camiseta time jaqueta botao jeans bermuda social tenis bota sapato curto tras lado; do [ -f "$J/modelos/pecas/$n.glb" ] && cp "$J/modelos/pecas/$n.glb" "$1/dados/gente/pecas/"; cp "$J"/modelos/tex/$n.webp "$1/dados/gente/tex/"; [ -f "$J/modelos/tex/${n}_relevo.webp" ] && cp "$J/modelos/tex/${n}_relevo.webp" "$1/dados/gente/tex/"; done; cp "$J"/modelos/tex/{corpo,olho,cilio,sobrancelha,franja}.webp "$1/dados/gente/tex/"
 cp "$J/modelos/pedestre.glb" "$1/dados/gente/"; cp "$J"/modelos/tex/{h1,h4,m1,policial}.webp "$1/dados/gente/tex/"
+mkdir -p "$1/sons"; cp "$J"/js/vozes.js "$1/"; cp "$J"/sons/* "$1/sons/"
