@@ -1,13 +1,13 @@
 // O chão, as paredes e os obstáculos da cidade, do jeito que o boneco, a câmera, a bala e o carro enxergam. Tudo é procurado só perto de quem pergunta.
 import * as THREE from 'three';
-import { QX, QZ, PASSEIO } from './cidade.js';
+import { QX, QZ, PASSEIO } from './cidade.js'; import { relevo } from './pista.js';
 const lim = THREE.MathUtils.clamp, L = 8, FOLGA = 1.7, TETO = 1.75, BORDA = [135, 147];
 export function criarMundo(S) {
   const G = new Map(), k = (i, j) => i * 4096 + j, VAZIO = [], foco = { x: 0, z: 0 };
   for (const b of S) for (let i = Math.floor((b.x0 - FOLGA) / L); i <= Math.floor((b.x1 + FOLGA) / L); i++) for (let j = Math.floor((b.z0 - FOLGA) / L); j <= Math.floor((b.z1 + FOLGA) / L); j++) { const q = k(i, j); if (!G.has(q)) G.set(q, []); G.get(q).push(b); }
   const perto = (x, z) => G.get(k(Math.floor(x / L), Math.floor(z / L))) || VAZIO, dentro = (b, x, z, f = 0) => x > b.x0 - f && x < b.x1 + f && z > b.z0 - f && z < b.z1 + f;
-  const naQuadra = (x, z, f = 0) => QX.some(q => x > q[0] - f && x < q[1] + f) && QZ.some(q => z > q[0] - f && z < q[1] + f), solo = (x, z) => naQuadra(x, z) ? PASSEIO : 0;
-  const rampa = (x, z) => { let a = -9, b = -9; for (const q of QX) a = Math.max(a, Math.min(x - q[0], q[1] - x)); for (const q of QZ) b = Math.max(b, Math.min(z - q[0], q[1] - z)); return PASSEIO * lim((Math.min(a, b) + .22) / .3, 0, 1); }; // meio-fio suavizado, para o corpo e para o carro
+  const naQuadra = (x, z, f = 0) => QX.some(q => x > q[0] - f && x < q[1] + f) && QZ.some(q => z > q[0] - f && z < q[1] + f), solo = (x, z) => naQuadra(x, z) ? PASSEIO : relevo(x, z);
+  const rampa = (x, z) => { let a = -9, b = -9; for (const q of QX) a = Math.max(a, Math.min(x - q[0], q[1] - x)); for (const q of QZ) b = Math.max(b, Math.min(z - q[0], q[1] - z)); return Math.max(PASSEIO * lim((Math.min(a, b) + .22) / .3, 0, 1), relevo(x, z)); }; // meio-fio suavizado, para o corpo e para o carro
   const lata = (l, f) => Math.abs(l) > .88 || f > 2.1 || f < -2.1 ? 0 : f > .95 ? 1.03 : f > .3 ? 1.03 + (TETO - 1.03) * (.95 - f) / .65 : TETO, naLata = (x, z) => { const c = eu.carro; if (!c || c.dono || Math.abs(c.v) > .1) return 0; const [l, f] = c.local(x, z), h = lata(l, f); return h ? h + c.p.y : 0; };
   // caixa atravessada por uma reta: distância, ou 1e9
   const corta = (o, d, x0, x1, y0, y1, z0, z1) => { let a = 0, z = 1e9; for (const [p, q, m, M] of [[o.x, d.x, x0, x1], [o.y, d.y, y0, y1], [o.z, d.z, z0, z1]]) { if (Math.abs(q) < 1e-6) { if (p < m || p > M) return 1e9; continue; } let t0 = (m - p) / q, t1 = (M - p) / q; if (t0 > t1) [t0, t1] = [t1, t0]; a = Math.max(a, t0); z = Math.min(z, t1); } return a < z && a > .05 ? a : 1e9; };
@@ -30,7 +30,7 @@ export function criarMundo(S) {
     raio(o, d, camera, max = 60) {
       let m = Math.min(max, this.raioCarro(o, d)); const hit = { mat: m < max ? this.vidro ? 'vidro' : 'metal' : 'pedra', cor: 0x9c978d }, ve = b => { if (camera && b.fino) return; const a = corta(o, d, b.x0, b.x1, b.y0, b.h, b.z0, b.z1); if (a < m) { m = a; hit.mat = b.mat || 'pedra'; hit.cor = b.cor; } };
       let i = Math.floor(o.x / L), j = Math.floor(o.z / L); const si = Math.sign(d.x), sj = Math.sign(d.z), di = si ? L / Math.abs(d.x) : 1e9, dj = sj ? L / Math.abs(d.z) : 1e9; let ti = si ? ((si > 0 ? i + 1 : i) * L - o.x) / d.x : 1e9, tj = sj ? ((sj > 0 ? j + 1 : j) * L - o.z) / d.z : 1e9, t = 0; for (let n = 0; n < 24 && t < m; n++) { for (const b of G.get(k(i, j)) || VAZIO) ve(b); if (ti < tj) { t = ti; ti += di; i += si; } else { t = tj; tj += dj; j += sj; } }
-      for (const b of this.moveis) ve(b); if (d.y < -.001) { for (const h of [PASSEIO, 0]) { const a = (h - o.y) / d.y; if (a > 0 && a < m && (h === 0 || naQuadra(o.x + d.x * a, o.z + d.z * a))) { m = a; hit.mat = 'pedra'; hit.cor = h ? 0xb5ada0 : 0x77746f; break; } } } return { t: m, alvo: null, saco: null, mat: hit.mat, cor: hit.cor }; },
+      for (const b of this.moveis) ve(b); if (d.y < -.001) { for (const h of [PASSEIO, 0]) { let a = (h - o.y) / d.y; if (!h && a > 0 && a < m + 5) a = (relevo(o.x + d.x * a, o.z + d.z * a) - o.y) / d.y; if (a > 0 && a < m && (h === 0 || naQuadra(o.x + d.x * a, o.z + d.z * a))) { m = a; hit.mat = 'pedra'; hit.cor = h ? 0xb5ada0 : 0x77746f; break; } } } return { t: m, alvo: null, saco: null, mat: hit.mat, cor: hit.cor }; },
   };
   return eu;
 }

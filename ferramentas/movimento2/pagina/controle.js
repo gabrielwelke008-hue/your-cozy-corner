@@ -132,13 +132,15 @@ export class Controle {
     this.tempo += dt; if (this.encostado) return this.passoCapa(dt, mx, mz, cam); { const mi = this.mirando; if (mi && !this.jaMira && cam && !this.peek && !this.ac) this.miraNaQuina(cam); this.jaMira = mi; } if (this.peek) { if (this.ac || !cam) this.peek = null; else { const q = this.passoPeek(mx, mz); if (!q) return this.passoCapa(dt, mx, mz, cam); [mx, mz] = q; } }
     this.quer = Math.hypot(mx, mz) > .3 ? Math.atan2(mx, mz) : null; const c = this.c, L = Math.min(1, Math.hypot(mx, mz)), clip = c.D.clipes, mirando = this.mirando && !this.ac, v0 = Math.hypot(this.v.x, this.v.z), rif = this.arma === 'rifle', pis = this.arma === 'pistola';
     if (this.noCarro) return this.passoCarro(dt, L, cam); if (this.ac && this.ac.n === 'rifle_freia' && L < .08) { const A = this.ac; this.ac = null; const c = this.semCapa ? null : this.pertoParede(); if (c && Math.hypot(this.p.x - c.x, this.p.z - c.z) < 9 && (this.p.x - c.x) * c.nx + (this.p.z - c.z) * c.nz < .85) this.v.set(0, 0, 0); else this.ac = A; } if (this.levanta) this.levanta = Math.max(0, this.levanta - dt); if (this.ac) return this.passoAcao(dt, L, cam);
-    if (this.chao && !this.ar && !this.levanta && !this.peek && this.encostaSozinho(dt, L, mx, mz)) return this.passoCapa(dt, mx, mz, cam);
+    const fren = !!this.frente && !mirando && !(this.bebado && this.arma === 'nada'); // primeira pessoa: o corpo fica virado para onde se olha e anda para qualquer lado
+    if (!this.frente && this.chao && !this.ar && !this.levanta && !this.peek && this.encostaSozinho(dt, L, mx, mz)) return this.passoCapa(dt, mx, mz, cam);
     // --- velocidade
     let alvo = 0; if (L > .08) alvo = this.agachado ? VEL.agacha * Math.max(.6, L) : mirando ? (this.rapido || L > .97 && this.rapido ? VEL.miraCorre : VEL.mira) * Math.max(.45, L) : this.rapido ? VEL.dispara : L < .55 ? VEL.anda * lim(L / .5, .5, 1) : THREE.MathUtils.lerp(VEL.anda, VEL.corre, S(L, .55, .95)); if (this.levanta > .15) alvo = 0; if (this.leva) alvo = Math.min(alvo, VEL.anda * 1.1);
     const dir = L > .08 ? Math.atan2(mx, mz) : this.a, dv = volta(dir - this.a);
     const beb = this.bebado && this.arma === 'nada' && this.chao && !this.ar && !this.agachado && !this.levanta; if (!beb) this.bb = null;
     if (this.chao) {
       if (beb) this.cambaleia(dt, L, dv); else if (mirando) { if (L > .08) { const fr = Math.cos(dv); if (fr < .5) alvo = Math.min(alvo, fr < -.4 ? this.rapido && !this.agachado ? 3.2 : VEL.miraTras : VEL.miraLado); } const tx = L > .08 ? mx / L * alvo : 0, tz = L > .08 ? mz / L * alvo : 0, k = 1 - Math.exp(-dt * 8); this.v.x += (tx - this.v.x) * k; this.v.z += (tz - this.v.z) * k; }
+      else if (fren) { if (L > .08) { const fr = Math.cos(volta(dir - cam.giro)); if (fr < .4) alvo = Math.min(alvo, fr < -.4 ? 2.3 : 3); } const tx = L > .08 ? mx / L * alvo : 0, tz = L > .08 ? mz / L * alvo : 0, dx = tx - this.v.x, dz = tz - this.v.z, n = Math.hypot(dx, dz), q = Math.min(1, (alvo > v0 ? 10 : 13) * dt / (n || 1)); this.v.x += dx * q; this.v.z += dz * q; }
       else { // livre: anda para onde está virado; vira rápido devagar, e devagar quando corre
         const freia = Math.abs(dv) > 1.9 && v0 > 2.5 ? .25 : 1, w = L > .08 ? lim(dv * 9, -1, 1) * Math.min(Math.abs(dv) * 9, v0 < 1 ? 9 : 10 - v0 * .75) : 0; this.w += (w - this.w) * (1 - Math.exp(-dt * 14)); this.a = volta(this.a + this.w * dt);
         const q = alvo * freia * (L > .08 ? Math.max(.15, Math.cos(lim(dv, -1.45, 1.45))) : 1), ac = q > v0 ? 9 : 11, n = v0 + lim(q - v0, -ac * dt, ac * dt);
@@ -146,7 +148,7 @@ export class Controle {
         const s = alvo === 0 && rif && v0 > 3.7 && !this.rec ? v0 : n; this.v.set(Math.sin(this.a) * s, 0, Math.cos(this.a) * s);
       }
     }
-    if (mirando) { const d = volta(cam.giro - this.a); let w = 0; if (v0 > .3 || L > .08) w = lim(d * 10, -7, 7); else { if (Math.abs(d) > .85) this.passoGiro = 1; if (Math.abs(d) < .06) this.passoGiro = 0; if (this.passoGiro) w = lim(d * 6, -3.6, 3.6) || 0; } this.w += (w - this.w) * (1 - Math.exp(-dt * 12)); this.a = volta(this.a + this.w * dt); } else this.passoGiro = 0;
+    if (mirando || fren && cam && this.chao) { const d = volta(cam.giro - this.a); let w = 0; if (v0 > .3 || L > .08) w = fren ? lim(d * 14, -11, 11) : lim(d * 10, -7, 7); else { if (Math.abs(d) > .85) this.passoGiro = 1; if (Math.abs(d) < .06) this.passoGiro = 0; if (this.passoGiro) w = lim(d * 6, -3.6, 3.6) || 0; } this.w += (w - this.w) * (1 - Math.exp(-dt * 12)); this.a = volta(this.a + this.w * dt); } else this.passoGiro = 0;
     this.pesoMira += ((mirando && !this.rec ? 1 : 0) - this.pesoMira) * (1 - Math.exp(-dt * (mirando ? 11 : 20)));
     if (this.esperaCarro !== undefined) { this.esperaCarro -= dt; this.pular(); if (this.ar || this.ac || this.esperaCarro <= 0) this.esperaCarro = undefined; }
     if (this.fila) { this.fila -= dt; if (this.fila <= 0) { this.fila = 1e-6; this.pular(); this.fila = 0; } } // apertou cedo: pula na hora certa
@@ -184,6 +186,7 @@ export class Controle {
       if (this.bb) { bota(P, this.bb.n, 1, this.bb.t); bota(T, this.bb.n, 1, this.bb.t); this.nome = 'Bêbado'; tempo = tempoT = .2; }
       else if (sobe) { bota(P, 'escada', 1); bota(T, rif ? 'rifle_parado' : 'escada', 1, rif ? tt : null); passo = .62; tempo = .2; this.nome = 'Subindo escada'; }
       else { loco(P, 'anda', rif ? 'rifle_corre' : 'corre', 'dispara', rif ? 'rifle_parado' : 'parado', tt); if (rif) { const w = lim((v - 1.75) / 2.6, 0, 1); bota(T, 'rifle_parado', 1 - w, tt); bota(T, 'rifle_corre', w); } else loco(T, 'anda', 'corre', 'dispara', 'parado', tt); this.nome = v < .15 ? 'Parado' : v < 2.6 ? 'Andando' : v < 5.2 ? 'Correndo' : 'Corrida rápida'; }
+      if (fren && v > .1 && !sobe) { let an = Math.atan2(this.lx, this.lz); if (Math.abs(an) > 1.75) { ritmo = -1; an = volta(an + Math.PI); } torce = lim(an, -1.25, 1.25) * S(v, .1, .8); }
       if (!sobe && !this.bb) for (const n in P) { const w = P[n][0]; if (n !== 'parado' && n !== 'rifle_parado') passo += w * c.passo(n); } if (!sobe && v < 1.5) passo /= Math.max(.01, S(v, .05, 1.2)); if (this.w && v < .4 && L > .08) tempo = .12;
     }
     this.guarda = (this.guarda || 0) + ((this.arma === 'nada' && !this.agachado && !this.ar && this.tempo < (this.guardaAte || 0) ? 1 : 0) - (this.guarda || 0)) * (1 - Math.exp(-dt * 7)); if (this.guarda > .02 && !this.agachado && !this.ar) for (const [o, B] of [[P, 'parado'], [T, 'parado']]) if (o[B]) { const w = o[B][0]; o[B][0] = w * (1 - this.guarda); bota(o, 'guarda', w * this.guarda, tt); } // fica em guarda um tempinho depois da briga

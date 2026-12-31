@@ -26,10 +26,10 @@ def rachas(n,q,passos,seed,larg=1):  # trincas que andam torto; repetem na borda
                 for _ in range(int(passos*.25)): aa+=r.normal()*.3; xx+=np.cos(aa); yy+=np.sin(aa); m[int(yy)%n,int(xx)%n]=.7
     return np.clip(gf(m,larg*.7,mode="wrap")*2.6*larg,0,1)
 n=1024
-# asfalto (6 m): brita miuda, manchas, trinca e remendo
-g=N(n,.7,1); g2=N(n,1.6,2); b=fbm(n,90,5,3); pedra=S(N(n,1.1,4),1.2,2.2); c=cor(n,(118,116,113)); c=c*(1+.10*g+.05*g2+.07*b)[...,None]; c=mix(c,C(176,172,165),pedra*.55); c=mix(c,C(70,69,68),S(N(n,1.2,5),1.3,2.2)*.5)
-R=rachas(n,7,620,6,1.1); c=mix(c,C(58,56,55),R*.75); ol=S(fbm(n,60,4,8),1.0,2.0); c=mix(c,C(84,82,80),ol*.5)
-salva("asfalto",c); normal("asfalto_n",g*.5+g2*.7+pedra*1.5-R*3,.35)
+# asfalto (4 m), claro e gasto: brita miuda, manchas, trinca e remendo
+g=N(n,.8,1); g2=N(n,1.8,2); b=fbm(n,90,5,3); pedra=S(N(n,1.0,4),1.3,2.3); c=cor(n,(163,157,148)); c=c*(1+.045*g+.035*g2+.05*b)[...,None]; c=mix(c,C(196,190,180),pedra*.32); c=mix(c,C(104,100,95),S(N(n,1.0,5),1.4,2.3)*.4)
+R=rachas(n,4,520,6,.8); c=mix(c,C(92,88,83),R*.6); ol=S(fbm(n,60,4,8),1.1,2.2); c=mix(c,C(126,121,114),ol*.4)
+salva("asfalto",c); normal("asfalto_n",g*.5+g2*.7+pedra*1.2-R*2.4,.3)
 # calcada (4 m): placas de cimento de 1 m, juntas, manchas, uma ou outra diferente
 yy,xx=np.mgrid[0:n,0:n]; k=n//4; px,py=xx%k,yy%k; d=np.minimum(np.minimum(px,k-px),np.minimum(py,k-py)); j=1-S(d+N(n,2,9)*.6,2,5); tom=rng.uniform(-.09,.09,(4,4))[yy//k,xx//k]
 c=cor(n,(186,180,170))*(1+tom+.045*N(n,.8,10)+.05*fbm(n,70,5,11))[...,None]; c=mix(c,C(120,113,104),S(fbm(n,40,5,12),.7,2.2)*.45); R=rachas(n,4,420,13); c=mix(c,C(88,82,76),np.maximum(j*.8,R*.6)); c=mix(c,C(92,104,66),j*S(fbm(n,30,3,14),.3,1.2)*.5); 
@@ -53,6 +53,9 @@ c=cor(n,(172,108,82))*(1+tom+.06*N(n,1,50)+.08*fbm(n,40,4,51))[...,None]*(.45+.5
 def tijolo(nome,fil,col,c0,cj,var,seed):
     ky=n/fil; kx=n/col; Y=(yy/ky).astype(int); xo=xx+(Y%2)*kx/2; X=(xo/kx).astype(int)%col; u=xo%kx; v=yy%ky; d=np.minimum(np.minimum(u,kx-u),np.minimum(v,ky-v))+N(n,2,seed)*.5; j=1-S(d,1.2,3); t=np.random.default_rng(seed).uniform(-var,var,(fil,col))[Y%fil,X]; c=cor(n,c0)*(1+t+.05*N(n,1,seed+1)+.05*fbm(n,40,4,seed+2))[...,None]; c=mix(c,C(*cj),j*.9); c=mix(c,C(90,84,76),S(fbm(n,40,5,seed+3),.9,2.3)*.35); salva(nome,c); normal(nome+"_n",-j*5+N(n,1,seed+1)*.3,.5)
 tijolo("tijolo",26,8,(150,98,78),(170,162,150),.17,60); tijolo("bloco",10,5,(158,154,148),(128,124,118),.06,70)
+# tijolo baiano (2 m): bloco furado de 19 x 29 cm, com frisos deitados e massa grossa mal limpa
+n2=1024; Y0,X0=np.mgrid[0:n2,0:n2]; ky=n2/10; kx=n2/7; Yb=(Y0/ky).astype(int); xo=X0+(Yb%2)*kx/2; Xb=(xo/kx).astype(int)%7; u=xo%kx; v=Y0%ky; d=np.minimum(np.minimum(u,kx-u),np.minimum(v,ky-v))+N(n2,4,161)*1.3+N(n2,1.5,162)*.7; j=1-S(d,4,8); fr=np.abs(np.sin(np.pi*v/ky*6)); t=np.random.default_rng(163).uniform(-.13,.13,(10,7))[Yb%10,Xb]; mt=np.random.default_rng(164).uniform(0,1,(10,7))[Yb%10,Xb]
+c=cor(n2,(192,112,78))*(1+t+.03*N(n2,1,165)+.06*fbm(n2,50,4,166))[...,None]; c=mix(c,C(206,142,104),(mt>.8)*.5); c=c*(.86+.14*S(fr,.0,.5))[...,None]; c=mix(c,C(168,160,148),j*.95); esc=S(fbm(n2,26,4,167),1.25,1.9)*S(np.sin(np.pi*v/ky),-.2,.6); c=mix(c,C(174,166,154),esc*.55); c=mix(c,C(96,84,72),S(fbm(n2,60,5,168),.9,2.3)*.4); salva("baiano",c); normal("baiano_n",S(fr,0,.5)*1.6-j*5+N(n2,1,165)*.3+esc*1.5,.5)
 # porta de aco de enrolar (1 m de alto = 12 laminas)
 v=(yy%(n/8))/(n/8); h=np.sin(np.pi*v)**.6; c=cor(n,(200,202,204))*(.62+.38*h)[...,None]*(1+.02*N(n,1,80))[...,None]*(1+.06*fbm(n,60,3,81))[...,None]; c=mix(c,C(128,90,64),S(fbm(n,18,5,82),1.5,2.4)*.6); c=mix(c,C(120,116,110),S(yy/n,.8,1)*.3); salva("aco",c); normal("aco_n",h*6,.5,256)
 # concreto (4 m)
