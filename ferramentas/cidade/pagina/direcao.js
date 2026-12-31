@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { novoEstrago, novoG, mostraG, amassavel, estragar } from './batida.js';
 const lim = THREE.MathUtils.clamp, V = THREE.Vector3, R = Math.random;
-export const TIPOS = { utilitario: { max: 150 / 3.6, acel: 6.4, giro: .58, ad: 10.5, eixo: 2.8, gasto: .032 }, sedan: { max: 160 / 3.6, acel: 6.9, giro: .58, ad: 10.8, eixo: 2.75, gasto: .03 }, hatch: { max: 150 / 3.6, acel: 6.6, giro: .6, ad: 10.5, eixo: 2.55, gasto: .028 }, esportivo: { max: 230 / 3.6, acel: 11, giro: .56, ad: 14, eixo: 2.75, gasto: .055 }, viatura: { max: 195 / 3.6, acel: 8.6, giro: .57, ad: 13, eixo: 2.75, gasto: .035 } };
+export const TIPOS = { moto: { max: 165 / 3.6, acel: 9.8, giro: .52, ad: 11.5, eixo: 1.5, gasto: .013 }, utilitario: { max: 150 / 3.6, acel: 6.4, giro: .58, ad: 10.5, eixo: 2.8, gasto: .032 }, sedan: { max: 160 / 3.6, acel: 6.9, giro: .58, ad: 10.8, eixo: 2.75, gasto: .03 }, hatch: { max: 150 / 3.6, acel: 6.6, giro: .6, ad: 10.5, eixo: 2.55, gasto: .028 }, esportivo: { max: 230 / 3.6, acel: 11, giro: .56, ad: 14, eixo: 2.75, gasto: .055 }, viatura: { max: 195 / 3.6, acel: 8.6, giro: .57, ad: 13, eixo: 2.75, gasto: .035 } };
 export function criarDirecao({ cena, carro, mundo, J, frota, cam, r }) {
   const eu = { tempo: 0, E: novoEstrago(), GS: novoG(), t: null, tipo: 'utilitario', canta: 0, choque: 0, aoBater() {}, aoVidro() {}, vazio: () => false, combo: 0 }, luzFreio = (() => { let m = null; carro.g.traverse(o => { if (o.isMesh && o.material.color.getHex() === 0x8e1216) m = o.material; }); return m; })();
   eu.G = eu.GS;

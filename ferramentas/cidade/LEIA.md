@@ -12,3 +12,4 @@
 - `chuva.js`: chuva, chão molhado (o reflexo na tela fica em `imagem.js`) e trovão; `?chuva=1` começa chovendo. `bandidos.js`: assaltos. As vozes vêm de `public/jogo/sons/` e `public/jogo/js/vozes.js`.
 - `itens.js`: roda de itens (Tab), granada e explosão (carro perto pega fogo e explode), colete, curativo, marmita, galão e armas que ficam no chão.
 - `casa.js`: a casa do jogador (dois andares, quintal, piscina). `loteCasa()` escolhe o lote; o jogo começa na frente dela.
+- `moto.js`: moto (desenho, garfo, inclinação, piloto montado). Fica na lista `soltos` de `jogo.js`; subir, descer e cair passam por `largaMoto`.
