@@ -53,6 +53,23 @@ export function ligaRealce(alto) {
   #endif
   roughnessFactor=clamp(roughnessFactor+RUG*(mR*.55+(r3.a-.5)*.4),.04,1.);
   #endif\n`;
+  // PBR: um mapa só por material (roughnessMap) com oclusão em R, rugosidade em G e altura em B. FUNDO = quantos metros a fresta afunda; quem olha de lado vê a fresta por trás da borda
+  if (alto) {
+    C.map_pars_fragment += '\n#ifdef PBR\n vec2 pOf=vec2(0.);\n#endif\n';
+    C.map_fragment = `#ifdef FUNDO
+    { float dP=length(vViewPosition), kP=smoothstep(16.,9.,dP); if(kP>0.){ vec3 q0=dFdx(-vViewPosition), q1=dFdy(-vViewPosition), nP=normalize(cross(q0,q1)); vec2 s0=dFdx(vMapUv), s1=dFdy(vMapUv); vec3 aP=cross(q1,nP), bP=cross(nP,q0); float dt=dot(q0,aP);
+      if(abs(dt)>1e-14){ vec3 rP=-vViewPosition/dP; float inc=max(abs(dot(rP,nP)),.22); vec2 g=vec2(dot(aP*s0.x+bP*s1.x,rP),dot(aP*s0.y+bP*s1.y,rP))/dt*(FUNDO*kP/inc); if(dot(g,g)<.04){
+        const float n=12.; vec2 e=g/n, u=vMapUv; float f=0., h=1.-texture2D(roughnessMap,u).b, f0=0., h0=h; for(int i=0;i<12;i++){ if(f>=h) break; f0=f; h0=h; u+=e; f+=1./n; h=1.-textureGrad(roughnessMap,u,s0,s1).b; }
+        float a=f-h, b=h0-f0, w=a+b>1e-4?a/(a+b):0.; pOf=u-e*w-vMapUv; } } } }
+    #endif
+` + C.map_fragment.replaceAll('vMapUv', 'PUV(vMapUv)');
+    C.map_pars_fragment += '\n#ifdef PBR\n #define PUV(a) (a+pOf)\n#else\n #define PUV(a) a\n#endif\n';
+    C.normal_fragment_maps = C.normal_fragment_maps.replaceAll('vNormalMapUv', 'PUV(vNormalMapUv)'); C.normal_pars_fragment += '\n#ifndef PUV\n #define PUV(a) a\n#endif\n';
+    troca('roughnessmap_fragment', 'float roughnessFactor = roughness;', 'float roughnessFactor = roughness;\n#ifdef PBR\n vec3 pbrV=texture2D(roughnessMap,vRoughnessMapUv+pOf).rgb; roughnessFactor*=pbrV.g;\n#elif 1');
+    C.roughnessmap_fragment = C.roughnessmap_fragment.replace('#ifdef RUG', '#endif\n  #ifdef RUG');
+    C.metalnessmap_fragment += '\n#ifdef METALB\n metalnessFactor*=pbrV.b;\n#endif\n';
+    C.aomap_fragment += '\n#ifdef PBR\n reflectedLight.indirectDiffuse*=pbrV.r; reflectedLight.indirectSpecular*=pbrV.r*pbrV.r; reflectedLight.directDiffuse*=.6+.4*pbrV.r; reflectedLight.directSpecular*=pbrV.r;\n#endif\n';
+  }
   C.normal_fragment_maps += `
   #ifdef MIC
   if(dR<34.){ vec2 q=(r3.rg-.5)*.62*smoothstep(34.,7.,dR)+(texture2D(ruidoR,uR*6.3+.17).rg-.5)*.5*smoothstep(9.,1.5,dR); vec3 w=aR.y>.62?vec3(q.x,0.,q.y):aR.x>aR.z?vec3(0.,q.y,q.x):vec3(q.x,q.y,0.); normal=normalize(normal+mat3(viewMatrix)*w*MIC); }
@@ -65,5 +82,6 @@ export function ligaRealce(alto) {
     float fogFactor=1.-exp(-pow(den*dF,1.55)); float mS=max(dot(vF,solAr.xyz),0.); vec3 cF=fogColor+corAr*(pow(mS,6.)*.55+pow(mS,40.)*.5)*solAr.w; gl_FragColor.rgb=mix(gl_FragColor.rgb,cF,fogFactor); }
   #endif`;
 }
+export const pbr = (m, t, fundo, metal) => { m.roughnessMap = t; m.roughness = 1; m.defines = { ...m.defines, PBR: '' }; if (fundo) m.defines.FUNDO = fundo.toFixed(4); if (metal) { m.metalness = metal; m.defines.METALB = ''; } return m; };
 // defines de superfície para um material: brilho que varia, relevo miúdo, sujeira, escorrido
 export const superficie = (m, rug, mic, sujo, escr) => { m.defines = { ...m.defines, RUG: rug.toFixed(3), SUJO: sujo.toFixed(3) }; if (mic) m.defines.MIC = mic.toFixed(3); if (escr) m.defines.ESCR = ''; return m; };

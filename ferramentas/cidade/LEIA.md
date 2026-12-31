@@ -79,3 +79,12 @@
 - **caminhos.js**: calçadas em linhas contínuas (nunca cortam a rua), travessias (com sinal e de esquina), portas, lojas e pontos ao lado de cada calçada e o caminho mais curto entre dois lugares (`rota`). `predios.js` conta em `ENTRADAS` onde ficou a porta de verdade de cada construção (loja de porta abaixada não recebe ninguém).
 - **multidao.js**: cada pessoa escolhe para onde vai conforme a hora (`vontade`), espera o sinal, atravessa na faixa, entra pelo portão, compra na loja, olha vitrine, espera no ponto. Casais andam juntos, na orla há quem corra e quem vá até a água.
 - **assar/mapa.py** `troca_posto`: postos extras no miolo da cidade, sem mexer no resto do mapa. São 11 postos.
+
+## Pintura e hatch detalhado
+- **pintura.js**: verniz (clearcoat) único para todos os carros: `VERNIZ` (medidas) e `pintura(material)` (flocos metálicos, cor que escurece na borda). Usado em `frota.js`, `gerador.js`, `direcao.js`, `moto.js` e `motoboy.js`.
+- **golf.js** + `assar/golf.py`: carro detalhado feito de um modelo que o usuário trouxe. `dados/golf.bin` e `dados/golf/` ficam **fora do repositório** (licença do modelo não informada, só uso particular); sem eles o jogo segue sem esse carro. O conversor tira emblemas e marcas, separa porta, volante, rodas e luzes. `gerar('golf')` devolve as peças e `montar` cuida do resto.
+
+## Personagem principal, texturas PBR e drift
+- **../heroi_praia.py** + `../apertar_praia.mjs`: geram o personagem padrão (`arquivos/dados/gente/praia/`) a partir da base MakeHuman (CC0): pele com poros e barba, camisa e bermuda estampadas, cabelo em mechas, óculos e relógio. `gente.js` (`praia()`) dá um material a cada parte. É o traje 0; o robô saiu da lista (jogos salvos antes são convertidos por `traje2`).
+- **assar/pbr.py**: de cada textura tira `<nome>_p.webp` (sombra dos vãos, aspereza e altura). `realce.js` `pbr()` usa os três, com relevo de verdade (parallax), só na qualidade alta.
+- **direcao.js**: `PESO` de cada carro atrasa a resposta. No drift o carro gira por conta própria (`yr`): freio de mão com o volante virado completa 360 graus, só no gás segura de lado, soltar o volante endireita. A câmera segue o rumo, não o bico. A moto continua como antes.

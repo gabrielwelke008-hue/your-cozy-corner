@@ -1,5 +1,5 @@
 // Moto: desenho, garfo que vira, inclinação na curva e o piloto montado (quadril no banco, mãos na manopla, pés na pedaleira).
-import * as THREE from 'three';
+import { VERNIZ } from './pintura.js'; import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { novoG, novoEstrago } from './batida.js';
 const V = THREE.Vector3, PI = Math.PI, C3 = new THREE.Color();
@@ -38,7 +38,7 @@ export function pecas() {
   return G0 = { pint: j(pint), resto: j(resto), garfo: j(garfo), tampa: j(bico), roda: j(roda), frente: j([ovo(.07, .055, .02, 0, 1.0, .655, 0xfff4d8), ovo(.05, .03, .02, 0, .9, .645, 0xfff4d8)]), tras: bx(.1, .055, .03, 0, .985, -.965, 0xd01a10) };
 }
 export function cascaMoto(c) {
-  const P = pecas(), g = new THREE.Group(), tinta = new THREE.MeshPhysicalMaterial({ color: c, roughness: .3, metalness: .3, clearcoat: 1, clearcoatRoughness: .08 }), mr = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .45 }), ml = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .2, emissive: 0x777777 }), so = (geo, m, pai = g) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; pai.add(o); return o; };
+  const P = pecas(), g = new THREE.Group(), tinta = new THREE.MeshPhysicalMaterial({ color: c, ...VERNIZ }), mr = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .45 }), ml = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .2, emissive: 0x777777 }), so = (geo, m, pai = g) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; pai.add(o); return o; };
   g.rotation.order = 'YXZ'; so(P.pint, tinta); so(P.resto, mr); so(P.tras, ml); const eixo = new THREE.Group(), gar = new THREE.Group(); eixo.position.set(0, .95, .525); eixo.rotation.x = -.38; g.add(eixo); eixo.add(gar); const dentro = new THREE.Group(); dentro.rotation.x = .38; gar.add(dentro); const des = new THREE.Group(); des.position.set(0, -.95, -.525); dentro.add(des); so(P.garfo, mr, des); so(P.tampa, tinta, des); so(P.frente, ml, des); const rf = so(P.roda, mr, des), rt = so(P.roda, mr); rf.position.set(0, RE, ZF); rt.position.set(0, RE, ZT);
   const eu = { g, G: novoG(), t: 'moto', cor: c, E: novoEstrago(), moto: true, garfo: gar, desce: des, patina(x) { rt.rotation.x += x; }, abre() {}, luz() {}, poe(p, a, inc, rol, anda, est = 0, emp = 0) { g.position.copy(p); g.rotation.set(inc, a, rol); if (emp) { ap.set(0, RE, emp > 0 ? ZT : ZF); av.copy(ap).applyQuaternion(g.quaternion); g.rotation.x = inc - emp; g.position.add(av).sub(ap.applyQuaternion(g.quaternion)); } gar.rotation.y = est * .8; rf.rotation.x += anda / RE; rt.rotation.x += anda / RE; } }; return eu;
 }
