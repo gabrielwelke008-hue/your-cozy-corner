@@ -36,7 +36,7 @@ export class Pessoa {
   }
 }
 export async function criarPovo({ cena, D, mundo, J, cam, alto, pasta }) {
-  const F = await criarPessoas(D, pasta), eu = { cena, D, mundo, J, cam, F, calca: calcadas(), gente: [], fala() {}, crime() {}, aoCair() {}, pancada() {}, naTela, passo, raio, ouve, nasceLonge, ve }, N = alto ? 14 : 7, fr = new THREE.Frustum(), pm = new THREE.Matrix4(), esf = new THREE.Sphere(new V(), 1.4); let nq = 0, vindo = false, cd = 0;
+  const F = await criarPessoas(D, pasta, alto), eu = { cena, D, mundo, J, cam, F, calca: calcadas(), gente: [], fala() {}, crime() {}, aoCair() {}, pancada() {}, naTela, passo, raio, ouve, nasceLonge, ve }, N = alto ? 14 : 7, fr = new THREE.Frustum(), pm = new THREE.Matrix4(), esf = new THREE.Sphere(new V(), 1.4); let nq = 0, vindo = false, cd = 0;
   function naTela(x, z) { esf.center.set(x, mundo.solo(x, z) + 1, z); return Math.hypot(x - cam.position.x, z - cam.position.z) < 130 && fr.intersectsSphere(esf); }
   // enxerga de um ponto ao outro
   const d1 = new V(); function ve(o, p, max = 60) { d1.copy(p).sub(o); const l = d1.length(); return l < max && mundo.raio(o, d1.divideScalar(l || 1), false, l).t > l - .5; }
