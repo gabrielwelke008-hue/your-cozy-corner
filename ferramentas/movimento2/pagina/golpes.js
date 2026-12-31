@@ -3,9 +3,9 @@
 // alcance: distância do quadril, no começo, até a frente do punho ou pé no quadro do acerto; passo: avanço sem alvo; busca: até quanto avança para alcançar
 import * as THREE from 'three';
 export const GOLPES = {
-  jab: { n: 'soco_esq', nome: 'Soco', de: 6, bate: 16, ate: 27, livre: 21, liga: 19, ritmo: 1.35, forca: 1, alcance: .84, passo: .12, busca: .5, osso: 'LeftHand' },
-  cruzado: { n: 'soco_dir', nome: 'Cruzado', de: 20, bate: 32, ate: 47, livre: 39, liga: 37, ritmo: 1.35, forca: 1.7, alcance: .77, passo: .15, busca: .5, osso: 'RightHand' },
-  gancho: { n: 'gancho', nome: 'Gancho', de: 6, bate: 20, ate: 38, livre: 30, liga: 29, ritmo: 1.4, forca: 2, alcance: .52, passo: .1, busca: .5, osso: 'RightHand' },
+  jab: { n: 'soco_esq', nome: 'Soco', de: 6, bate: 16, ate: 27, livre: 21, liga: 19, ritmo: 1.35, forca: 1, alcance: .84, passo: .12, busca: .9, osso: 'LeftHand' },
+  cruzado: { n: 'soco_dir', nome: 'Cruzado', de: 20, bate: 32, ate: 47, livre: 39, liga: 37, ritmo: 1.35, forca: 1.7, alcance: .77, passo: .15, busca: .9, osso: 'RightHand' },
+  gancho: { n: 'gancho', nome: 'Gancho', de: 6, bate: 20, ate: 38, livre: 30, liga: 29, ritmo: 1.4, forca: 2, alcance: .52, passo: .1, busca: .9, osso: 'RightHand' },
   chute: { n: 'chute', nome: 'Chute', de: 5, bate: 16, ate: 29, livre: 25, liga: 26, ritmo: 1.15, forca: 2.4, alcance: 1.24, passo: .8, busca: 1.9, osso: 'RightToeBase' },
   alto: { n: 'chute_alto', nome: 'Chute alto', de: 8, bate: 22, ate: 46, livre: 37, liga: 37, ritmo: 1.3, forca: 2.8, alcance: 1.11, passo: .3, busca: .9, osso: 'RightToeBase' },
   giro: { n: 'chute_giro', nome: 'Chute giratório', de: 13, bate: 28, ate: 62, livre: 48, liga: 50, ritmo: 1.35, forca: 3.2, alcance: 1.12, passo: .3, busca: .9, osso: 'RightToeBase' },

@@ -11,7 +11,7 @@ export class Pessoa {
   some() { if (this.morador) { this.povo.vida.solta(this); this.morador.fora = true; } this.est = 'fora'; this.corpo.g.visible = false; this.sombra.caido = true; this.sombra.x = 1e4; }
   get fora() { return this.est === 'fora'; } get vivo() { return this.est !== 'fora' && this.est !== 'morto'; }
   naCalcada(q) { this.via = this.povo.calca.L[q[0]]; this.i = q[1]; this.dir = Math.random() < .5 ? 1 : -1; }
-  morre(d) { const K = this.J; K.morrer(d.x * Math.cos(K.a) - d.z * Math.sin(K.a) || .1); this.est = 'morto'; this.t = 25; this.sombra.caido = true; this.povo.aoCair(this); }
+  morre(d) { const K = this.J; K.morrer(d.x * Math.cos(K.a) - d.z * Math.sin(K.a) || .1); this.est = 'morto'; this.t = 25; this.sombra.caido = true; this.povo.aoCair(this); if (K.arma !== 'nada' && (K.mole || !K.ac?.larga)) { this.povo.aoLargar?.(K.arma, this); K.arma = 'nada'; if (K.ac) K.ac.larga = 0; } }
   // tiro
   leva(parte, d, forte) { if (!this.vivo) return; this.vida -= (parte === 'cabeca' ? 100 : parte === 'tronco' ? forte ? 48 : 38 : 22) * (d.peso ?? 1); this.corpo.tranco = 1.6; if (this.vida <= 0) { this.povo.crime(this.lei ? 'mataPolicial' : 'mata', this); this.morre(d); } else { this.povo.crime(this.lei ? 'ferePolicial' : 'fere', this); this.J.apanhar('apanha'); this.assusta(true); } }
   golpe(dx, dz, f) { if (!this.vivo) return; this.vida -= 9 + f * 7; if (this.vida <= 0) { this.povo.crime(this.lei ? 'mataPolicial' : 'mata', this); this.morre({ x: dx, z: dz }); } else { this.povo.crime(this.lei ? 'ferePolicial' : 'agride', this); this.J.apanhar(f > 2.4 ? 'derrubado' : 'apanha'); this.assusta(true); } }
