@@ -9,14 +9,24 @@ from scipy.ndimage import gaussian_filter,map_coordinates
 import mapbox_earcut as earcut
 from collections import defaultdict
 D=json.load(open(sys.argv[1])); REL=np.load(sys.argv[2],allow_pickle=True).item(); R=random.Random(5)
-LAT0,LON0=REL['centro']; ESC=.8; MEIO=800.; LIM=760.
+LAT0,LON0=REL['centro']; ESC=.8; MEIO=880.; LIM=872.; K40=36   # K40: casas por metro nas malhas (int16)
 KX=111320*math.cos(math.radians(LAT0))*ESC; KZ=110900*ESC
 P=lambda q:((q['lon']-LON0)*KX,-(q['lat']-LAT0)*KZ)
 CAIXA=box(-MEIO,-MEIO,MEIO,MEIO)
+# ---------- a orla: uma avenida beira-mar dá a volta na cidade; dela para fora é calçadão, areia e mar
+MAR=3.; AVN=6.6; LAV=13.3; CALCADAO=9.
+_a=np.linspace(0,2*np.pi,4001); _r=770+13*np.sin(3*_a+1)+9*np.sin(5*_a+2.2)+5*np.sin(8*_a+.4); _q=lambda v:np.sign(v)*np.abs(v)**.46
+_o=LineString(np.stack([_r*_q(np.cos(_a)),_r*_q(np.sin(_a))],1)); _n=int(_o.length/5); ORLA=np.array([_o.interpolate(i/_n,normalized=True).coords[0] for i in range(_n)]); ORLA=np.vstack([ORLA,ORLA[:1]])
+OL=LineString(ORLA); DENTRO=Polygon(ORLA); CIDADE=DENTRO.buffer(LAV/2+CALCADAO)
+from scipy.spatial import cKDTree
+_k=cKDTree(np.array([OL.interpolate(v).coords[0] for v in np.arange(0,OL.length,1.)]))
+def dorla(x,z):  # distância até a avenida: positiva para o lado do mar
+    x=np.asarray(x,float);z=np.asarray(z,float); d=_k.query(np.stack([x.ravel(),z.ravel()],1))[0]; shapely.prepare(DENTRO); return np.where(shapely.contains_xy(DENTRO,x.ravel(),z.ravel()),-d,d).reshape(x.shape)
 # ---------- relevo: 4 m por ponto, alisado (o dado bruto tem calombo de prédio)
 G=REL['alt'];gx=REL['x']*ESC;gz=REL['z']*ESC; NG=int(2*MEIO/4)+1; q=np.linspace(-MEIO,MEIO,NG)
 esp=abs(gx[1]-gx[0]); Gs=gaussian_filter(G,42*ESC/esp)*ESC
 XX,ZZ=np.meshgrid(q,q); H=map_coordinates(Gs,[(ZZ-gz[0])/(gz[1]-gz[0]),(XX-gx[0])/(gx[1]-gx[0])],order=1,mode='nearest'); H-=H.min()
+DO=dorla(XX,ZZ); _f=np.clip((-DO-14)/350,0,1); _f=_f*_f*(3-2*_f); _p=np.interp(DO,[0,16.5,20,62,86,110],[AVN,AVN,AVN-.65,MAR,1.1,.3]); H=np.where(DO<=0,AVN+.86*H*_f,_p)
 def alt(x,z):
     u=np.clip((np.asarray(x)+MEIO)/4,0,NG-1.001);v=np.clip((np.asarray(z)+MEIO)/4,0,NG-1.001);i=u.astype(int);j=v.astype(int);a=u-i;b=v-j
     return (H[j,i]*(1-a)+H[j,i+1]*a)*(1-b)+(H[j+1,i]*(1-a)+H[j+1,i+1]*a)*b
@@ -28,9 +38,11 @@ for e in D['elements']:
     if h not in CL or t.get('tunnel'): continue
     l=LineString([P(p) for p in e['geometry']]);
     if t.get('oneway')=='-1': l=l.reverse()
-    l=l.intersection(CAIXA)
+    l=l.intersection(DENTRO.buffer(.7))
+    if l.intersection(OL.buffer(17)).length>44: l=l.difference(OL.buffer(17))   # rua que corre colada na avenida some
     for s in getattr(l,'geoms',[l]):
         if s.length>4: linhas.append((s,CL[h],t.get('oneway')in('yes','-1'),int(t.get('lanes','0') or 0)))
+linhas.append((OL,4,False,4))
 # nó onde as ruas se cruzam, mesmo quando no mapa uma passa por cima da outra
 cort=STRtree([l[0] for l in linhas]); pedac=[]
 for i,(l,c,o,n) in enumerate(linhas):
@@ -121,7 +133,7 @@ for e in ars:
     x+=FX*e['vo']
     for k in range(e['f']): e['fx'].append((x+FX*(k+.5),1))
 asf=unary_union([e['l'].buffer(e['w']/2,cap_style='flat',join_style='round',quad_segs=6) for e in ars]+[Point(NO[v]).buffer(3.2) for v in NO if sum(1 for e in ars if v in(e['a'],e['b']))>1])
-asf=asf.buffer(4.2,quad_segs=5).buffer(-4.2,quad_segs=5).buffer(-.2).buffer(.2).intersection(CAIXA).simplify(.04)
+asf=asf.buffer(4.2,quad_segs=5).buffer(-4.2,quad_segs=5).buffer(-.2).buffer(.2).simplify(.04)
 asf=MultiPolygon([Polygon(g.exterior,[h for h in g.interiors if Polygon(h).area>5]) for g in getattr(asf,'geoms',[asf])if g.area>200])
 bor=asf.boundary
 # ---------- recuo de cada rua no cruzamento
@@ -179,6 +191,9 @@ def ligacoes():
             if a>.6 and pos!=0 and len(irm)>1: continue
             g=L[-1][0] if a<-.6 else L[0][0] if a>.6 else L[min(len(L)-1,round(pos*(len(L)-1)/max(1,len(irm)-1)) if len(irm)>1 else len(L)-1)][0]
             C.append((f,g,a))
+            # na avenida da orla, em alguns cruzamentos, dá para trocar de faixa; sem isso a faixa de dentro ficava isolada
+            if abs(a)<.5 and len(L)>1 and len(irm)>1 and f['pa']%2==0 and OL.distance(Point(f['l'].coords[-1]))<9 and OL.distance(Point(g['l'].coords[0]))<9:
+                C+=[(f,h,a) for h,_ in L if h is not g]
     return C
 while True:
     C=ligacoes(); tem=defaultdict(int);vem=defaultdict(int)
@@ -213,8 +228,8 @@ for f in FV: f['sinal']=(SIN[f['pa']][0]*2+SIN[f['pa']][1][f['n']]) if f['pa'] i
 # ---------- quadras e lotes
 CALC={4:5.2,3:3.7,2:3.1,1:2.6}
 pas=unary_union([e['l'].buffer(e['w']/2+CALC[e['c']],cap_style='flat',quad_segs=6) for e in ars]+[asf.buffer(2.3,quad_segs=4)]).buffer(1.5).buffer(-1.5)
-mi=CAIXA.difference(pas).buffer(-.6).buffer(.6,join_style='mitre'); BL=[g.simplify(.12) for g in getattr(mi,'geoms',[mi]) if g.area>40]
-classe=STRtree([e['l'] for e in ars]); 
+mi=DENTRO.difference(pas).buffer(-.6).buffer(.6,join_style='mitre'); BL=[g.simplify(.12) for g in getattr(mi,'geoms',[mi]) if g.area>40]
+classe=STRtree([e['l'] for e in ars]); naorla=lambda x,z:OL.distance(Point(x,z))<24
 def rua_de(x,z): i=classe.nearest(Point(x,z)); return ars[int(i)]
 pr=[]; 
 for e in D['elements']:
@@ -293,6 +308,8 @@ for bi,b in enumerate(BL):
                 if hr>=24: tp='torre' if c==4 and x<.72 or c==3 and x<.4 or x<.1 else 'predio'
                 elif hr>=11: tp='comercial' if c>=2 and x<.55 else 'sobrado' if x<.7 else 'predio'
                 else: tp=('sobrado' if x<.52 else 'galpao' if x<.72 else 'comercial' if x<.9 else 'terreno') if c>=2 else ('casa' if x<.52 else 'sobrado' if x<.88 else 'galpao' if x<.93 else 'terreno')
+                orla=naorla(pm.x,pm.y)
+                if orla: tp='casa' if x<.34 else 'predio' if x<.74 else 'sobrado' if x<.86 else 'comercial'
                 feito=False
                 for tt in dict.fromkeys([tp,'comercial' if tp in('torre','predio') else 'sobrado','sobrado']):
                     w0=R.uniform(*LG_T[tt]); rest=L-s
@@ -313,7 +330,7 @@ for bi,b in enumerate(BL):
                             if any(OC[j].intersection(r).area>.35 for j in (range(len(OC)) if len(OC)<4 else TR.query(r))): continue
                             hr2=alto_real(r) if tt in('predio','torre','comercial') else 0
                             an=0
-                            if tt=='predio': an=int(max(5,min(22,hr2/3.05*.9)))
+                            if tt=='predio': an=R.randint(5,14) if orla else int(max(5,min(22,hr2/3.05*.9)))
                             if tt=='torre': an=int(max(6,min(24,hr2/3.3*.95)))
                             if tt=='comercial': an=int(max(1,min(6,hr2/3.4)))
                             if tt=='torre' and an<6: continue
@@ -370,17 +387,18 @@ def malha(pol,passo,tile=150):
             an=[np.array(r.exterior.coords)[:-1]]+[np.array(h.coords)[:-1] for h in r.interiors]; v=np.vstack(an); tri=earcut.triangulate_float64(v,np.cumsum([len(a) for a in an]))
             ix=[]
             for p in v:
-                k=(round(p[0]*40),round(p[1]*40))
+                k=(round(p[0]*K40),round(p[1]*K40))
                 if k not in T[0]: T[0][k]=len(T[1]);T[1].append(k)
                 ix.append(T[0][k])
             for t in tri.reshape(-1,3):
                 a,b,c3=(v[i] for i in t); s=(b[0]-a[0])*(c3[1]-a[1])-(b[1]-a[1])*(c3[0]-a[0])
                 T[2]+= [ix[t[0]],ix[t[2]],ix[t[1]]] if s>0 else [ix[i] for i in t]   # de cima, y para cima
     return out
+AREIA=OL.buffer(102).difference(CIDADE).intersection(CAIXA)
 grande=unary_union([e['l'].buffer(e['w']/2+9,cap_style='flat') for e in ars if e['c']>=3])
-calc=CAIXA.difference(asf).difference(unary_union(BL)); calcP=calc.intersection(grande);calcC=calc.difference(grande); miolo=unary_union(BL).difference(OCU)
+calc=CIDADE.difference(asf).difference(unary_union(BL)); calcP=calc.intersection(grande);calcC=calc.difference(grande); miolo=unary_union(BL).difference(OCU)
 MA={}
-for n,pol,ps in (('asfalto',asf,3),('paulista',calcP,3),('calcada',calcC,3),('grama',miolo,6)): MA[n]=malha(pol,ps); print(n,round(pol.area),'m2',sum(len(t[2])//3 for t in MA[n].values()),'triangulos')
+for n,pol,ps in (('asfalto',asf,3),('paulista',calcP,3),('calcada',calcC,3),('grama',miolo,6),('areia',AREIA,5)): MA[n]=malha(pol,ps); print(n,round(pol.area),'m2',sum(len(t[2])//3 for t in MA[n].values()),'triangulos')
 # distância até a guia (positiva na rua), 1 m por ponto
 NS=int(2*MEIO)+1; s=np.linspace(-MEIO,MEIO,NS); SX,SZ=np.meshgrid(s,s); seg=[]
 for g in getattr(bor,'geoms',[bor]):
@@ -463,11 +481,11 @@ for e in ars:
                 else: 
                     s+=2; continue
                 s+=R.uniform(24,30)
-        s=a+R.uniform(0,6); dens=.9 if c>=3 else .62; 
+        s=a+R.uniform(0,6); dens=.95 if c>=3 else .62; 
         while s<b:
             x,z,g=pos(lado(l,sd*(e['w']/2+.95)),s) if False else pos(m,s)
             if R.random()<dens and ok(x,z) and livre(x,z,2.7):
-                T=R.choice(['tipuana','sibipiruna','sibipiruna','oiti'] if c>=3 else ['oiti','sibipiruna','tipuana','figueira']); MB['arvore'].append((x,z,R.random()*6.28,T,round(R.uniform(.68,.98),2))); fino.append((x,z))
+                T='coqueiro' if naorla(x,z) else R.choice(['tipuana','sibipiruna','sibipiruna','oiti'] if c>=3 else ['oiti','sibipiruna','tipuana','figueira']); MB['arvore'].append((x,z,R.random()*6.28,T,round(R.uniform(.68,.98),2))); fino.append((x,z))
             s+=R.uniform(9,15)
         if c>=2:
             s=a+R.uniform(3,20)
@@ -488,11 +506,11 @@ for e in ars:
             x,z,g=pos(m,s)
             if R.random()<.66 and bor.distance(Point(x,z))<1.5 and not any(math.hypot(x-q[0],z-q[1])<4.4 for q in LOMB) and max(abs(x),abs(z))<MEIO-6: MB['vaga'].append((x,z,g+(math.pi if e['vo'] and sd<0 else 0)))
             s+=R.uniform(5.5,7.6)
-nomes=['AV. DAS PALMEIRAS','AV. SERRA AZUL','R. SETE COLINAS','R. DO MIRANTE','R. BOA VISTA','R. DAS OFICINAS','R. JACARANDÁ','R. PADRE ANSELMO','R. DO CEDRO','R. TREZE PONTES','R. DAS LARANJEIRAS','R. CAPITÃO NUNES','R. ALTO DA SERRA','R. DO COMÉRCIO','R. DONA AMÁLIA','R. SANTA ROSA']
+nomes=['AV. BEIRA-MAR','AV. SERRA AZUL','R. SETE COLINAS','R. DO MIRANTE','R. BOA VISTA','R. DAS OFICINAS','R. JACARANDÁ','R. PADRE ANSELMO','R. DO CEDRO','R. TREZE PONTES','R. DAS LARANJEIRAS','R. CAPITÃO NUNES','R. ALTO DA SERRA','R. DO COMÉRCIO','R. DONA AMÁLIA','AV. DAS PALMEIRAS']
 for v,es in inc.items():
     if len(es)<3 or borda(NO[v]): continue
     e=max(es,key=lambda e:e['c']);f=min(es,key=lambda e:e['c']); k=1 if e['b']==v else 0; l=e['l'] if k else e['l'].reverse(); m=lado(l,e['w']/2+.7); x,z,g=pos(m,max(.5,m.length-e['t'][k]-1.2))
-    def nome(e): a=math.atan2(e['l'].coords[-1][0]-e['l'].coords[0][0],e['l'].coords[-1][1]-e['l'].coords[0][1])%math.pi; return (0 if e['c']==4 else 1) if e['c']>=3 else 2+(int(a/math.pi*6)*5+int((e['l'].centroid.x*math.cos(a)-e['l'].centroid.y*math.sin(a)+900)//95))%14
+    def nome(e): a=math.atan2(e['l'].coords[-1][0]-e['l'].coords[0][0],e['l'].coords[-1][1]-e['l'].coords[0][1])%math.pi; return (0 if naorla(*e['l'].interpolate(.5,normalized=True).coords[0]) else 15 if e['c']==4 else 1) if e['c']>=3 else 2+(int(a/math.pi*6)*5+int((e['l'].centroid.x*math.cos(a)-e['l'].centroid.y*math.sin(a)+900)//95))%13
     f2=next((q for q in sorted(es,key=lambda q:q['c']) if nome(q)!=nome(e)),f); ge=g; gf=ang(f2['l'],0)
     if ok(x,z) and livre(x,z,.8): MB['nome'].append((x,z,ge,nome(e),gf,nome(f2))); fino.append((x,z))
 # árvores no miolo das quadras
@@ -509,28 +527,26 @@ for g,h in pr:
     c=g.centroid; D2=max(abs(c.x),abs(c.y))
     if cx.contains(g):
         r=g.minimum_rotated_rectangle
-        if g.area<45 or r.geom_type!='Polygon' or not mb.contains(r): continue
-    elif cx.intersects(g) or D2>MEIO+330 or g.area<(60 if D2<MEIO+130 else 130) : continue
+        if g.area<45 or r.geom_type!='Polygon' or not mb.contains(r) or OL.distance(r)<40: continue
+    else: continue   # fora da cidade é mar
     r=g.minimum_rotated_rectangle
     if r.geom_type!='Polygon': continue
     q=np.array(r.exterior.coords); a,b2=q[1]-q[0],q[2]-q[1]; DEN.append(D2<MEIO); LON.append((r.centroid.x,r.centroid.y,math.atan2(a[0],a[1]),np.hypot(*a),np.hypot(*b2),max(4,h*ESC*1.05)))
-xg=np.linspace(-MEIO-360,MEIO+360,64); lx,lz=np.meshgrid(xg,xg); base=map_coordinates(Gs,[(lz-gz[0])/(gz[1]-gz[0]),(lx-gx[0])/(gx[1]-gx[0])],order=1,mode='nearest'); LH=base-float(map_coordinates(Gs,[(ZZ-gz[0])/(gz[1]-gz[0]),(XX-gx[0])/(gx[1]-gx[0])],order=1,mode='nearest').min())
-def hl(x,z): return float(map_coordinates(LH,[[ (z-xg[0])/(xg[1]-xg[0])],[(x-xg[0])/(xg[1]-xg[0])]],order=1,mode='nearest')[0])
 # ---------- grava
 blob=b'';IDX={}
 def poe(n,a):
     global blob
     while len(blob)%4: blob+=b'\0'
     IDX[n]=[a.dtype.name,len(blob),int(a.size)]; blob+=a.tobytes()
-poe('alt',np.round(H*100).astype('<u2'));poe('sd',np.clip(np.round(SD*18),-127,127).astype('i1')); poe('altLonge',np.round(LH*50).astype('<i2'))
+poe('alt',np.round(H*100).astype('<u2'));poe('sd',np.clip(np.round(SD*18),-127,127).astype('i1'))
 mal=[]
 for n,T in MA.items():
     for (i,j),t in sorted(T.items()):
         k=f'{n}_{i}_{j}'; poe('p_'+k,np.array(t[1],'<i2').ravel()); big=len(t[1])>65535; poe('i_'+k,np.array(t[2],'<u4' if big else '<u2')); mal.append([n,i,j])
-poe('pintura',np.round(np.array([[*(v*40 for v in p[:4]),p[4]*1000,p[5]] for p in PT])).astype('<i2').ravel())
-poe('longe',np.round(np.array([[x*20,z*20,a*5000,w*20,d*20,h*50,(float(alt(x,z)) if i else hl(x,z))*50] for (x,z,a,w,d,h),i in zip(LON,DEN)])).astype('<i2').ravel())
+poe('pintura',np.round(np.array([[*(v*K40 for v in p[:4]),p[4]*1000,p[5]] for p in PT])).astype('<i2').ravel())
+poe('longe',np.round(np.array([[x*20,z*20,a*5000,w*20,d*20,h*50,float(alt(x,z))*50] for x,z,a,w,d,h in LON])).astype('<i2').ravel())
 r2=lambda v:round(float(v),2); r4=lambda v:round(float(v),4); pl=lambda l:[round(float(v),2) for c in l for v in c]
-J=dict(meio=MEIO,lim=LIM,ng=NG,ns=NS,nl=64,ml=MEIO+360,malhas=mal,guias=[pl(g) for g in GUIA],muros=[pl(m) for m in MURO],nomes=nomes,
+J=dict(meio=MEIO,lim=LIM,ng=NG,ns=NS,k40=K40,mar=MAR,av=AVN,lav=LAV,calcadao=CALCADAO,orla=pl(ORLA[:-1]),malhas=mal,guias=[pl(g) for g in GUIA],muros=[pl(m) for m in MURO],nomes=nomes,
  lotes=[[l['tp'],r2(l['p'][0]),r2(l['p'][1]),r4(math.atan2(l['u'][1],-l['u'][0])),r2(l['w']),r2(l['d']),l['an'],r2(l['y']),r2(l['mn']),r2(l['mx']),l['canto'],l['c']] for l in LOTES],
  esp=[dict(n=o['n'],x=r2(o['x']),z=r2(o['z']),a=r4(math.atan2(o['u'][1],-o['u'][0])),w=o['w'],d=o['d'],y=r2(alt(o['x']+o['u'][0]*o['w']/2,o['z']+o['u'][1]*o['w']/2))) for o in ESP],
  faixas=[dict(p=pl(f['l'].coords),c=f['c'],s=f['sinal'],b=(1 if borda(NO[f['de']]) else 0)|(2 if borda(NO[f['pa']]) else 0)) for f in FV],
@@ -551,9 +567,9 @@ if len(sys.argv)>4:
             pass
     for g in shapely.polygonize([CAIXA.boundary]).geoms: pass
     im2=Image.new('RGB',im.size,(120,135,100));dr=ImageDraw.Draw(im2)
-    for n,cor in(('grama',(120,140,95)),('calcada',(200,195,185)),('paulista',(225,220,215)),('asfalto',(80,80,82))):
+    for n,cor in(('grama',(120,140,95)),('calcada',(200,195,185)),('paulista',(225,220,215)),('areia',(235,215,165)),('asfalto',(80,80,82))):
         for t in MA[n].values():
-            for k in range(0,len(t[2]),3): dr.polygon([((t[1][q2][0]/40+MEIO)*K,(t[1][q2][1]/40+MEIO)*K) for q2 in t[2][k:k+3]],fill=cor)
+            for k in range(0,len(t[2]),3): dr.polygon([((t[1][q2][0]/K40+MEIO)*K,(t[1][q2][1]/K40+MEIO)*K) for q2 in t[2][k:k+3]],fill=cor)
     TC={'sobrado':(200,150,100),'casa':(190,110,90),'predio':(110,130,190),'comercial':(150,150,150),'galpao':(170,170,110),'terreno':(130,110,80),'torre':(60,80,170)}
     for l in LOTES: dr.polygon(f(l['r'].exterior.coords),fill=TC[l['tp']],outline=(50,40,40))
     for o in ESP: dr.polygon(f(o['r'].exterior.coords),fill=(230,80,40) if o['n']=='favela' else (60,200,80) if o['n']=='praca' else (240,210,40))

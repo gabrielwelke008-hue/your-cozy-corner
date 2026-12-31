@@ -50,7 +50,7 @@ export async function criarPovo({ cena, D, mundo, J, cam, alto, pasta }) {
   let baralho = []; function sorteia() { if (!baralho.length) baralho = F.tipos.slice().sort(() => Math.random() - .5); const t = baralho.pop(); return t; }
   async function mais() { vindo = true; const t = sorteia(), p = new Pessoa(eu, await F.nova(t), t); eu.gente.push(p); nasceLonge(p, eu.gente.length < 6 ? 14 : 38); vindo = false; }
   function passo(dt) {
-    nq++; fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); if ((cd -= dt) < 0) { cd = .25; if (eu.gente.length < N && !vindo) mais(); const g = eu.gente.find(g => g.fora || g.vivo && Math.hypot(g.J.p.x - J.p.x, g.J.p.z - J.p.z) > 105); if (g) nasceLonge(g); }
+    nq++; fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); if ((cd -= dt) < 0) { cd = .25; if (eu.gente.length < N && !vindo) mais(); const g = eu.gente.find(g => !g.guarda && (g.fora || g.vivo && Math.hypot(g.J.p.x - J.p.x, g.J.p.z - J.p.z) > 105)); if (g) nasceLonge(g); }
     const mi = J.mirando && !J.noCarro, sx = Math.sin(J.a), sz = Math.cos(J.a);
     for (const g of eu.gente) { if (g.fora) continue; const dx = g.J.p.x - J.p.x, dz = g.J.p.z - J.p.z, d = Math.hypot(dx, dz), v = naTela(g.J.p.x, g.J.p.z), cada = v ? d < 28 ? 1 : d < 55 ? 2 : 3 : d < 14 ? 2 : 5; g.sobra += dt; if ((nq + g.vez) % cada && !g.novo) continue; const q = Math.min(.1, g.sobra); g.sobra = 0; g.novo = false; g.corpo.g.visible = v || d < 25; g.passo(q);
       if (mi && g.vivo && d < 9 && (dx * sx + dz * sz) / d > .93 && g.est === 'anda') { g.assusta(); if (!g.roubado && d < 5 && g.est === 'encolhe') { g.roubado = true; eu.crime('assalta', g); eu.aoCair(g); } } }

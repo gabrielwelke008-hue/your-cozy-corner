@@ -43,7 +43,7 @@ export class Corpo {
     const A = this.A.fill(0), h = [0, 0, 0], tempo = (n, c) => c.t === null ? (this.fase + this.D.clipes[n].fase) * this.dur(n) : c.t; this.qt.set(0, 0, 0, 0);
     for (const [n, c] of this.pernas.l) this.soma(n, tempo(n, c), c.q, true, A, h); for (const [n, c] of this.tronco.l) this.soma(n, tempo(n, c), c.q, false, A);
     for (let i = 0; i < this.B; i++) this.b[i].quaternion.fromArray(A, i * 4).normalize(); const H = this.b[0]; this.qt.normalize();
-    H.position.set(h[0], h[1], h[2]); if (torce) H.quaternion.premultiply(q1.setFromAxisAngle(UP, torce));
+    const e = this.D.alto || 1; H.position.set(h[0] * e, h[1] * e, h[2] * e); if (torce) H.quaternion.premultiply(q1.setFromAxisAngle(UP, torce));
     // o tronco guarda a direção da animação dele, mesmo quando as pernas estão fazendo outra coisa
     const S = this.b[this.iS]; S.quaternion.premultiply(this.qt).premultiply(q1.copy(H.quaternion).invert()); // divide a torção entre as três vértebras
     q2.copy(H.quaternion).invert().multiply(this.qt); const a = 2 * Math.acos(Math.min(1, Math.abs(q2.w))); if (a > .02) { q3.set(0, 0, 0, 1).slerp(q2, .6).invert(); S.quaternion.premultiply(q3); const r = q2.premultiply(q3); this.b[this.iS + 1].quaternion.premultiply(r); }

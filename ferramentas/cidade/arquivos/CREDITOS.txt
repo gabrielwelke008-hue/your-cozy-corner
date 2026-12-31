@@ -1,5 +1,5 @@
 MAPA
-Traçado das ruas e altura dos prédios em volta (dados/mapa.bin, tex/chao_longe.webp): © OpenStreetMap contributors, Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright. O arquivo mapa.bin é um banco derivado e segue a mesma licença; foi gerado por ferramentas/cidade/assar/mapa.py. Nomes, lojas e fachadas são inventados.
+Traçado das ruas e altura dos prédios em volta (dados/mapa.bin): © OpenStreetMap contributors, Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright. O arquivo mapa.bin é um banco derivado e segue a mesma licença; foi gerado por ferramentas/cidade/assar/mapa.py. Nomes, lojas e fachadas são inventados.
 Relevo: Terrain Tiles (AWS Open Data; Mapzen/Tilezen), com dados SRTM/NASA/USGS.
 
 Teste da cidade — programas e materiais de outras pessoas

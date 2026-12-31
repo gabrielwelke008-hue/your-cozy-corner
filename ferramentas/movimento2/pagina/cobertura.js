@@ -37,6 +37,7 @@ export const COBERTURA = {
   rota(f) { const A = this.ac, R = this.c.D.clipes[LADO(A.lado)].raiz, e = R[R.length - 1], i = Math.min(R.length - 2, Math.floor(f)), k = Math.min(1, f - i), r = R[i].map((x, q) => x + (R[i + 1][q] - x) * k); return [A.s - (r[0] - e[0]), dist(A.c) - (r[2] - e[2]), A.c.an + Math.PI + r[3]]; }, // esquerda, distância e giro ao longo da animação de encostar
   // com arma na mão ninguém precisa de botão: chegou na parede e empurrou, ou parou colado nela, encosta. Depois de soltar, só de novo se empurrar ou se afastar
   encostaSozinho(dt, L, mx, mz) {
+    if (this.soC) return false; // no jogo é no botão de agachar: o primeiro toque encosta, o segundo agacha
     if (this.arma !== this.armaCapa) { this.armaCapa = this.arma; this.semCapa = false; } // acabou de sacar
     if (this.arma === 'nada' || this.mirando || this.fila) { this.tCapa = 0; return false; } const c = this.pertoParede(), d = c ? mede(c, this.p)[1] : 9, empurra = c && L > .3 && -(mx * c.nx + mz * c.nz) > .7 * L; if (L < .15) this.livreCapa = true; if (d > 1.12) this.semCapa = false; if (empurra && this.livreCapa) this.semCapa = false;
     const v = Math.hypot(this.v.x, this.v.z), quer = c && !this.semCapa && (empurra ? d < .85 : L < .08 && v < 2.2 && d < 1.06); this.tCapa = quer ? (this.tCapa || 0) + dt : 0; if (this.tCapa < (empurra ? .02 : .05)) return false; this.tCapa = 0; this.encostar(); return this.encostado;

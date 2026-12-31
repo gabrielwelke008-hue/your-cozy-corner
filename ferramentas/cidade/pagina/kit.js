@@ -4,7 +4,7 @@ import * as THREE from 'three';
 const C = new THREE.Color(), PI = Math.PI;
 export const sorteio = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // quantos metros cada textura cobre
-export const LADO = { reboco: 3, tijolo: 2, baiano: 2, bloco: 2, concreto: 4, telha: 2, aco: 1, calcada: 4, paulista: 2.4, asfalto: 4, grama: 5, cerca: 1.7, terra: 2.5, casca: 1.2, liso: 1, metal: 1, vidro: 1 };
+export const LADO = { reboco: 3, tijolo: 2, baiano: 2, bloco: 2, concreto: 4, telha: 2, aco: 1, calcada: 4, paulista: 2.4, asfalto: 4, grama: 5, cerca: 1.7, terra: 2.5, areia: 3, casca: 1.2, liso: 1, metal: 1, vidro: 1 };
 export class Obra {
   constructor(solidos) { this.m = new Map(); this.S = solidos; this.f = { x: 0, y: 0, z: 0, s: 0, c: 1 }; this.pilha = []; }
   // entra num eixo novo, relativo ao atual
@@ -15,6 +15,7 @@ export class Obra {
   // quatro cantos no sentido anti-horário vistos de fora. uv: lista, ou nada para medir em metros. ao: claridade de cada canto
   quad(mat, a, b, c, d, { cor = 0xffffff, uv, ao = [1, 1, 1, 1], du = 0, dv = 0, n } = {}) {
     const B = this.buf(mat), f = this.f, k = B.p.length / 3, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; if (n) [nx, ny, nz] = n;
+    if (mat === 'vidro' && !uv) { const w = Math.hypot(ux, uy, uz), h = Math.hypot(vx, vy, vz), id = (this.jan = (this.jan || 0) + 1) * 37 % 251 * 64, q = Math.min(63, Math.floor(w)) * 64; uv = [[id, q], [id + Math.min(63, w), q], [id + Math.min(63, w), q + Math.min(63, h)], [id, q + Math.min(63, h)]]; }
     C.set(cor); const L = LADO[mat] || 1, P = [a, b, c, d]; for (let i = 0; i < 4; i++) { const q = P[i]; B.p.push(f.x + q[0] * f.c + q[2] * f.s, f.y + q[1], f.z - q[0] * f.s + q[2] * f.c); B.n.push(nx * f.c + nz * f.s, ny, -nx * f.s + nz * f.c); B.c.push(C.r * ao[i], C.g * ao[i], C.b * ao[i]); if (uv) B.u.push(uv[i][0], uv[i][1]); else if (Math.abs(ny) > .8) B.u.push((q[0] + du) / L, (-q[2] + dv) / L); else if (Math.abs(nx) > Math.abs(nz)) B.u.push((-q[2] * Math.sign(nx) + du) / L, (q[1] + dv) / L); else B.u.push((q[0] * Math.sign(nz || 1) + du) / L, (q[1] + dv) / L); }
     B.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
   }
