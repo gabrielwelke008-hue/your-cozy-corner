@@ -10,6 +10,7 @@ const MAT = {
   golf: { ...FIXO, plast: [0xffffff, .42, .1, 'plast.png'], grade1: [0x2a2c2e, .4, 0], grade2: [0x101112, .6, 0], farolT: [0xffffff, .16, .5, 'farol.webp'], lantT: [0xc9807c, .25, .3, 'farol.webp'], pneu: [0x141415, .92, 0], aroT: [0xffffff, 1, 1, 'aro.webp', 'aro_brilho.webp'] },
   antigo: { ...FIXO, tinta: [0xffffff, 1, 1, null, 'corpo_orm.webp'], cromoT: [0xffffff, 1, 1, 'corpo.webp', 'corpo_orm.webp'], friso: [0xffffff, 1, 1, 'friso.webp', 'friso_orm.webp'], farolT: [0xffffff, .2, .5, 'luz.webp'], lantT: [0xffffff, .2, .1, 'luz.webp'], pneu: [0xffffff, 1, 1, 'roda.webp', 'roda_orm.webp'], aroT: [0xffffff, 1, 1, 'roda.webp', 'roda_orm.webp'], placaT: null },
   cupe: { ...FIXO, plast: [0xffffff, 1, 1, 'paleta.png', 'paleta_orm.png'], pneu: [0xffffff, 1, 1, 'paleta.png', 'paleta_orm.png'], farolT: [0xffffff, .16, .5, 'paleta.png'], lantT: [0xc9807c, .2, .2, 'paleta.png'] } };
+const ATLAS = { ...FIXO, plast: [0xffffff, 1, 1, 'atlas.webp', 'atlas_orm.webp'], grade: [0x141516, .5, .2], lente: null, farolT: [0xffffff, .16, .5, 'atlas.webp'], lantT: [0xff7a70, .2, .2, 'atlas.webp'] }; for (const n of ['integra', 'nsx', 'nsxgt']) MAT[n] = ATLAS;
 const META = { perto: { p: 7500, r: 11000, w: 1500 }, longe: { p: 1900, r: 1500, w: 180 } };
 for (const nome of nomes) {
   const b = readFileSync(join(dados, nome + '.bin')), n = b.readUInt32LE(0), J = JSON.parse(b.subarray(4, 4 + n)), z = 4 + n, A = (T, a) => new T(b.buffer.slice(b.byteOffset + z + a[0], b.byteOffset + z + a[0] + a[1] * T.BYTES_PER_ELEMENT)), tex = {};
