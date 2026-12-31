@@ -341,7 +341,14 @@ for l in LOTES:
 # ---------- chão em malha: corta tudo numa grade para acompanhar o relevo
 def malha(pol,passo,tile=150):
     out=defaultdict(lambda:[{}, [], []]); shapely.prepare(pol); x0,z0,x1,z1=pol.bounds; g=[box(x,z,x+passo,z+passo) for x in np.arange(-MEIO+passo*math.floor((x0+MEIO)/passo),x1,passo) for z in np.arange(-MEIO+passo*math.floor((z0+MEIO)/passo),z1,passo)]; g=np.array(g); m=shapely.intersects(pol,g); g=g[m]; de=shapely.contains_properly(pol,g); it=np.where(de,g,None)
-    f=~de; it[f]=shapely.intersection(pol,g[f])
+    f=np.where(~de)[0]; C=shapely.centroid(g[f]); cx=shapely.get_x(C); cz=shapely.get_y(C)
+    def parte(p,k,b):   # corta o polígono ao meio até ficar pequeno; cada quadradinho só conversa com o pedaço dele
+        if not len(k): return
+        x0,z0,x1,z1=b; q=p.intersection(box(x0-passo,z0-passo,x1+passo,z1+passo))
+        if len(k)<=40 or max(x1-x0,z1-z0)<=passo*2: it[f[k]]=shapely.intersection(q,g[f[k]]); return
+        if x1-x0>=z1-z0: m=(x0+x1)/2; l=cx[k]<m; parte(q,k[l],(x0,z0,m,z1)); parte(q,k[~l],(m,z0,x1,z1))
+        else: m=(z0+z1)/2; l=cz[k]<m; parte(q,k[l],(x0,z0,x1,m)); parte(q,k[~l],(x0,m,x1,z1))
+    parte(pol,np.arange(len(f)),(x0,z0,x1,z1))
     for q,o in zip(it,g):
         c=o.centroid; T=out[(int((c.x+MEIO)//tile),int((c.y+MEIO)//tile))]
         for r in getattr(q,'geoms',[q]):
