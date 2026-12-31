@@ -393,6 +393,36 @@ for bi,b in enumerate(BL):
     OC=GOC+OC[OC0:]
 for nm,q,an,k in MARCOS:   # os prédios famosos entram no lote grande mais perto do lugar de verdade
     c=[l for l in LOTES if not l.get('m') and l['w']>=16 and l['d']>=17]; l=min(c,key=lambda l:math.dist((l['p'][0]+l['u'][0]*l['w']/2,l['p'][1]+l['u'][1]*l['w']/2),q)); l.update(tp='arranha',an=an,m=k); print(nm,[round(v) for v in l['p']],round(l['w']),round(l['d']))
+# mais postos no miolo da cidade. Entram depois dos lotes: tiram os prédios que estavam no lugar e o resto da cidade fica igual
+def troca_posto(cx,cz,w=32,d=34):
+    best=None; at=STRtree([l['r'] for l in LOTES]); fixo=[e['r'] for e in ESP]
+    for b in BL:
+        if b.area<w*d*1.5 or b.distance(Point(cx,cz))>150: continue
+        cs=list(shapely.geometry.polygon.orient(b,1).exterior.simplify(.5).coords)
+        for a,c in zip(cs,cs[1:]):
+            L=math.dist(a,c)
+            if L<w: continue
+            u=((c[0]-a[0])/L,(c[1]-a[1])/L)
+            for q in np.arange(0,L-w+.01,2.):
+                p=(a[0]+u[0]*q-u[1]*.02,a[1]+u[1]*q+u[0]*.02); r=ret(p,u,w,d); m=(p[0]+u[0]*w/2,p[1]+u[1]*w/2); dc=math.dist(m,(cx,cz))
+                if dc>150 or r.difference(b).area>w*d*.004 or any(r.intersects(o) for o in fixo) or rua_de(*m)['c']<2: continue
+                if min(math.dist(m,(e['x'],e['z'])) for e in ESP if e['n']=='posto')<190: continue
+                sai=[LOTES[i] for i in at.query(r) if LOTES[i]['r'].intersection(r).area>.4]
+                if any(l.get('m') or l['tp'] in('arranha','torre') for l in sai): continue
+                h=alt(p[0]+u[0]*np.linspace(0,w,5),p[1]+u[1]*np.linspace(0,w,5)); perde=unary_union([l['r'] for l in sai]).area-r.area*.9 if sai else 0
+                n=-dc/60-perde/160-(h.max()-h.min())*.6+rua_de(*m)['c']*.5
+                if best is None or n>best[0]: best=(n,p,u,r,sai)
+    if not best: print('posto nao coube',cx,cz); return
+    n,p,u,r,sai=best; y=float(alt(p[0]+u[0]*w/2,p[1]+u[1]*w/2)); achata(ret((p[0]+u[1]*7,p[1]-u[0]*7),u,w,d+7),y)
+    for l in sai: LOTES.remove(l); OC[:]=[o for o in OC if not o.equals(l['r'].buffer(-.04)) and not o.equals(l['r'])]
+    OC.append(r.buffer(-.05)); ESP.append(dict(n='posto',x=p[0],z=p[1],u=u,w=w,d=d,r=r)); rb=r.buffer(.35); mu=[]
+    for m in MURO:
+        g=LineString(m).difference(rb); mu+=[list(k.coords) for k in getattr(g,'geoms',[g]) if k.length>.6]
+    # fecha com muro a frente dos lotes que saíram e não viraram posto
+    for l in sai:
+        f=LineString([l['p'],(l['p'][0]+l['u'][0]*l['w'],l['p'][1]+l['u'][1]*l['w'])]).difference(rb); mu+=[list(k.segmentize(2.5).coords) for k in getattr(f,'geoms',[f]) if k.length>.6]
+    MURO[:]=mu; print('posto novo',[round(v) for v in p],'saem',len(sai),'nota',round(n,2))
+for c in((-430,-330),(-640,-120),(-520,140),(-330,130),(-760,300),(-330,560),(-190,760),(-270,-520),(20,-960)): troca_posto(*c)
 OCU=unary_union([o.buffer(.05) for o in OC]); ASF6=asf.buffer(6.5); shapely.prepare(ASF6); shapely.prepare(OCU)
 for l in LOTES:
     p,u=l['p'],l['u']; t=np.linspace(0,l['w'],7); l['y']=float(alt(p[0]+u[0]*t,p[1]+u[1]*t).max()); n=(-u[1],u[0]); a,bb=np.meshgrid(np.linspace(0,l['w'],5),np.linspace(0,l['d'],5)); h=alt(p[0]+u[0]*a+n[0]*bb,p[1]+u[1]*a+n[1]*bb); l['mn']=float(h.min());l['mx']=float(h.max())

@@ -1,14 +1,7 @@
 // O povo da rua: gente andando na calçada, que foge, se encolhe, apanha, cai e larga dinheiro. Usa o mesmo corpo e o mesmo controle do jogador.
 import * as THREE from 'three';
-import { Corpo } from './corpo.js'; import { Controle } from './controle.js'; import { raioPessoa } from './inimigos.js'; import { criarArmas } from './armas.js'; import { criarPessoas } from './gente.js'; import { M as MAPA } from './mapa.js'; import { guia } from './pista.js'; import { rotina, parado, maos, calmo } from './rotina.js';
+import { Corpo } from './corpo.js'; import { Controle } from './controle.js'; import { raioPessoa } from './inimigos.js'; import { criarArmas } from './armas.js'; import { criarPessoas } from './gente.js'; import { calcadas } from './caminhos.js'; import { rotina, parado, maos, calmo } from './rotina.js';
 const V = THREE.Vector3, volta = a => Math.atan2(Math.sin(a), Math.cos(a)), sorte = (a, b) => a + Math.random() * (b - a);
-// calçadas: cada contorno de quadra, puxado para dentro da calçada
-function calcadas() {
-  const L = [], C = new Map(), k = (x, z) => Math.floor(x / 40) * 4096 + Math.floor(z / 40);
-  for (const g of MAPA.guias) { const n = g.length / 2, P = []; let ux = 1e9, uz = 1e9; for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1) * 2, c = Math.min(n - 1, i + 1) * 2, dx = g[c] - g[a], dz = g[c + 1] - g[a + 1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, x = g[i * 2], z = g[i * 2 + 1], s = guia(x + nx * 1.2, z + nz * 1.2) < guia(x - nx * 1.2, z - nz * 1.2) ? 1 : -1, X = x + nx * s * 1.75, Z = z + nz * s * 1.75; if (guia(X, Z) > -.8 || Math.hypot(X - ux, Z - uz) < 2.4 || Math.max(Math.abs(X), Math.abs(Z)) > MAPA.lim - 12) continue; ux = X; uz = Z; P.push([X, Z]); }
-    if (P.length < 8) continue; const id = L.push({ P, fecha: Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 14 }) - 1; P.forEach(([x, z], i) => { const q = k(x, z); if (!C.has(q)) C.set(q, []); C.get(q).push([id, i]); }); }
-  return { L, perto(x, z, de, ate, livre) { const l = [], r = Math.ceil(ate / 40); for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (const q of C.get(k(x + a * 40, z + b * 40)) || []) { const p = L[q[0]].P[q[1]], d = Math.hypot(p[0] - x, p[1] - z); if (d > de && d < ate) l.push(q); } for (let n = 0; n < 30 && l.length; n++) { const q = l[Math.random() * l.length | 0], p = L[q[0]].P[q[1]]; if (!livre || livre(...p)) return q; } return null; } };
-}
 const OCO = () => ({ pistola: { userData: { suporte: {} } }, rifle: { userData: { suporte: {} } } });
 export class Pessoa {
   constructor(povo, DD, tipo, armado) {
@@ -29,7 +22,7 @@ export class Pessoa {
     if (this.est === 'para') { parado(this, dt); return [0, 0]; }
     const K = this.J, A = this.via, J = this.povo.J; if (this.est === 'encolhe') { if ((this.t -= dt) < 0 && !K.ac?.fica) { if (K.dancando) K.pararDanca(); this.est = 'foge'; this.t = 6; } return [0, 0]; } if (this.est === 'foge') { K.rapido = true; if ((this.t -= dt) < 0) { this.est = 'anda'; K.rapido = false; } }
     if (!A) { const q = this.povo.calca.perto(K.p.x, K.p.z, 0, 45); if (q) this.naCalcada(q); return [0, 0]; } let p = A.P[this.i]; if (Math.hypot(p[0] - K.p.x, p[1] - K.p.z) < 1.3) { const n = A.P.length; let i = this.i + this.dir; if (i < 0 || i >= n) { if (A.fecha) i = (i + n) % n; else { this.dir *= -1; i = this.i; } } this.i = i; p = A.P[i]; }
-    const v = Math.hypot(K.v.x, K.v.z); this.preso = v < .25 && !K.ac ? this.preso + dt : Math.max(0, this.preso - dt); if (this.preso > 1.4) { this.preso = 0; this.dir *= -1; const n = A.P.length; this.i = (this.i + this.dir * 2 + n) % n; }
+    const v = Math.hypot(K.v.x, K.v.z); this.preso = v < .25 && !K.ac ? this.preso + dt : Math.max(0, this.preso - dt); if (this.preso > 1.4) { this.preso = 0; if (this.meta) this.povo.vida.solta(this); this.dir *= -1; const n = A.P.length, i = this.i + this.dir * 2; this.i = A.fecha ? (i + n) % n : Math.max(0, Math.min(n - 1, i)); }
     let mx = p[0] - K.p.x, mz = p[1] - K.p.z, l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l; const dx = K.p.x - J.p.x, dz = K.p.z - J.p.z, d = Math.hypot(dx, dz); if (d < 1.5 && !J.noCarro) { mx += dx / d * .9; mz += dz / d * .9; l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l; } // desvia do jogador
     const f = this.est === 'foge' ? 1 : this.corre > 0 ? .8 : this.povo.pressa || .46; return [mx * f, mz * f];
   }

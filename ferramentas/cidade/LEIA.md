@@ -74,3 +74,8 @@
 - **mole.js**: corpo mole. `K.derruba({ vx, vy, vz, gx, gy, gz })` solta as juntas de qualquer pessoa (20 pontos, passo de 1/120 s); ela rola, para e se levanta de onde caiu. Só cai em batida muito forte: carro acima de 21 m/s de impacto, moto acima de 11. Queda de mais de 5,5 m também, e tira vida conforme a altura (menos que isso ele rola).
 - **frota.js**: cada motorista tem destino e segue o caminho mais curto (`planeja`). Carro parado na frente: espera de 4 a 10 s, dá ré, dá seta e contorna se os lados estiverem livres (`abre`).
 - **multidao.js** e **reage.js**: parte das pessoas revida quando apanha; desistem se você saca arma, foge ou bate demais.
+
+## Povo com destino
+- **caminhos.js**: calçadas em linhas contínuas (nunca cortam a rua), travessias (com sinal e de esquina), portas, lojas e pontos ao lado de cada calçada e o caminho mais curto entre dois lugares (`rota`). `predios.js` conta em `ENTRADAS` onde ficou a porta de verdade de cada construção (loja de porta abaixada não recebe ninguém).
+- **multidao.js**: cada pessoa escolhe para onde vai conforme a hora (`vontade`), espera o sinal, atravessa na faixa, entra pelo portão, compra na loja, olha vitrine, espera no ponto. Casais andam juntos, na orla há quem corra e quem vá até a água.
+- **assar/mapa.py** `troca_posto`: postos extras no miolo da cidade, sem mexer no resto do mapa. São 11 postos.
