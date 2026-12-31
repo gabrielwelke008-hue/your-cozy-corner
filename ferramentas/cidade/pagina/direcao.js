@@ -4,8 +4,8 @@ import { novoEstrago, novoG, mostraG, amassavel, estragar } from './batida.js';
 const lim = THREE.MathUtils.clamp, V = THREE.Vector3, R = Math.random;
 export const TIPOS = { moto: { max: 165 / 3.6, acel: 9.8, giro: .52, ad: 11.5, eixo: 1.5, gasto: .013 }, utilitario: { max: 150 / 3.6, acel: 6.4, giro: .58, ad: 10.5, eixo: 2.8, gasto: .032 }, sedan: { max: 160 / 3.6, acel: 6.9, giro: .58, ad: 10.8, eixo: 2.75, gasto: .03 }, hatch: { max: 150 / 3.6, acel: 6.6, giro: .6, ad: 10.5, eixo: 2.55, gasto: .028 }, esportivo: { max: 230 / 3.6, acel: 11, giro: .56, ad: 14, eixo: 2.75, gasto: .055 }, gt: { max: 285 / 3.6, acel: 13.5, giro: .56, ad: 15.5, eixo: 2.73, gasto: .062 }, antigo: { max: 195 / 3.6, acel: 8.6, giro: .56, ad: 10.6, eixo: 2.94, gasto: .06 }, golf: { max: 245 / 3.6, acel: 10.4, giro: .59, ad: 13.6, eixo: 2.64, gasto: .042 }, viatura: { max: 195 / 3.6, acel: 8.6, giro: .57, ad: 13, eixo: 2.75, gasto: .035 } };
 const RARO = { ...TIPOS.esportivo, max: 270 / 3.6, acel: 13, ad: 15.5, gasto: .065 };
-// peso (leve, a pedido): quanto o carro demora a obedecer e quanto embalo leva para a curva
-const PESO = { moto: .55, utilitario: .9, sedan: .8, hatch: .68, golf: .7, antigo: .92, esportivo: .7, gt: .72, viatura: .85 };
+// peso: quanto o carro demora a obedecer e quanto embalo leva para a curva
+const PESO = { moto: .55, utilitario: 1.35, sedan: 1.15, hatch: 1, golf: 1.05, antigo: 1.4, esportivo: 1.05, gt: 1.1, viatura: 1.25 };
 export function criarDirecao({ cena, carro, mundo, J, frota, cam, r }) {
   const eu = { tempo: 0, E: novoEstrago(), GS: novoG(), t: null, tipo: 'utilitario', canta: 0, choque: 0, aoBater() {}, aoVidro() {}, vazio: () => false, combo: 0 }, luzFreio = (() => { let m = null; carro.g.traverse(o => { if (o.isMesh && o.material.color.getHex() === 0x8e1216) m = o.material; }); return m; })();
   eu.G = eu.GS;
