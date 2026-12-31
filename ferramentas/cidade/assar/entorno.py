@@ -1,7 +1,7 @@
 # Desenha, visto de cima, o chão em volta da cidade (ruas e quadras que só se veem de longe): python entorno.py ruas.json relevo.npy chao_longe.webp
 import json,sys,math,numpy as np
 from PIL import Image,ImageDraw,ImageFilter
-D=json.load(open(sys.argv[1]));REL=np.load(sys.argv[2],allow_pickle=True).item();LAT,LON=REL['centro'];E=.8;ML=810;N=2048
+D=json.load(open(sys.argv[1]));REL=np.load(sys.argv[2],allow_pickle=True).item();LAT,LON=REL['centro'];E=.8;ML=1160;N=2048
 KX=111320*math.cos(math.radians(LAT))*E;KZ=110900*E;f=lambda q:(((q['lon']-LON)*KX+ML)/(2*ML)*N,(-(q['lat']-LAT)*KZ+ML)/(2*ML)*N)
 r=np.random.default_rng(3);b=Image.fromarray((r.random((128,128))*255).astype('u1')).resize((N,N),3).filter(ImageFilter.GaussianBlur(5));b=np.asarray(b)/255.
 c=np.zeros((N,N,3));c[:]=[150,146,134];v=(b>.52)[...,None];c=np.where(v,[108,118,80],c)*(.86+.28*r.random((N,N,1)));im=Image.fromarray(c.clip(0,255).astype('u1')).filter(ImageFilter.GaussianBlur(1.2));d=ImageDraw.Draw(im)

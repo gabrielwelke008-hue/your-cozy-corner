@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter,map_coordinates
 import mapbox_earcut as earcut
 from collections import defaultdict
 D=json.load(open(sys.argv[1])); REL=np.load(sys.argv[2],allow_pickle=True).item(); R=random.Random(5)
-LAT0,LON0=REL['centro']; ESC=.8; MEIO=450.; LIM=408.
+LAT0,LON0=REL['centro']; ESC=.8; MEIO=800.; LIM=760.
 KX=111320*math.cos(math.radians(LAT0))*ESC; KZ=110900*ESC
 P=lambda q:((q['lon']-LON0)*KX,-(q['lat']-LAT0)*KZ)
 CAIXA=box(-MEIO,-MEIO,MEIO,MEIO)
@@ -262,9 +262,10 @@ def especial(nome,w,d,ok,nota,h=None):
     n,p,u,r,_=b; y=float(alt(p[0]+u[0]*w/2,p[1]+u[1]*w/2))
     achata(ret((p[0]+u[1]*7,p[1]-u[0]*7),u,w,(8 if nome=='favela' else d+7)),y); OC.append(r.buffer(-.05)); ESP.append(dict(n=nome,x=p[0],z=p[1],u=u,w=w,d=d,r=r)); print(nome,[round(v) for v in p],'nota',round(n,2))
 def sobe(p,u): n=(-u[1],u[0]); f=lambda s,t:float(alt(p[0]+u[0]*s+n[0]*t,p[1]+u[1]*s+n[1]*t)); return -abs(np.mean([f(s,54) for s in(10,38,66)])-np.mean([f(s,0) for s in(10,38,66)])-7)
-especial('favela',76.8,55.5,lambda p,u:rua_de(p[0]+u[0]*38+u[1]*5,p[1]+u[1]*38-u[0]*5)['c']<=3,sobe)
-especial('praca',38,40,lambda p,u:True,lambda p,u:-math.hypot(p[0],p[1])/100+rua_de(p[0]+u[0]*19,p[1]+u[1]*19)['c'])
-especial('posto',32,34,lambda p,u:rua_de(p[0]+u[0]*16,p[1]+u[1]*16)['c'] in(3,4),lambda p,u:-math.hypot(p[0]-60,p[1]+20)/100)
+longe_de=lambda n,p,m:-1e3*sum(1 for e in ESP if e['n']==n and math.dist((e['x'],e['z']),p)<m)
+for _ in range(2): especial('favela',76.8,55.5,lambda p,u:rua_de(p[0]+u[0]*38+u[1]*5,p[1]+u[1]*38-u[0]*5)['c']<=3,lambda p,u:sobe(p,u)+longe_de('favela',p,650)-(9 if max(abs(p[0]),abs(p[1]))>640 else 0))
+for cx,cz in((0,0),(-430,330),(420,-420),(-380,-450)): especial('praca',38,40,lambda p,u:math.dist(p,(cx,cz))<330,lambda p,u:-math.dist(p,(cx,cz))/100+rua_de(p[0]+u[0]*19,p[1]+u[1]*19)['c'])
+for cx,cz in((0,0),(450,300),(-450,-200)): especial('posto',32,34,lambda p,u:rua_de(p[0]+u[0]*16,p[1]+u[1]*16)['c'] in(3,4),lambda p,u:-math.dist(p,(cx+60,cz-20))/100+longe_de('posto',p,250))
 TR=STRtree(OC); LG_T={'sobrado':(6.5,11),'casa':(9,12.5),'predio':(17,21),'comercial':(10,15),'galpao':(12,15),'terreno':(9,13),'torre':(16,24)}
 MD={'sobrado':9,'casa':14,'predio':14,'comercial':10,'galpao':10,'terreno':8,'torre':12}
 def anda(ring,s): 
@@ -272,7 +273,7 @@ def anda(ring,s):
 for bi,b in enumerate(BL):
     if b.area<150: continue
     b=shapely.geometry.polygon.orient(b,1)
-    b2=b.buffer(.22)
+    b2=b.buffer(.22); GOC=OC; OC=[o for o in GOC if o.intersects(b)]; OC0=len(OC); TR=STRtree(OC)   # só interessa o que está na mesma quadra
     for rg in [b.exterior,*b.interiors]:
         cs=np.array(rg.coords); runs=[];cur=[cs[0]]
         dv=[math.atan2(*(cs[i+1]-cs[i])) for i in range(len(cs)-1)]
@@ -333,10 +334,23 @@ for bi,b in enumerate(BL):
                         vai=vai+list(t.coords)[1:] if vai else list(t.coords)
                     if vai: MURO.append(vai)
                 pos=max(pos,z)
-OCU=unary_union([o.buffer(.05) for o in OC])
+    # miolo da quadra: torres de condomínio onde sobrou espaço
+    livre=b.buffer(-3); 
+    if OC: livre=livre.difference(unary_union([o.buffer(3) for o in OC]))
+    if livre.area>330:
+        cs=np.array(b.minimum_rotated_rectangle.exterior.coords); e=max(range(4),key=lambda i:math.dist(cs[i],cs[i+1])); u=cs[e+1]-cs[e]; u=u/np.hypot(*u); n=np.array([-u[1],u[0]]); c0=np.array(b.centroid.coords[0]); R0=math.hypot(b.bounds[2]-b.bounds[0],b.bounds[3]-b.bounds[1])/2
+        for g in getattr(livre,'geoms',[livre]):
+            if g.area<330: continue
+            for i in np.arange(-R0,R0,6):
+                for k in np.arange(-R0,R0,6):
+                    p=c0+u*i+n*k; r=ret(p,u,18,18)
+                    if not g.contains(r): continue
+                    g=g.difference(r.buffer(9,join_style='mitre')); OC.append(r); LOTES.append(dict(tp='torre',p=tuple(p),u=tuple(u),w=18.,d=18.,an=int(R.randint(9,21)),r=r,c=0,miolo=1))
+    OC=GOC+OC[OC0:]
+OCU=unary_union([o.buffer(.05) for o in OC]); ASF6=asf.buffer(6.5); shapely.prepare(ASF6); shapely.prepare(OCU)
 for l in LOTES:
     p,u=l['p'],l['u']; t=np.linspace(0,l['w'],7); l['y']=float(alt(p[0]+u[0]*t,p[1]+u[1]*t).max()); n=(-u[1],u[0]); a,bb=np.meshgrid(np.linspace(0,l['w'],5),np.linspace(0,l['d'],5)); h=alt(p[0]+u[0]*a+n[0]*bb,p[1]+u[1]*a+n[1]*bb); l['mn']=float(h.min());l['mx']=float(h.max())
-    fora=lambda s,o:asf.buffer(6.5).intersects(Point(p[0]+u[0]*s+n[0]*l['d']/2+u[0]*o,p[1]+u[1]*s+n[1]*l['d']/2+u[1]*o)) and not OCU.contains(Point(p[0]+u[0]*(s+o*2)+n[0]*l['d']/2,p[1]+u[1]*(s+o*2)+n[1]*l['d']/2))
+    fora=lambda s,o:ASF6.intersects(Point(p[0]+u[0]*s+n[0]*l['d']/2+u[0]*o,p[1]+u[1]*s+n[1]*l['d']/2+u[1]*o)) and not OCU.contains(Point(p[0]+u[0]*(s+o*2)+n[0]*l['d']/2,p[1]+u[1]*(s+o*2)+n[1]*l['d']/2))
     l['canto']=(1 if fora(0,-1) else 0)|(2 if fora(l['w'],1) else 0)
 # ---------- chão em malha: corta tudo numa grade para acompanhar o relevo
 def malha(pol,passo,tile=150):
@@ -356,7 +370,7 @@ def malha(pol,passo,tile=150):
             an=[np.array(r.exterior.coords)[:-1]]+[np.array(h.coords)[:-1] for h in r.interiors]; v=np.vstack(an); tri=earcut.triangulate_float64(v,np.cumsum([len(a) for a in an]))
             ix=[]
             for p in v:
-                k=(round(p[0]*50),round(p[1]*50))
+                k=(round(p[0]*40),round(p[1]*40))
                 if k not in T[0]: T[0][k]=len(T[1]);T[1].append(k)
                 ix.append(T[0][k])
             for t in tri.reshape(-1,3):
@@ -513,7 +527,7 @@ mal=[]
 for n,T in MA.items():
     for (i,j),t in sorted(T.items()):
         k=f'{n}_{i}_{j}'; poe('p_'+k,np.array(t[1],'<i2').ravel()); big=len(t[1])>65535; poe('i_'+k,np.array(t[2],'<u4' if big else '<u2')); mal.append([n,i,j])
-poe('pintura',np.round(np.array([[*(v*50 for v in p[:4]),p[4]*1000,p[5]] for p in PT])).astype('<i2').ravel())
+poe('pintura',np.round(np.array([[*(v*40 for v in p[:4]),p[4]*1000,p[5]] for p in PT])).astype('<i2').ravel())
 poe('longe',np.round(np.array([[x*20,z*20,a*5000,w*20,d*20,h*50,(float(alt(x,z)) if i else hl(x,z))*50] for (x,z,a,w,d,h),i in zip(LON,DEN)])).astype('<i2').ravel())
 r2=lambda v:round(float(v),2); r4=lambda v:round(float(v),4); pl=lambda l:[round(float(v),2) for c in l for v in c]
 J=dict(meio=MEIO,lim=LIM,ng=NG,ns=NS,nl=64,ml=MEIO+360,malhas=mal,guias=[pl(g) for g in GUIA],muros=[pl(m) for m in MURO],nomes=nomes,
@@ -539,7 +553,7 @@ if len(sys.argv)>4:
     im2=Image.new('RGB',im.size,(120,135,100));dr=ImageDraw.Draw(im2)
     for n,cor in(('grama',(120,140,95)),('calcada',(200,195,185)),('paulista',(225,220,215)),('asfalto',(80,80,82))):
         for t in MA[n].values():
-            for k in range(0,len(t[2]),3): dr.polygon([((t[1][q2][0]/50+MEIO)*K,(t[1][q2][1]/50+MEIO)*K) for q2 in t[2][k:k+3]],fill=cor)
+            for k in range(0,len(t[2]),3): dr.polygon([((t[1][q2][0]/40+MEIO)*K,(t[1][q2][1]/40+MEIO)*K) for q2 in t[2][k:k+3]],fill=cor)
     TC={'sobrado':(200,150,100),'casa':(190,110,90),'predio':(110,130,190),'comercial':(150,150,150),'galpao':(170,170,110),'terreno':(130,110,80),'torre':(60,80,170)}
     for l in LOTES: dr.polygon(f(l['r'].exterior.coords),fill=TC[l['tp']],outline=(50,40,40))
     for o in ESP: dr.polygon(f(o['r'].exterior.coords),fill=(230,80,40) if o['n']=='favela' else (60,200,80) if o['n']=='praca' else (240,210,40))
