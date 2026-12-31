@@ -48,7 +48,7 @@ export function casa(o, w, d, r) {
   o.caixa('reboco', 0, .14, 0, 2.1, -d, -.18, { cor: 0xc9c2b4 }); o.solido(0, .14, -d, -.18, 2.1);
 }
 // loja no térreo: vitrine, porta de aço ou aberta, com letreiro. Desenha no eixo da fachada, de 0 a W
-let nLoja = 0;
+let nLoja = 0; export const vez = n => { nLoja = n; }, corPredio = r => pega(r, CLARAS); // cada lote sorteia as mesmas lojas toda vez que é montado
 export function loja(o, W, h, r, { fundo = 5 } = {}) {
   if (/^POSTO/.test(LOJAS[nLoja % LOJAS.length].nome)) nLoja++; const k = nLoja++ % LOJAS.length, L = LOJAS[k], v = k / LOJAS.length, fechada = r() < .28, hv = Math.min(2.75, h - .9), V = [[.35, W - .35, .05, hv]], c = L.parede; o.parede('reboco', 0, W, 0, h, 0, V, { cor: c, fundo: .3 });
   if (fechada) { o.quad('aco', [.35, .05, -.18], [W - .35, .05, -.18], [W - .35, hv, -.18], [.35, hv, -.18], { cor: pega(r, [0xffffff, 0xc9ced2, 0x9db0a4, 0xd4b48a]) }); if (r() < .7) o.quad('pixo', [.6, .3, -.17], [Math.min(W - .6, 4.2), .3, -.17], [Math.min(W - .6, 4.2), 2.1, -.17], [.6, 2.1, -.17], { uv: [[0, (nLoja % 4) / 4], [1, (nLoja % 4) / 4], [1, (nLoja % 4 + 1) / 4], [0, (nLoja % 4 + 1) / 4]] }); }
@@ -82,8 +82,8 @@ export function predio(o, w, d, r, andares) {
   o.caixa('reboco', g0 - .9, g0 + 2, 0, 2.8, -2.8, -.1, { cor: cor2, pe: .3 }); o.quad('vidro', [g0 - .5, 1, -.09], [g0 + 1.6, 1, -.09], [g0 + 1.6, 2, -.09], [g0 - .5, 2, -.09], { cor: 0x223038 }); o.caixa('concreto', g0 - 1.2, g0 + 2.3, 2.8, 3, -3.1, .3, { cor: 0xe0dcd2, sem: '' }); o.solido(g0 - .9, g0 + 2, -2.8, -.1, 3);
 }
 // escritório de vidro
-export function comercial(o, w, d, r) {
-  const an = 3 + r() * 3 | 0, PD = 3.3, T = 4, D = Math.min(d, 17), H = T + an * PD, c = pega(r, [0x6a7074, 0xd6d3cb, 0xb39a84]); loja(o, w, T, r); o.solido(0, w, -D, -3.3, H); o.solido(0, .35, -3.3, 0, H); o.solido(w - .35, w, -3.3, 0, H); o.solido(0, w, -3.3, 0, H, 2.75);
+export function comercial(o, w, d, r, andares, fundo = 17) {
+  const an = andares ?? (3 + r() * 3 | 0), PD = 3.3, T = 4, D = Math.min(d, fundo), H = T + an * PD, c = pega(r, [0x6a7074, 0xd6d3cb, 0xb39a84]); loja(o, w, T, r); o.solido(0, w, -D, -3.3, H); o.solido(0, .35, -3.3, 0, H); o.solido(w - .35, w, -3.3, 0, H); o.solido(0, w, -3.3, 0, H, 2.75);
   lados(o, 0, w, -D, 0, (W, q) => { if (q !== 'f') { o.parede('reboco', 0, W, 0, H, 0, [], { cor: c }); if (q === 'k') return; } if (q === 'f') { for (let a = 0; a < an; a++) { const y = T + a * PD, n = Math.round(W / 1.5); for (let i = 0; i < n; i++) { const x = W * i / n, X = W * (i + 1) / n; o.quad('vidro', [x, y, -.05], [X, y, -.05], [X, y + PD, -.05], [x, y + PD, -.05], { cor: r() < .16 ? 0x51646c : 0x3a525c }); o.caixa('metal', x - .03, x + .03, y, y + PD, -.05, .05, { cor: 0x2a2d30, sem: 'btk' }); } o.caixa('metal', 0, W, y + .85, y + .91, -.05, .03, { cor: 0x2a2d30, sem: 'k' }); o.caixa('concreto', 0, W, y - .18, y + .12, -.05, .14, { cor: c, sem: 'k' }); } o.caixa('reboco', 0, .3, T, H, -.05, .2, { cor: c, sem: 'k' }); o.caixa('reboco', W - .3, W, T, H, -.05, .2, { cor: c, sem: 'k' }); } else o.escorre(0, W, H, 4, 0, r); });
   laje(o, 0, w, -D, 0, H, r, c, 1); for (let i = 0; i < 3; i++) { const x = 1.5 + i * 2.2; if (x + 1.4 < w) { o.caixa('metal', x, x + 1.4, H, H + 1.1, -D + 2, -D + 3.3, { cor: 0xb9bcbc }); } } if (D < d - 1) o.quad('concreto', [0, .03, -D], [w, .03, -D], [w, .03, -d], [0, .03, -d], { cor: 0xa8a296 });
 }

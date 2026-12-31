@@ -1,13 +1,12 @@
 // A favela: um morro em patamares, casa grudada em casa, becos estreitos e escadarias que não se alinham. Carro não passa; gente passa, pula de laje em laje e sai por qualquer lado.
 import * as THREE from 'three';
-import * as P from './predios.js'; import { PASSEIO } from './cidade.js';
+import * as P from './predios.js'; import { PASSEIO } from './pista.js';
 const PI = Math.PI, entre = (r, a, b) => a + r() * (b - a), pega = (r, l) => l[r() * l.length | 0];
-export const MORRO = { x0: -192, x1: -83.8, z0: 5, z1: 83 };
 const FUNDO = 7.2, BECO = 1.7, ANDAR = 2.75, D = .18, SOBE = [8, 9, 9, 10, 9]; // degraus de cada subida
 const VIVAS = [0x7fb3c4, 0xe0a24a, 0xd97f6a, 0x8fb77a, 0xe6cf6a, 0xc98fb0, 0x5f97ad, 0xe8e2d2, 0xd9c7a2], ROUPA = [0xc0392b, 0xf2f2ee, 0x2c5f9e, 0xf0c22e, 0x2f8f5b, 0x23262b, 0xd98cae, 0x7a5aa0];
-export function favela(oeste, leste, xb, c, d, r, fios) {
-  const N = [PASSEIO]; for (const s of SOBE) N.push(N[N.length - 1] + s * D); const nb = SOBE.length + 1, frente = k => xb - k * (FUNDO + BECO), obra = x => x > xb - 27 ? leste : oeste;
-  const fio = (a, b, f) => { const n = 7; for (let k = 0; k < n; k++) for (const t of [k / n, (k + 1) / n]) fios.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - f * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t); };
+export function* favela(O, xb, c, d, r, fios) {
+  const N = [PASSEIO]; for (const s of SOBE) N.push(N[N.length - 1] + s * D); const nb = SOBE.length + 1, frente = k => xb - k * (FUNDO + BECO), obra = () => O;
+  const fio = (a, b, f) => fioM(O.mundo(...a), O.mundo(...b), f), fioM = (a, b, f) => { const n = 7; for (let k = 0; k < n; k++) for (const t of [k / n, (k + 1) / n]) fios.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - f * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t); };
   const piso = (x0, x1, z0, z1, h) => { const o = obra((x0 + x1) / 2); o.caixa('concreto', x0, x1, 0, h, z0, z1, { cor: 0xb5afa3, topo: 0xc4beb1 }); o.solido(x0, x1, z0, z1, h, 0, { cor: 0xaaa59a }); };
   // lance de escada: do ponto a (baixo) ao b (alto) no eixo dado
   const escada = (eixo, a, b, l0, l1, y0, y1) => { const n = Math.round((y1 - y0) / D); for (let i = 0; i < n; i++) { const p = a + (b - a) * i / n, q = a + (b - a) * (i + 1) / n, u = Math.min(p, q), v = Math.max(p, q), h = y0 + (i + 1) * D, o = obra(eixo === 'x' ? u : l0), X = eixo === 'x' ? [u, v, l0, l1] : [l0, l1, u, v]; o.caixa('concreto', X[0], X[1], 0, h, X[2], X[3], { cor: 0xa9a397, topo: i % 2 ? 0xc2bcb0 : 0xb8b2a6 }); o.solido(X[0], X[1], X[2], X[3], h, 0, { cor: 0xaaa59a }); } };
@@ -20,7 +19,7 @@ export function favela(oeste, leste, xb, c, d, r, fios) {
   for (let k = 0; k < nb; k++) { // cada fileira: grupos de casas, e entre os grupos uma escadaria para o beco de trás
     const xf = frente(k), xt = xf - FUNDO, y = N[k], ult = k === nb - 1; let z = c, g = 1 + (k * 2 + 1) % 3, n = 0; const casas = [];
     while (d - z > .1) { if (!ult && n === g && d - z > 9) { const w = entre(r, 1.35, 1.75); subida(k, z, z + w); z += w; n = 0; g = 1 + (r() * 2.6 | 0); continue; } let w = entre(r, 4.2, 6.8); if (d - z - w < 4.2) w = d - z > 8.4 ? (d - z) / 2 : d - z; casas.push([z, z + w]); z += w; n++; }
-    casas.forEach(([a, b], i) => casa(k, xf, a, b, y, i));
+    for (const [i, [a, b]] of casas.entries()) { casa(k, xf, a, b, y, i); yield; }
   }
   function subida(k, z0, z1) { const xf = frente(k), xt = xf - FUNDO, y0 = N[k], y1 = N[k + 1], n = SOBE[k], L = n * .38, m = xf - entre(r, .3, FUNDO - L - .3); if (y0 > PASSEIO + .01) piso(m, xf, z0, z1, y0); escada('x', m, m - L, z0, z1, y0, y1); piso(xt, m - L, z0, z1, y1); corrimao(m, z1 - .07, y0 + .1, m - L, z1 - .07, y1); }
   function casa(k, xf, z0, z1, y, i) {
@@ -41,14 +40,11 @@ export function favela(oeste, leste, xb, c, d, r, fios) {
     else { const e = .12; for (const [a, b, s, t] of [[0, w, -e, 0], [0, e, -FUNDO, -e], [w - e, w, -FUNDO, -e]]) { o.caixa(lado, a, b, T, T + .85, s, t, {}); o.solido(a, b, s, t, T + .85, T); } }
     if (r() < .72) P.caixaDagua(o, entre(r, .9, w - .9), -FUNDO + 1, T, r); if (r() < .45) P.parabolica(o, w - .7, -1.4, T, entre(r, -.4, 1)); if (r() < .3) P.antena(o, .7, -3, T, r);
     if (r() < .5) varal([.3, T + 1.7, -2.2], [w - .3, T + 1.7, -2.2], (...p) => o.mundo(...p), o); o.sai();
-    if (k && r() < .55) { const X = xf + BECO, zz = (z0 + z1) / 2, h = y + entre(r, 3.4, 4.6); for (let j = 0; j < 4; j++) fio([xf, h + r() * .5, zz + entre(r, -1.5, 1.5)], [X, h + r() * .7, zz + entre(r, -3, 3)], .18); if (r() < .4) varal([xf + .05, y + 3.3, zz], [X - .05, y + 3.3, zz + .1], (...p) => p, obra(xf), true); }
+    if (k && r() < .55) { const X = xf + BECO, zz = (z0 + z1) / 2, h = y + entre(r, 3.4, 4.6); for (let j = 0; j < 4; j++) fio([xf, h + r() * .5, zz + entre(r, -1.5, 1.5)], [X, h + r() * .7, zz + entre(r, -3, 3)], .18); if (r() < .4) varal([xf + .05, y + 3.3, zz], [X - .05, y + 3.3, zz + .1], (...p) => O.mundo(...p), obra(xf), true); }
     if (k && r() < .4) { const O = obra(xf); O.caixa('metal', xf + .02, xf + .5, y + 2.55, y + 2.6, z0 + .3, z0 + .36, { cor: 0x777777, sem: '' }); O.caixa('luz', xf + .32, xf + .5, y + 2.48, y + 2.55, z0 + .24, z0 + .42, { sem: 't' }); }
   }
   // roupa no varal
-  function varal(a, b, f, o, mundo) { const n = Math.max(2, Math.hypot(b[0] - a[0], b[2] - a[2]) / .55 | 0); fio(f(...a), f(...b), .1); for (let i = 1; i < n; i++) { if (r() < .25) continue; const t = i / n, y = a[1] - .1 * 4 * t * (1 - t), x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t, w = entre(r, .16, .24), h = entre(r, .4, .75), c = pega(r, ROUPA), s = (r() - .5) * .08; for (const v of [1, -1]) { const A = [x - w, y - h, z + s], B = [x + w, y - h, z + s], C = [x + w, y, z], E = [x - w, y, z]; o.quad('reboco', ...(v > 0 ? [A, B, C, E] : [B, A, E, C]), { cor: c, ao: [.85, .85, 1, 1] }); } } }
+  function varal(a, b, f, o, mundo) { const n = Math.max(2, Math.hypot(b[0] - a[0], b[2] - a[2]) / .55 | 0); fioM(f(...a), f(...b), .1); for (let i = 1; i < n; i++) { if (r() < .25) continue; const t = i / n, y = a[1] - .1 * 4 * t * (1 - t), x = a[0] + (b[0] - a[0]) * t, z = a[2] + (b[2] - a[2]) * t, w = entre(r, .16, .24), h = entre(r, .4, .75), c = pega(r, ROUPA), s = (r() - .5) * .08; for (const v of [1, -1]) { const A = [x - w, y - h, z + s], B = [x + w, y - h, z + s], C = [x + w, y, z], E = [x - w, y, z]; o.quad('reboco', ...(v > 0 ? [A, B, C, E] : [B, A, E, C]), { cor: c, ao: [.85, .85, 1, 1] }); } } }
   // os fios principais descem o morro de laje em laje
   for (let i = 0; i < topos.length; i++) { const a = topos[i], b = topos.find((q, j) => j > i && Math.abs(q[0] - a[0]) > 5 && Math.abs(q[1] - a[1]) < 7); if (b && r() < .6) for (let j = 0; j < 3; j++) fio([a[0] - 1, a[3] + 1.4 + j * .12, a[1] + 1], [b[0] - 1, b[3] + 1.5 + j * .1, b[1] + 2], .5); }
-  // o resto do morro, para lá do limite: só fachada
-  const x0 = frente(nb - 1) - FUNDO, y5 = N[nb - 1]; oeste.quad('grama', [x0 - 48, y5 + 13, d + 1], [x0, y5 - .3, d + 1], [x0, y5 - .3, c - 1], [x0 - 48, y5 + 13, c - 1], { cor: 0x9a8a6a }); for (const [a, b, s] of [[x0 - 48, x0, d + 1], [x0, x0 - 48, c - 1]]) oeste.quad('grama', [a, -.1, s], [b, -.1, s], [b, b === x0 ? y5 - .3 : y5 + 13, s], [a, a === x0 ? y5 - .3 : y5 + 13, s], { cor: 0x8a7a5c });
-  for (let k = 0; k < 7; k++) { let z = c - .5; const x = x0 - 1.2 - k * 6.6, y = y5 + .6 + k * 1.75; while (z < d - 2) { const w = entre(r, 4, 7), h = ANDAR * (1 + (r() * 2.6 | 0)), m = r() < .68 ? 'baiano' : 'reboco', cor = m === 'baiano' ? 0xffffff : pega(r, VIVAS); oeste.entra(x, z + w, PI / 2); oeste.caixa(m, 0, w, y - 3, y + h, -5.6, 0, { cor, topo: 0xb8b2a6 }); for (let a = y; a < y + h - 1; a += ANDAR) { for (const q of [w * .28, w * .72]) oeste.caixa('vidro', q - .5, q + .5, a + 1, a + 2.05, 0, .02, { cor: 0x24343c, sem: 'bk' }); oeste.caixa('concreto', 0, w, a + ANDAR - .2, a + ANDAR, 0, .03, { cor: 0xbab4a8, sem: 'k' }); } if (r() < .6) P.caixaDagua(oeste, w / 2, -3, y + h, r); else if (r() < .5) oeste.quad('aco', [-.2, y + h + 1.6, .2], [w + .2, y + h + 1.6, .2], [w + .2, y + h + 2.2, -5.8], [-.2, y + h + 2.2, -5.8], { cor: 0xb5b1a8 }); oeste.sai(); z += w + (r() < .2 ? 1.2 : 0); } }
 }
