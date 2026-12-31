@@ -14,11 +14,11 @@ function objeto(corpo, k) {
 }
 const INI = { celular: 20, mensagem: 24, cigarro: 117 };
 export function maos(p) { const l = p.J.leva, k = l && l.w > .5 && l.t * 15 > INI[l.k] ? l.k : null; if (p.tem === k) return; p.tem = k; const O = p.objs || (p.objs = {}); for (const n in O) O[n].visible = false; if (k) { (O[k] || (O[k] = objeto(p.corpo, k))).visible = true; } }
-export const calmo = g => g.est === 'anda' || g.est === 'para' || g.est === 'senta';
+export const calmo = g => g.est === 'anda' || g.est === 'para' || g.est === 'senta' || g.est === 'olha' || g.est === 'responde';
 let so = null; // quem está parado esperando alguém para conversar
 // decide o que a pessoa que acabou de aparecer está fazendo
 export function rotina(p, povo) {
-  const K = p.J, r = Math.random(); K.leva = null; p.par = null; if (p.lei) return;
+  const K = p.J, h = povo.hora ?? 12, r = povo.chuva > .3 ? .9 : h > 6 && h < 8.6 ? (Math.random() < .6 ? .6 : Math.random()) : h > 19 || h < 2 ? Math.random() * .62 : Math.random(); K.leva = null; p.par = null; if (p.lei) return;
   if (so && (so === p || !so.vivo || so.est !== 'para' || so.par)) so = null;
   if (so && !povo.naTela(so.J.p.x, so.J.p.z) && Math.hypot(so.J.p.x - povo.J.p.x, so.J.p.z - povo.J.p.z) < 95 && r < .75) { const a = so.J.a, q = so.J.p; p.nasce(q.x + Math.sin(a) * 1.02, q.z + Math.cos(a) * 1.02, a + Math.PI); K.a = a + Math.PI; p.est = 'para'; p.quer = K.a; p.par = so; so.par = p; p.t = so.t = sorte(60, 140); p.fala = false; so.fala = true; p.vira = so.vira = 0; so = null; return; }
   if (r < .16) K.levar('mensagem'); else if (r < .28) K.levar('celular'); else if (r < .5) { // para na beira das casas, de lado para a rua

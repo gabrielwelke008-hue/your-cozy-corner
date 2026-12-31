@@ -7,7 +7,7 @@ const cor = (g, c) => { g = g.index ? g.toNonIndexed() : g; C3.set(c); const n =
 const bx = (w, h, d, x, y, z, c, rx = 0) => cor(new THREE.BoxGeometry(w, h, d).rotateX(rx).translate(x, y, z), c), cil = (r, l, x, y, z, c, n = 18) => cor(new THREE.CylinderGeometry(r, r, l, n).rotateZ(PI / 2).translate(x, y, z), c);
 const ovo = (rx, ry, rz, x, y, z, c, inc = 0) => cor(new THREE.SphereGeometry(1, 22, 16).scale(rx, ry, rz).rotateX(inc).translate(x, y, z), c);
 const cano = (P, r, c, n = 9) => cor(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p => new V(...p))), 18, r, n, false), c);
-const RE = .305, ZF = .72, ZT = -.62; let G0 = null;
+const RE = .305, ZF = .72, ZT = -.62; let G0 = null; const ap = new V(), av = new V();
 export function pecas() {
   if (G0) return G0; const j = l => mergeGeometries(l), PR = 0x17181a, AC = 0x9a9ea2, ES = 0x3a3d40;
   const pint = j([ovo(.155, .135, .27, 0, .83, .13, 0xffffff, .1), ovo(.115, .075, .2, 0, .79, -.56, 0xffffff, .22), ovo(.06, .11, .2, .13, .68, .3, 0xffffff, .35), ovo(.06, .11, .2, -.13, .68, .3, 0xffffff, .35), ovo(.07, .09, .17, .1, .66, -.33, 0xffffff, .3), ovo(.07, .09, .17, -.1, .66, -.33, 0xffffff, .3)]);
@@ -22,14 +22,19 @@ export function pecas() {
 export function cascaMoto(c) {
   const P = pecas(), g = new THREE.Group(), tinta = new THREE.MeshPhysicalMaterial({ color: c, roughness: .3, metalness: .3, clearcoat: 1, clearcoatRoughness: .08 }), mr = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, metalness: .45 }), ml = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .2, emissive: 0x555555 }), so = (geo, m, pai = g) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; pai.add(o); return o; };
   g.rotation.order = 'YXZ'; so(P.pint, tinta); so(P.resto, mr); so(P.tras, ml); const eixo = new THREE.Group(), gar = new THREE.Group(); eixo.position.set(0, .9, .49); eixo.rotation.x = -.38; g.add(eixo); eixo.add(gar); const dentro = new THREE.Group(); dentro.rotation.x = .38; gar.add(dentro); const des = new THREE.Group(); des.position.set(0, -.9, -.49); dentro.add(des); so(P.garfo, mr, des); so(P.tampa, tinta, des); so(P.frente, ml, des); const rf = so(P.roda, mr, des), rt = so(P.roda, mr); rf.position.set(0, RE, ZF); rt.position.set(0, RE, ZT);
-  const eu = { g, G: novoG(), t: 'moto', cor: c, E: novoEstrago(), moto: true, garfo: gar, desce: des, abre() {}, luz() {}, poe(p, a, inc, rol, anda, est = 0) { g.position.copy(p); g.rotation.set(inc, a, rol); gar.rotation.y = est * .8; rf.rotation.x += anda / RE; rt.rotation.x += anda / RE; } }; return eu;
+  const eu = { g, G: novoG(), t: 'moto', cor: c, E: novoEstrago(), moto: true, garfo: gar, desce: des, abre() {}, luz() {}, poe(p, a, inc, rol, anda, est = 0, emp = 0) { g.position.copy(p); g.rotation.set(inc, a, rol); if (emp) { ap.set(0, RE, emp > 0 ? ZT : ZF); av.copy(ap).applyQuaternion(g.quaternion); g.rotation.x = inc - emp; g.position.add(av).sub(ap.applyQuaternion(g.quaternion)); } gar.rotation.y = est * .8; rf.rotation.x += anda / RE; rt.rotation.x += anda / RE; } }; return eu;
 }
 // inclina para dentro da curva
 export const inclina = (carro, m, dt) => { const da = Math.atan2(Math.sin(carro.a - (m.ua ?? carro.a)), Math.cos(carro.a - (m.ua ?? carro.a))); m.ua = carro.a; const v = carro.v, w = Math.abs(da) > .5 ? 0 : da / Math.max(dt, .004), q = Math.max(-.78, Math.min(.78, -Math.atan(v * w / 9.8) * 1.05)); m.rol = (m.rol || 0) + (q - (m.rol || 0)) * (1 - Math.exp(-dt * 7)); return m.rol; };
 // monta o boneco: tudo é achado a partir da moto já inclinada
 const X = new V(), q1 = new THREE.Quaternion(), t = new V(), h = new V();
-export function monta(corpo, m, freio) {
-  const o = corpo.o, g = corpo.g; m.g.updateMatrixWorld(true); g.quaternion.copy(m.g.quaternion); g.updateMatrixWorld(true); o.Hips.getWorldPosition(h); t.set(0, .915, -.24).applyMatrix4(m.g.matrixWorld); g.position.add(t.sub(h)); g.updateMatrixWorld(true); X.set(1, 0, 0).applyQuaternion(g.quaternion);
-  corpo.giraMundo(o.Spine, q1.setFromAxisAngle(X, .3)); corpo.giraMundo(o.Spine1, q1.setFromAxisAngle(X, .16)); corpo.giraMundo(o.Neck, q1.setFromAxisAngle(X, -.3));
-  for (const [l, s] of [['Left', 1], ['Right', -1]]) { t.set(s * .335, 1.075, .29).applyMatrix4(m.desce.matrixWorld); corpo.alcanca(o[l + 'Arm'], o[l + 'ForeArm'], o[l + 'Hand'], t, 1, new V(0, 1, 0)); const chao = s === 1 && freio; t.set(s * (chao ? .3 : .19), chao ? .09 : .42, chao ? -.02 : -.14).applyMatrix4(m.g.matrixWorld); corpo.alcanca(o[l + 'UpLeg'], o[l + 'Leg'], o[l + 'Foot'], t, 1, X.clone()); }
+const Z = new V(), JO = new V(), mist = (a, b, k) => a + (b - a) * k;
+// p1: em pé no banco; p2: deitado para trás com a mão no chão
+export function monta(corpo, m, freio, p1 = 0, p2 = 0) {
+  const o = corpo.o, g = corpo.g; m.g.updateMatrixWorld(true); g.quaternion.copy(m.g.quaternion); g.updateMatrixWorld(true); o.Hips.getWorldPosition(h); t.set(p2 * .2, .915 + p1 * .6 - p2 * .1, -.24 - p1 * .06 - p2 * .12).applyMatrix4(m.g.matrixWorld); g.position.add(t.sub(h)); g.updateMatrixWorld(true); X.set(1, 0, 0).applyQuaternion(g.quaternion); Z.set(0, 0, 1).applyQuaternion(g.quaternion);
+  const dobra = (b, a, l) => { q1.setFromAxisAngle(X, a); corpo.giraMundo(b, q1); if (l) corpo.giraMundo(b, q1.setFromAxisAngle(Z, l)); }; dobra(o.Spine, .3 + p1 * .75 - p2 * .55, -p2 * .75); dobra(o.Spine1, .16 + p1 * .4 - p2 * .3, -p2 * .6); dobra(o.Neck, -.3 - p1 * .8 + p2 * .2, p2 * .5);
+  for (const [l, s] of [['Left', 1], ['Right', -1]]) {
+    t.set(s * .335, 1.075, .29).applyMatrix4(m.desce.matrixWorld); if (p2 > .01 && s === 1) { m.g.localToWorld(h.set(.62, RE, ZT - .15)); h.y = m.g.position.y + (m.solo || 0) + .07; t.lerp(h, p2); } corpo.alcanca(o[l + 'Arm'], o[l + 'ForeArm'], o[l + 'Hand'], t, 1, new V(0, 1, 0));
+    const chao = s === 1 && freio; t.set(s * (chao ? .3 : mist(.19, .09, p1)), chao ? .09 : mist(.42, 1.0, p1), chao ? -.02 : mist(-.14, -.42, p1)).applyMatrix4(m.g.matrixWorld); corpo.alcanca(o[l + 'UpLeg'], o[l + 'Leg'], o[l + 'Foot'], t, 1, JO.copy(X));
+  }
 }

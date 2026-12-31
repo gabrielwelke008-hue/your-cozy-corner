@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Pessoa } from './povo.js'; import { M as MAPA } from './mapa.js'; import { rua } from './pista.js'; import { caixa } from './mundo.js'; import { novoEstrago } from './batida.js';
 const V = THREE.Vector3, lim = THREE.MathUtils.clamp, volta = a => Math.atan2(Math.sin(a), Math.cos(a)), sorte = (a, b) => a + Math.random() * (b - a), gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15;
-export const PESO = { tiro: .2, carro: 1, agride: .7, fere: 1.6, mata: 2.6, assalta: 1.5, loja: 3.2, blitz: 0, ferePolicial: 2.2, mataPolicial: 4 }, NIVEL = [1, 3, 7, 13, 22, 34], SOME = [0, 24, 36, 55, 80, 115, 170], VMAX = [0, 17, 25, 31, 38, 44, 48];
+export const PESO = { tiro: .2, carro: 1, agride: .7, fere: 1.6, mata: 2.6, assalta: 1.5, loja: 3.2, blitz: 0, grau: .6, ferePolicial: 2.2, mataPolicial: 4 }, NIVEL = [1, 3, 7, 13, 22, 34], SOME = [0, 24, 36, 55, 80, 115, 170], VMAX = [0, 17, 25, 31, 38, 44, 48];
 export function criarPolicia({ cena, povo, mundo, J, carro, grafo, frota, fx, atira, alto, aviso, aoBater = () => {} }) {
   const NP = alto ? 10 : 5, NV = alto ? 6 : 4, guardas = [], carros = [], eu = { olho: () => 1, soma, caminho, coloca, guarda, fala() {}, enxerga: g => povo.ve(cab(g), peito(), alc(40)), nivel: 0, pontos: 0, longe: 0, ultimo: null, crime, passo, guardas, carros, zera, vendo: false, liga: [], preso() {}, perto: 1e9, rendido: false }; let vindo = false, vt = 0, tg = 0, nq = 0;
   const peito = () => new V(J.p.x, J.y + (J.noCarro ? 1.1 : J.agachado ? .75 : 1.25), J.p.z), cab = g => new V(g.J.p.x, g.J.y + 1.6, g.J.p.z);
@@ -13,7 +13,7 @@ export function criarPolicia({ cena, povo, mundo, J, carro, grafo, frota, fx, at
   function guarda(x, z, a, arma) { const g = guardas.find(g => g.fora); if (!g) return null; g.chama(x, z); g.est = 'anda'; g.J.a = a; g.J.arma = arma; g.posto = { x, z, a, arma }; return g; }
   function soma(q) { eu.pontos += q; let n = 0; while (n < 6 && eu.pontos >= NIVEL[n]) n++; if (n > eu.nivel) eu.nivel = n; if (eu.nivel) { eu.some = SOME[eu.nivel]; eu.longe = 0; eu.ultimo = { x: J.p.x, z: J.p.z }; } }
   // só conta o crime que alguém viu: policial na hora; morador liga depois de uns segundos
-  function crime(tipo, vit) { const q = PESO[tipo] || 1, p = peito(); if (/Policial/.test(tipo)) return soma(q); for (const g of guardas) if (g.vivo && povo.ve(cab(g), p, 70)) return soma(q); for (const c of carros) if (povo.ve(new V(c.p.x, c.p.y + 1.7, c.p.z), p, 70)) return soma(q); if (tipo === 'loja') { eu.liga.push({ t: 2.5, q }); return; }
+  function crime(tipo, vit) { const q = PESO[tipo] || 1, p = peito(); if (/Policial/.test(tipo)) return soma(q); for (const g of guardas) if (g.vivo && povo.ve(cab(g), p, 70)) return soma(q); for (const c of carros) if (povo.ve(new V(c.p.x, c.p.y + 1.7, c.p.z), p, 70)) return soma(q); if (tipo === 'grau') return; if (tipo === 'loja') { eu.liga.push({ t: 2.5, q }); return; }
     const w = povo.gente.find(g => g !== vit && g.vivo && g.est !== 'encolhe' && povo.ve(cab(g), p, 45)); if (!w) return; const l = eu.liga.find(l => l.w === w); if (l) l.q += q; else { eu.liga.push({ w, q, t: sorte(3.5, 6) }); if (!eu.nivel) aviso('Alguém viu e está ligando para a polícia'); } }
   function zera() { eu.disse = false; eu.rendido = false; eu.nivel = eu.pontos = eu.longe = 0; eu.liga.length = 0; eu.ultimo = null; for (const c of carros) if (c.est !== 'blitz') c.est = 'vai embora'; }
   // ---- caminho a pé: grade de 60 cm conferida só onde precisa
