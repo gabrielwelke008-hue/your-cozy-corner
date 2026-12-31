@@ -36,7 +36,7 @@ export function criarDirecao({ cena, carro, mundo, J, frota, cam, r }) {
     for (let i = 0; i < n * 2; i++) solta(cx, y + R() * .5, cz, vx * .3 + nx * 3 * R() + (R() - .5) * 6, 1.5 + R() * 4, vz * .3 + nz * 3 * R() + (R() - .5) * 6, 10, .9, .8, .9, .95, .9, .035, 0); for (let i = 0; i < n; i++) peca(cx, y + R() * .4, cz, vx * .45 + nx * 2 + (R() - .5) * 5, 2 + R() * 4 * (q + .3), vz * .45 + nz * 2 + (R() - .5) * 5, .08 + R() * .3, .02 + R() * .05, .08 + R() * .22, i % 3 ? cor : 0x17181a);
     if (q > .3) eu.aoVidro(q); const fr = Math.abs(f) > Math.abs(l), lado = f > 0 ? 1 : -1; if (fr && q > .42 && !E.peca[f > 0 ? 0 : 1]) { E.peca[f > 0 ? 0 : 1] = true; peca(o.p.x + s * lado * 2.2, y, o.p.z + c * lado * 2.2, vx * .5 + nx * 2, 2.6, vz * .5 + nz * 2, 1.65, .16, .1, cor, o.a); } if (f > .5 && E.dano[0] > .75 && !E.capo) { E.capo = true; peca(o.p.x + s * 1.5, o.p.y + 1, o.p.z + c * 1.5, vx * .4, 5.5, vz * .4, 1.35, .04, 1, cor, o.a); } return h;
   }
-  eu.quebra = quebra;
+  eu.quebra = quebra; eu.solta = solta; eu.peca = peca;
   // um passo de choque: T é o que o carro encostou
   function bater(T) {
     const c = T.b && T.b.carro, pol = T.b && T.b.dono && T.b.dono.eViatura ? T.b.dono : null, { nx, nz } = T; let ox = 0, oz = 0; if (c) { if (c.bat) { ox = c.vx; oz = c.vz; } else if (!c.parado) { ox = Math.sin(c.a) * c.v; oz = Math.cos(c.a) * c.v; } } else if (pol) { ox = Math.sin(pol.a) * pol.v + (pol.ex || 0); oz = Math.cos(pol.a) * pol.v + (pol.ez || 0); }

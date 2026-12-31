@@ -5,7 +5,7 @@ const V = THREE.Vector3, sorte = (a, b) => a + Math.random() * (b - a), hyp = Ma
 export function criarBandidos({ povo, policia, J, jogo, fx, atira, falar, noite }) {
   const eu = { lista: [], passo, pedido: null, vai, get prox() { return prox; }, set prox(v) { prox = v; } }; let prox = sorte(70, 130), vindo = false, nq = 0;
   class Bandido extends Pessoa {
-    constructor(DD) { super(povo, DD, 'rapaz', true); this.bandido = true; this.alvo = new V(); this.erro = new V(); this.saque = 0; this.J.aoLargar = () => {}; }
+    constructor(DD) { super(povo, DD, 'rapaz', true); this.bandido = true; this.alvo = new V(); this.erro = new V(); this.saque = 0; }
     assusta() { if (!this.vivo) return; if (this.est !== 'foge') this.muda('atira'); } // apanhou: reage
     muda(e) { this.est = e; this.tb = 0; this.rota = null; this.rt = 0; this.tiros = 0; this.pausa = sorte(.5, 1); if (e !== 'atira' && e !== 'manda') { this.J.mira = false; this.J.arma = 'nada'; } }
     onde() { const q = this.vit; return q ? q.J.p : J.p; }
