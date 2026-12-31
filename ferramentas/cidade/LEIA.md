@@ -64,3 +64,8 @@
 - `P.posto(o, w, d, r, v)`: `v` 0 é o laranja e branco, 1 é o azul com faixas de luz. A loja fica no fundo do lote, com ponto próprio (`q.lote`); a bomba usa `cx, cz`.
 - Drive-thru: de carro, parado perto da janela da lanchonete (`cx, cz`).
 - `seca(lote, u0, u1, f0, f1, k)` em acende.js: área coberta, onde a chuva não molha o chão (canal G do mapa de areia).
+
+## Mapinha em perspectiva, velocímetro e guia
+- **mapinha.js**: `perto()` desenha o mapinha como uma câmera inclinada atrás do jogador. O chão é calculado ponto a ponto a partir da distância até a rua (`M.sd`), os prédios são caixas (altura encurtada), a rota é a faixa rosa. Destino e norte ficam presos na beirada. `grande()` é o mapa aberto, com as mesmas cores.
+- **direcao.js** `contagiros(gas, tanque)`: giro em verde com fim vermelho, marcha no meio, velocidade embaixo e o tanque no arco de fora.
+- **guia.js**: linha amarela sobre a rua até o destino e fogo azul no escape dos esportivos.
