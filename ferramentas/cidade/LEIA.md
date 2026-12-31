@@ -17,3 +17,4 @@
 - `quebra.js`: placas, lixeiras, hidrantes e cones que caem quando o carro bate.
 - `motoboy.js`: motoqueiros do trânsito (a direção deles é a mesma de `frota.js`; o piloto é assado na pose uma vez).
 - Pneu furado: `direcao.fura(i)`, `E.furo`; conserto na loja do posto (`direcao.conserta`).
+- **salas.js**: lanchonetes, lojas de armas e de roupas por dentro (chão, balcão, móveis). `criarLugares` marca o lote (`l.lote`) e põe o ponto de compra no balcão; `cidade.js` passa o tipo para `predios.comercial`, que abre o térreo. `criarAtendente` usa uma pessoa só, que aparece na loja mais próxima, cumprimenta, se encolhe no assalto e, se morrer, a loja fica sem ninguém por 5 min.
