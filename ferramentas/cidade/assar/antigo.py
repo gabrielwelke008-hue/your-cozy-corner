@@ -51,7 +51,8 @@ for n in ('black', 'black2'):
     P, N, U, T, K, M = ler(n); I = ilhas(P, T); L = caixas(P, T, I)
     for i, (lo, hi) in L.items():
         d = hi - lo; fora = (n == 'black' and (hi[2] - DZ < -2.7 and lo[2] - DZ > -3.0 or d[1] < .04 and hi[1] < .9)) or (n == 'black2' and hi[1] < 1.1)
-        if not fora: bota('corpo', 'fundo', P, N, U, T[I == i])
+        c = P[T].mean(1); frente = (c[:, 1] < 1.0) & (abs(c[:, 0]) < .74) & (c[:, 2] > .3) & (c[:, 2] < .7) & (hi[2] - lo[2] > 1)          # a frente do painel que vinha no forro cobria os ponteiros
+        if not fora: bota('corpo', 'fundo', P, N, U, T[(I == i) & ~frente])
 P, N, U, T, K, M = ler('wheels'); I = ilhas(P, T); L = caixas(P, T, I); C = P[T].mean(1)
 for s, g in ((1, 'roda'), (-1, 'rodaD')):                   # só as da frente; as de trás são as mesmas
     q = (C[:, 0] * s > 0) & (C[:, 2] > 0); c = P[T[q]].reshape(-1, 3); c = (c.min(0) + c.max(0)) / 2; print('roda', c.round(3)); pn = np.array([L[i][1][1] - L[i][0][1] > .6 for i in I]); Q = P - c; bota(g, 'pneu', Q, N, U, T[q & pn]); bota(g, 'aroT', Q, N, U, T[q & ~pn])
