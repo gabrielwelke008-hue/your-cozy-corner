@@ -18,6 +18,8 @@ export function criarSons() {
     amostra: (k, c) => { ctx = ctx || c; return BATE[k] ? BATE[k]() : tiro(k === 'rifle'); }, // para medir nos testes
     liga(c) { if (ctx) return; ctx = c; saida = ctx.createDynamicsCompressor(); saida.threshold.value = -14; saida.ratio.value = 5; saida.attack.value = .002; saida.release.value = .12; saida.connect(ctx.destination); for (const r of [false, true]) pega(r ? 'rifle' : 'pistola', () => tiro(r)); },
     tiro(rifle, longe = 0, tom = 1) { if (pronto()) toca(pega(rifle ? 'rifle' : 'pistola', () => tiro(rifle)), (rifle ? .8 : .72) / (1 + longe * .09), longe > 3 ? lim(15000 - longe * 520, 1800, 20000) : 20000, tom); },
+    // recarga: solta o pente, encaixa e bate o ferrolho
+    pente(k) { if (!pronto()) return; const f = { sai: [900, 1900, .012, .3], pente: [520, 1450, .016, .5], ferro: [1700, 3100, .01, .5] }[k]; toca(pega('pente' + k, () => buf(.12, (x, n, sr) => { chiado(x, sr, 4200, 2.4, .006); parcial(x, sr, [[f[0], .5, f[2]], [f[1], .35, f[2] * .8]]); if (k !== 'sai') chiado(x, sr, 3000, 1.8, .007, .035); })), f[3]); },
     bomba() { if (pronto()) for (const [t, r] of [[.26, 1], [.42, 1.25]]) toca(pega('bomba', () => buf(.09, (x, n, sr) => { chiado(x, sr, 3200, 3, .008); parcial(x, sr, [[420, .5, .012], [1250, .35, .01]]); })), .3, 20000, r, t); },
     bate(mat, longe) { if (pronto()) toca(pega(mat, BATE[mat] || BATE.pedra), .5 / (1 + longe * .13), 20000, 1, Math.min(.12, longe / 340)); },
   };
