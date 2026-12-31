@@ -79,7 +79,7 @@ export class Controle {
   sairCarro() { const A = this.ac; if (!this.noCarro) return; if (A.fase === 'entra' && A.t * 30 < ENTRA.desiste) return this.largaCarro(); if (A.fase === 'dirige') A.quer = true; }
   largaCarro(v = 0) { this.ac = null; this.m.carro.dono = false; this.arma = this.guardada || 'nada'; this.v.set(Math.sin(this.a) * v, 0, Math.cos(this.a) * v); this.voltando = v ? 0 : .4; }
   passoCarro(dt, L, cam) {
-    const A = this.ac, C = this.m.carro, c = this.c, cl = c.D.clipes, vo = this.comando || { x: 0, z: 0 }; let f = 0, lo = [0, 0, 0], P, entra = .14, maos = 0, sobe = 0; this.pesoMira *= Math.exp(-dt * 12); this.w = 0; this.torce *= Math.exp(-dt * 10); this.y = 0;
+    const A = this.ac, C = this.m.carro, c = this.c, cl = c.D.clipes, vo = this.comando || { x: 0, z: 0 }; let f = 0, lo = [0, 0, 0], P, entra = .14, maos = 0, sobe = 0; this.pesoMira *= Math.exp(-dt * 12); this.w = 0; this.torce *= Math.exp(-dt * 10); this.y = C ? C.p.y : 0;
     if (L < .15) A.soltou = true; C.freando = false;
     if (A.fase === 'entra') {
       A.t += dt * ENTRA.ritmo; f = A.t * 30; if (f < ENTRA.desiste && A.soltou && L > .4 && f > A.de + 4) return this.largaCarro(); C.dono = f > ENTRA.desiste; lo = this.ondeEntra(f); const w = 1 - S(f, A.de, A.de + A.dura); lo = [lo[0] + A.er[0] * w, lo[1] + A.er[1] * w, lo[2] + A.er[2] * w]; P = { entra_carro: [1, A.t] }; this.nome = 'Entrando no carro';

@@ -1,0 +1,11 @@
+// Árvores assadas de antemão (tronco e copa), repetidas por instância. A folhagem balança com o vento e deixa passar luz.
+import * as THREE from 'three';
+export async function criarArvores(base, M) {
+  const b = await (await fetch(base + 'dados/arvores.bin')).arrayBuffer(), n = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o0 = 4 + n, tipos = {};
+  for (const h of H) { const geo = k => { const q = h[k], g = new THREE.BufferGeometry(), P = new Int16Array(b, o0 + q.p, q.n * 3), pos = new Float32Array(q.n * 3); for (let i = 0; i < pos.length; i++) pos[i] = P[i] / 1000; g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b, o0 + q.no, q.n * 4), 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(b, o0 + q.uv, q.n * 2), 2)); if (q.ao !== undefined) { const a = new Uint8Array(b, o0 + q.ao, q.n), c = new Uint8Array(q.n * 3); for (let i = 0; i < q.n; i++) c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = a[i]; g.setAttribute('color', new THREE.BufferAttribute(c, 3, true)); } g.setIndex(new THREE.BufferAttribute(new Uint16Array(b, o0 + q.ix, q.i), 1)); return g; }; tipos[h.nome] = { tronco: geo('tronco'), folha: geo('folha'), copa: h.copa, l: [] }; }
+  return {
+    tipos, planta(x, y, z, tipo, e = 1, a = 0, tom = 1) { tipos[tipo].l.push([x, y, z, e, a, tom]); },
+    // um conjunto por pedaço de 60 m, para a câmera poder descartar o que não aparece
+    monta(cena) { const O = new THREE.Object3D(), C = new THREE.Color(), malhas = []; for (const t in tipos) { const T = tipos[t], G = new Map(); for (const a of T.l) { const k = Math.floor(a[0] / 60) + '_' + Math.floor(a[2] / 60); if (!G.has(k)) G.set(k, []); G.get(k).push(a); } for (const L of G.values()) for (const [g, m, f] of [[T.tronco, M.casca, 0], [T.folha, M.folha, 1]]) { const i = new THREE.InstancedMesh(g, m, L.length); L.forEach((a, k) => { O.position.set(a[0], a[1], a[2]); O.rotation.set(0, a[4], 0); O.scale.setScalar(a[3]); O.updateMatrix(); i.setMatrixAt(k, O.matrix); i.setColorAt(k, C.setRGB(a[5], a[5] * (.97 + .06 * Math.sin(a[4])), a[5] * .96)); }); i.computeBoundingSphere(); i.receiveShadow = true; i.userData.projeta = true; i.userData.tronco = !f; cena.add(i); malhas.push(i); } } return malhas; },
+  };
+}
