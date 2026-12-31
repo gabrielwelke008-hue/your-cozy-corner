@@ -45,4 +45,5 @@
 - `verde.js`: plantas modeladas por código (estrelítzia, helicônia, areca, agave, capim, ixora, lantana, forração), folhas da cerca viva e grama em volta do jogador. Tudo por instância, com vento, e abre quando alguém passa. Na obra: `o.planta(tipo, x, y, z, tamanho, giro, claridade)`; caixa de `'cerca'` vira cerca viva sozinha. A geometria é compartilhada (`userData.comum`): nunca dar `dispose` nela.
 - `assar/superficies.py <pasta tex>`: desenha madeira, pedra natural e porcelanato (cor e relevo).
 - `acende.js`, `QUARTO`: o cômodo atrás de cada janela, com profundidade, cortina e luz à noite. Só no máximo.
-
+- `frota.js`, `pecas()`: as peças por cima da lataria dos carros comuns (grade, refletor, friso, difusor, escape, retrovisor, roda de dez raios). Só no máximo. Cor cinza azulada no vértice (azul > vermelho) vira cromo.
+- `ceu.js`, `dirSol`: o caminho do sol foi girado para ele se pôr dentro do mar (na cidade real ele nasce lá).
