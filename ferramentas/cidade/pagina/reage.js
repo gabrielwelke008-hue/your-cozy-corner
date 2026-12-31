@@ -20,11 +20,13 @@ export function criarReacoes({ povo, J, corpo, jogo, policia, mundo, carro, som,
   const responde = (g, t, s = 2.6) => { larga(g); g.est = 'responde'; g.t = s; povo.fala(g, t, 1); }, briga = g => { larga(g); g.est = 'briga'; g.t = 26; g.bt = sorte(.5, 1); eu.evento(g.J.p.x, g.J.p.z, 'briga', g); };
   // apanhou ou se assustou: quem é brabo e vê você de mão vazia encara
   function enfrenta(g, certo) { if (!g.vivo || g.lei || g.guarda || !g.jeito || J.arma !== 'nada' || J.noCarro || g.vida < 34) return false; if (g.est === 'briga') return true; if (!certo || dist(g) > 3.5 || g.jeito === 'medroso' || g.jeito === 'calmo' && Math.random() < .5) return false; briga(g); povo.fala(g, um(['Agora você vai ver!', 'Vai apanhar!', 'Vem pra cima!']), 1); return true; }
-  function cumprimenta() { const g = eu.alvo; if (!g || J.ac) return; faz('eu', 'oi'); const novo = J.tempo - g.oi > 40; g.oi = J.tempo;
+  function cumprimenta() { const g = eu.alvo; if (!g || J.ac) return; faz('eu', 'oi'); const novo = J.tempo - g.oi > 40; g.oi = J.tempo; if (g.est === 'cobra') { responde(g, 'Deixa pra lá, só foi um susto.'); povo.vida?.muda(g, 1); return; }
     if (g.est === 'briga') { if (g.raiva < 2 && g.vida > 80) { responde(g, 'Tá bom, deixa pra lá.'); g.raiva = 0; } else povo.fala(g, 'Desculpa não resolve.', 1); return; }
     if (J.arma !== 'nada') return responde(g, um(['Opa... calma aí', 'Pra que isso?'])); if (g.lembra || policia.nivel) { responde(g, um(['Lembro de você, hein.', 'Não quero papo com você.'])); return; } if (g.raiva) { g.raiva = 0; return responde(g, um(['Hum. Oi.', 'Tá bom, deixa pra lá.', 'Desculpa pelo quê?'])); }
+    if (povo.vida && g.morador) { const q = povo.vida.conversa(g, novo); responde(g, q.t, q.s); if (q.aceno) setTimeout(() => { if (g.est === 'responde') faz(g, 'oi', 1.6); }, 350); return; }
     if (!novo) return responde(g, um(['Você de novo?', 'Precisa de alguma coisa?', 'Posso ajudar?'])); if (g.jeito === 'brabo') return responde(g, um(['Hum. Oi.', 'Oi.', 'Perdeu alguma coisa aqui?'])); responde(g, um(['E aí, beleza?', 'Fala, meu amigo!', 'Opa, bom te ver!', 'E aí! Tudo certo?', 'Oi.']), 3.2); setTimeout(() => { if (g.est === 'responde') faz(g, 'oi', 1.6); }, 350); }
-  function provoca() { const g = eu.alvo; if (!g || J.ac) return; faz('eu', 'xinga', 1.3); if (g.est === 'briga') return; g.raiva++; const n = g.raiva + (J.arma !== 'nada' ? 5 : 0); g.lembra = true;
+  eu.gesto = faz; eu.briga = briga;
+  function provoca() { const g = eu.alvo; if (!g || J.ac) return; faz('eu', 'xinga', 1.3); if (g.est === 'briga') return; g.raiva++; const n = g.raiva + (J.arma !== 'nada' ? 5 : 0); g.lembra = true; povo.vida?.muda(g, -.8); povo.vida?.fama(-.6);
     if (n > 5) return g.assusta(true); if (g.jeito === 'medroso') { if (n > 1) return g.assusta(true); responde(g, um(['Eu não quero confusão!', 'Me deixa em paz!']), 1.6); g.corre = 6; return; }
     if (g.jeito === 'brabo') { responde(g, um(['Tá me chamando de quê?', 'Ei, qual é a sua?', 'Agora chega!']), 1.3); faz(g, 'xinga', 1.3); g.vai = true; return; }
     if (n === 1) { responde(g, um(['Tá maluco?', 'Ei, qual é a sua?', 'Eu, hein!'])); faz(g, 'xinga', 1.2); } else if (n === 2) { responde(g, um(['Me deixa em paz!', 'Sai fora!']), 1.8); g.corre = 5; } else if (Math.random() < .5) { responde(g, 'Agora chega!', 1); g.vai = true; } else { responde(g, 'Polícia!', 1.2); g.corre = 9; policia.crime('grau'); } }
@@ -49,7 +51,7 @@ export function criarReacoes({ povo, J, corpo, jogo, policia, mundo, carro, som,
   }
   let v = 0; function passo(dt) {
     sJ.x = J.p.x; sJ.z = J.p.z; sJ.caido = J.noCarro || J.morto || !!(J.ac && /^cai|^derr|^levanta/.test(J.ac.n));
-    if ((v -= dt) < 0) { v = .12; let m = null, me = 3.6; if (!J.noCarro && !J.mira && !jogo.parado && !J.sentado) for (const g of povo.gente) { if (!g.vivo || g.guarda || g.lei || !g.jeito || !/^(anda|para|olha|responde|briga)$/.test(g.est) || Math.abs(g.J.y - J.y) > 1.2) continue; const x = g.J.p.x - J.p.x, z = g.J.p.z - J.p.z, d = hyp(x, z), s = Math.max((x * Math.sin(J.a) + z * Math.cos(J.a)) / d, (x * Math.sin(C.g) + z * Math.cos(C.g)) / d); if (d < me && s > .45) { me = d; m = g; } } eu.alvo = m; }
+    if ((v -= dt) < 0) { v = .12; let m = null, me = 3.6; if (!J.noCarro && !J.mira && !jogo.parado && !J.sentado) for (const g of povo.gente) { if (!g.vivo || g.guarda || g.lei || !g.jeito || !/^(anda|para|olha|responde|briga|cobra)$/.test(g.est) || Math.abs(g.J.y - J.y) > 1.2) continue; const x = g.J.p.x - J.p.x, z = g.J.p.z - J.p.z, d = hyp(x, z), s = Math.max((x * Math.sin(J.a) + z * Math.cos(J.a)) / d, (x * Math.sin(C.g) + z * Math.cos(C.g)) / d); if (d < me && s > .45) { me = d; m = g; } } eu.alvo = m; }
     for (const [g, q] of gestos) { const c = g === 'eu' ? corpo : g.corpo, K = g === 'eu' ? J : g.J; if (K.noCarro || g !== 'eu' && !g.vivo || K.ac && K.ac.n !== 'conversa' || !gesto(c, K.a, q, dt)) gestos.delete(g); }
   }
   return eu;
