@@ -15,7 +15,7 @@ export function criarOlhos(corpo, J, carro, armas, calmo) {
   const p = new V(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), m = new THREE.Matrix4();
   E.troca = v => { E.ligado = v ?? !E.ligado; J.frente = E.ligado; E.dentro = false; if (!E.ligado) { some.value = 0; painel.visible = false; } };
   // devolve true se pôs a câmera; preenche dir (para onde olha)
-  E.camera = (cam, C, dt, dir, mi, mexendo) => {
+  let C0 = null; E.camera = (cam, C, dt, dir, mi, mexendo) => { C0 = C;
     some.value = 1; const nc = J.noCarro && J.ac && J.ac.fase === 'dirige'; painel.visible = J.noCarro; const cab = O.Head; cab.updateWorldMatrix(true, false); p.set(0, .085, .115).applyMatrix4(cab.matrixWorld); const novo = !E.dentro; E.dentro = true;
     if (novo) { E.gA = C.g; E.pA = C.p; E.vA = carro.v; E.u = E.up = E.look = 0; E.quieto = 9; E.rel.set(0, 0, 0); E.med.copy(p).sub(J.p); E.cv = -1; }
     if (nc) {
@@ -36,8 +36,13 @@ export function criarOlhos(corpo, J, carro, armas, calmo) {
     // mirando, o olho desce até a alça de mira
     const W = J.arma !== 'nada' && armas[J.arma]; E.ads += ((mi && W && J.pesoMira > .5 ? 1 : 0) - E.ads) * (1 - Math.exp(-dt * (mi ? 11 : 16))); if (W && J.pesoMira > .02) { W.updateWorldMatrix(true, false); const a = W.getWorldPosition(new V()).sub(p), rx = -Math.cos(C.g), rz = Math.sin(C.g), falta = lim((J.arma === 'rifle' ? .1 : .11) - (a.x * rx + a.z * rz), -.16, .16) * J.pesoMira; p.x -= rx * falta; p.z -= rz * falta; } // a arma aparece do lado direito
     if (E.ads > .01 && W) { W.updateWorldMatrix(true, false); const r = J.arma === 'rifle', a = W.localToWorld(new V(0, r ? .158 : .128, r ? -.17 : -.4)); p.lerp(a, E.ads * .96); }
-    return E.fim(cam, p, C, dir, E.incl + Math.sin(f) * .008 * E.pas);
+    E.fim(cam, p, C, dir, E.incl + Math.sin(f) * .008 * E.pas); E.empunha(cam, W, dt, f, lat); return true;
   };
+  // pistola na mão e sem mirar: em primeira pessoa ela fica erguida na frente, balançando com o passo e atrasando um pouco no giro
+  const aq = new THREE.Quaternion(), bq = new THREE.Quaternion(), hq = new THREE.Quaternion(), al = new V(), cima = new V(0, 1, 0); E.pw = 0; E.at = [0, 0]; E.empunha = (cam, W, dt, f, lat) => {
+    const quer = J.arma === 'pistola' && !J.ac && !J.rec && !J.ar && !J.encostado && !J.noCarro ? 1 : 0; E.pw += (quer - E.pw) * (1 - Math.exp(-dt * (quer ? 9 : 16))); const w = E.pw * (1 - J.pesoMira); if (w < .01 || !W || J.arma !== 'pistola') return; const dg = volta(C0.g - (E.g0 ?? C0.g)), dp = C0.p - (E.p0 ?? C0.p); E.g0 = C0.g; E.p0 = C0.p; const s = 1 - Math.exp(-dt * 9); E.at[0] = lim(E.at[0] + dg * .22, -.05, .05); E.at[1] = lim(E.at[1] + dp * .2, -.04, .04); E.at[0] -= E.at[0] * s; E.at[1] -= E.at[1] * s;
+    const corre = lim((Math.hypot(J.v.x, J.v.z) - 3.4) / 2, 0, 1); al.set(.15 + E.at[0] + Math.sin(f) * .012 * E.pas, -.2 - corre * .07 + E.at[1] + Math.abs(Math.cos(f)) * .012 * E.pas, -.43 + corre * .06).applyQuaternion(cam.quaternion).add(cam.position); corpo.alcanca(O.RightArm, O.RightForeArm, O.RightHand, al, w, cima);
+    bq.setFromEuler(e.set(.1 + corre * .5, PI - .1 + corre * .35, 0)); aq.copy(cam.quaternion).multiply(bq); W.updateWorldMatrix(true, false); W.getWorldQuaternion(hq); O.RightHand.getWorldQuaternion(q); hq.invert().multiply(q); aq.multiply(hq); q.slerp(aq, w); corpo.o.RightHand.parent.getWorldQuaternion(hq).invert(); O.RightHand.quaternion.copy(hq.multiply(q)); O.RightHand.updateMatrixWorld(true); };
   E.fim = (cam, p, C, dir, rola) => { cam.position.copy(p); if (!dir.lengthSq()) dir.set(Math.sin(C.g), 0, Math.cos(C.g)); m.lookAt(p, new V().copy(p).add(dir), new V(0, 1, 0)); cam.quaternion.setFromRotationMatrix(m); if (rola) cam.rotateZ(rola); cam.updateMatrixWorld(true); return true; };
   return E;
 }

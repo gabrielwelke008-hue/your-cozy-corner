@@ -8,6 +8,8 @@ export function criarBandidos({ povo, policia, J, jogo, fx, atira, falar, noite 
     constructor(DD) { super(povo, DD, 'rapaz', true); this.bandido = true; this.alvo = new V(); this.erro = new V(); this.saque = 0; }
     assusta() { if (!this.vivo) return; if (this.est !== 'foge') this.muda('atira'); } // apanhou: reage
     muda(e) { this.est = e; this.tb = 0; this.rota = null; this.rt = 0; this.tiros = 0; this.pausa = sorte(.5, 1); if (e !== 'atira' && e !== 'manda') { this.J.mira = false; this.J.arma = 'nada'; } }
+    // chute forte faz soltar a arma, e aí ele corre
+    golpe(dx, dz, f) { const K = this.J, tinha = K.arma !== 'nada' && f > 2.3; super.golpe(dx, dz, f); if (tinha && this.vivo) { if (eu.pedido && eu.pedido.b === this) eu.pedido = null; povo.aoLargar(K.arma, this); this.muda('foge'); this.t = 14; } }
     onde() { const q = this.vit; return q ? q.J.p : J.p; }
     vontade(dt) {
       const K = this.J, p = this.onde(), d = hyp(p.x - K.p.x, p.z - K.p.z); this.tb = (this.tb || 0) + dt; K.rapido = false;
