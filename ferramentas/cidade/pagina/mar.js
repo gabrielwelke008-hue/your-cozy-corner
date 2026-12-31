@@ -1,6 +1,6 @@
 // O mar em volta da cidade: a água, as ondas que quebram na areia, os morros no horizonte e tudo que fica na praia.
 import * as THREE from 'three';
-import { M as MAPA } from './mapa.js'; import { altura } from './pista.js'; import { sorteio } from './kit.js'; import { tempo, macro } from './luz.js'; import { lampada } from './acende.js'; import { lazer } from './lazer.js';
+import { M as MAPA } from './mapa.js'; import { altura } from './pista.js'; import { sorteio } from './kit.js'; import { tempo, macro } from './luz.js'; import { lampada } from './acende.js'; import { lazer } from './lazer.js'; import { ceuU } from './realce.js'; import { NX, NY, NZ, G_MIE } from './atmosfera.js'; import { criarBarcos, barcoU } from './barcos.js';
 const PI = Math.PI;
 // ponto da orla: s é a distância andada ao longo da avenida; d, para o lado do mar
 // tipo de cada trecho: 0 praia, 1 rio, 2 pé do morro. A praia é o primeiro trecho; praia = comprimento dele
@@ -19,6 +19,14 @@ const quantoPraia = q => { const o = orla(), v = Math.min(q.s, o.praia - q.s); r
 // morros em volta: a grade larga continua o terreno depois da borda do mapa
 export function serra(x, z) { const n = MAPA.nse, q = 2 * MAPA.ser / (n - 1), S = SE || (SE = MAPA.le('serra')), u = Math.max(0, Math.min(n - 1.001, (x + MAPA.ser) / q)), v = Math.max(0, Math.min(n - 1.001, (z + MAPA.ser) / q)), i = u | 0, j = v | 0, a = u - i, b = v - j, h = (i, j) => S[j * n + i] / 50 - 20; return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b; } let SE = null;
 export const fundura = (x, z) => MAPA.mar - altura(x, z);
+// o céu de verdade visto num raio qualquer: o mesmo ar e as mesmas nuvens que estão lá em cima. É o que a água espelha
+const f3 = v => v.toFixed(1), CEU_R = `precision highp sampler3D; uniform sampler3D arR, arM; uniform vec3 zen, hor, csolA, noiZ, noiH, solC; uniform vec4 barco[3]; uniform float forca, ganho, arZ, cinza, nuM, escuro; uniform sampler2D nuA, nuB;
+  vec3 ceuR(vec3 q){ q.y=max(q.y,.012); q=normalize(q); float y=q.y, sd=dot(q,solC); vec3 nb=mix(hor,zen,1.-exp(-y*4.2)); vec3 k=(vec3(acos(clamp(dot(normalize(q.xz+1e-5),normalize(solC.xz+1e-5)),-1.,1.))/3.14159265,sqrt(y),arZ)*vec3(${f3(NX - 1)},${f3(NY - 1)},${f3(NZ - 1)})+.5)/vec3(${f3(NX)},${f3(NY)},${f3(NZ)}); float g=${G_MIE}, fM=.1193662*(1.-g*g)*(1.+sd*sd)/((2.+g*g)*pow(1.+g*g-2.*g*sd,1.5));
+    vec3 c=(textureLod(arR,k,0.).rgb+textureLod(arM,k,0.).rgb*min(fM,1.2))*ganho+mix(noiH,noiZ,1.-exp(-y*4.2)); c=mix(c,nb,cinza); vec2 u=vec2(atan(q.z,q.x)/6.2831853+.5,sqrt(y)); vec4 n=mix(textureLod(nuA,u,0.),textureLod(nuB,u,0.),nuM); float a=1.-n.z; if(a>.003){ vec3 cl=csolA*forca*(n.x/a)*1.9*(1.-cinza*.75)+mix(hor,zen,.42)*mix(.62,1.18,n.y/a); c=mix(c,mix(c,cl,exp(-n.w*.026)),a*smoothstep(.002,.03,y)); } return c; }
+  // espuma: renda de bolhas. Cobertura c de 0 a 1: cheia ela é branca e fechada; ao secar abre buracos até sobrar só o fio
+  vec2 hv(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453); }
+  float renda(vec2 p){ vec2 i=floor(p), f=fract(p); float a=9., b=9.; for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 g=vec2(float(x),float(y)), o=hv(mod(i+g,289.)); o=.5+.42*sin(tempo*.7+6.2831*o); float d=length(g+o-f); if(d<a){ b=a; a=d; } else b=min(b,d); } return 1.-smoothstep(.0,.42,b-a); }
+  float espuma(vec2 p, float c){ if(c<.01) return 0.; float r=renda(p*1.1)*.62+renda(p*3.1+3.7)*.38; return smoothstep(1.-c,1.22-c*.9,r*.55+.45*c+.08); }`;
 export function criarMar(cena, alto) {
   const o = orla(), F = MAPA.faixa, B = MAPA.meio, VT = new Map(), p = [], q = [], ix = [];
   const vert = (x, z) => { const k = x * 1e4 + z; let v = VT.get(k); if (v !== undefined) return v; const w = o.perto(x, z), t = quantoPraia(w), d = 330 + (Math.min(1400, w.d - F) - 330) * t; v = p.length / 3; VT.set(k, v); p.push(x, MAPA.mar + .15 - Math.max(0, 62 - d) * .004, z); q.push(d, w.s); return v; };
@@ -26,26 +34,48 @@ export function criarMar(cena, alto) {
   for (let x = -B; x < B; x += 16) for (let z = -B; z < B; z += 16) placa(x, z, 16); for (let x = -7680; x < 7680; x += 320) for (let z = -7680; z < 7680; z += 320) if (x + 320 <= -B || x >= B || z + 320 <= -B || z >= B) placa(x, z, 320);
   const g = new THREE.BufferGeometry(), N = new Float32Array(p.length); for (let i = 1; i < N.length; i += 3) N[i] = 1; g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('praia', new THREE.Float32BufferAttribute(q, 2)); g.setIndex(ix);
   const M = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .13, metalness: 0, transparent: true, envMapIntensity: 1.25 });
-  M.onBeforeCompile = s => { s.uniforms.tempo = tempo; s.uniforms.macro = macro;
+  M.onBeforeCompile = s => { s.uniforms.tempo = tempo; s.uniforms.macro = macro; Object.assign(s.uniforms, ceuU); s.uniforms.barco = barcoU;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 praia; varying vec2 vPr; varying vec3 vMar; uniform float tempo;').replace('#include <begin_vertex>', `#include <begin_vertex>
     vPr=praia; float raso=1.-smoothstep(66.,96.,praia.x); transformed.y+=raso*(sin(tempo*.75+sin(praia.y*.021)*2.4)*.12-.03); float fun=smoothstep(66.,90.,praia.x)*(1.-smoothstep(170.,320.,praia.x)); transformed.y+=fun*(sin(praia.x*.21+tempo*.9+praia.y*.013)*.13+sin(praia.y*.07-tempo*.7)*.07); vMar=(modelMatrix*vec4(transformed,1.)).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'float nuvemS(vec2 p){ return mix(1.,texture2D(nuvS,p/2400.+.5).r,nuvF); }\n' + CEU_R + '\nvoid main() {').replace('#include <common>', `#include <common>
     varying vec2 vPr; varying vec3 vMar; uniform float tempo; uniform sampler2D macro;
     float mr(vec2 u){ return texture2D(macro,u).g; }`).replace('#include <color_fragment>', `#include <color_fragment>
     float dd=vPr.x, ss=vPr.y, n1=mr(vMar.xz/23.+tempo*.006), n2=mr(vMar.xz/6.1-tempo*.013), n3=mr(vMar.xz/2.3+vec2(tempo*.03,-tempo*.021));
     float fundo=smoothstep(60.,104.,dd+n1*8.-4.); vec3 agua=mix(vec3(.17,.42,.38),vec3(.035,.17,.22),fundo); agua=mix(agua,vec3(.018,.085,.135),smoothstep(105.,260.,dd));
     // a onda vem do fundo, quebra e corre espalhando espuma até a areia
     float linha=sin(tempo*.75+sin(ss*.021)*2.4)*1.7, f=(dd+(mr(vec2(ss/190.,tempo*.004))-.5)*26.)/15.+tempo*.115, w=fract(f), zona=smoothstep(60.,66.,dd)*(1.-smoothstep(88.,106.,dd))*smoothstep(.32,.6,mr(vec2(ss/83.+floor(f)*.37,floor(f)*.19)));
-    float crista=smoothstep(.02,.10,w)*(1.-smoothstep(.10,.20,w)), rastro=(1.-smoothstep(.10,.95,w))*smoothstep(.08,.14,w); float esp=zona*(crista*(.65+n2*.7)+rastro*smoothstep(.46,.72,n3*.55+n2*.45)*.85);
-    float beira=dd+linha*.6-61.2; esp=max(esp,(1.-smoothstep(.0,3.2+n1*3.,beira))*smoothstep(.30,.62,n3*.6+n2*.4+.18*(1.-smoothstep(0.,1.4,beira)))); esp=clamp(esp,0.,1.);
-    diffuseColor.rgb=mix(agua,vec3(.93,.96,.95),esp); diffuseColor.a=mix(mix(.34,.985,smoothstep(59.,84.,dd)),1.,esp*.92);`)
-    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.85,esp);')
-    .replace('#include <normal_fragment_maps>', `{ vec2 u=vMar.xz; float pe=1./(1.+distance(vMar,cameraPosition)*.012), t=tempo; vec2 g=vec2(0.);
+    // cada onda: a crista branca que tomba, a franja que corre na frente e a renda que fica para trás e vai abrindo
+    float crista=smoothstep(.0,.05,w)*(1.-smoothstep(.09,.19,w)), rastro=smoothstep(.07,.14,w)*pow(1.-smoothstep(.10,1.,w),1.5); float cob=zona*(crista*(.58+n2*.45)+rastro*(.35+.75*n1));
+    float beira=dd+linha*.6-61.2; cob=max(cob,(1.-smoothstep(0.,3.4+n1*3.4,beira))*(.42+.5*(1.-smoothstep(0.,.9,beira))));
+    // carneirinhos em mar aberto: só no topo das ondas maiores, em manchas de vento
+    vec2 um=vMar.xz; float dC=distance(vMar,cameraPosition), ond=sin(dot(um,vec2(.83,.55))*.42+tempo*1.1)*.5+sin(dot(um,vec2(-.42,.90))*.71+tempo*1.45)*.3+sin(dot(um,vec2(.96,-.27))*.19+tempo*.7)*.35, vento=smoothstep(.47,.66,mr(um/210.+tempo*.0012))*.55+cinza*.45; float carn=smoothstep(.62,1.02,ond+n2*.35)*vento*smoothstep(100.,150.,dd); cob=max(cob,carn*.72);
+    // rastro dos barcos: esteira branca no meio, que alarga e some, e as duas ondas em V
+    vec2 gB=vec2(0.); for(int i=0;i<3;i++){ vec4 b=barco[i]; float al=(b.x-ss)*b.z, la=abs(dd-b.y); if(b.w<.5||al<-6.||al>190.||la>60.) continue; float v=smoothstep(0.,4.,b.w), at=max(al,0.), lar=1.1+at*.035; cob=max(cob,v*(1.-smoothstep(lar*.45,lar,la))*exp(-at*.016)*.95*step(0.,al)); float V=.34*at+1.2, dv=(la-V)/(.6+at*.025); cob=max(cob,v*exp(-dv*dv)*exp(-at*.034)*(.55+.45*n2)*step(-2.,al)); cob=max(cob,v*(1.-smoothstep(.8,2.4,length(vec2(al+1.5,la))))*.9); float od=sin((la-V)*2.1+at*.35)*exp(-abs(la-V*.86)*.35)*exp(-at*.012)*v; gB+=vec2(od,od*.6)*.16; }
+    float esp=dC<150.?mix(espuma(um,clamp(cob,0.,1.)),smoothstep(.25,.8,cob)*.85,smoothstep(60.,150.,dC)):smoothstep(.25,.8,cob)*.85; esp=clamp(esp,0.,1.);
+    // raso: o fundo de areia aparece torto pela refração, com a rede de luz dançando, e a água come primeiro o vermelho
+    float prof=max(0.,(dd-60.5)*.055), dV=distance(vMar,cameraPosition); vec3 vV=(vMar-cameraPosition)/max(dV,.01); float raso=1.-smoothstep(1.4,3.2,prof);
+    if(raso>.01){ vec2 rf=vV.xz/max(.72,sqrt(1.-.565*(1.-vV.y*vV.y)))*.75; vec2 on=vec2(n2-.5,n3-.5)*.35; vec2 fu=vMar.xz+rf*prof+on*min(prof,1.); float ar=mr(fu/3.1)*.5+mr(fu/.9)*.5; vec3 areia=vec3(.60,.49,.34)*(.78+.42*ar);
+      float c1=0.; if(dV<48.){ vec2 cq=fu*1.05+vec2(sin(fu.y*1.7+tempo*.9),cos(fu.x*1.5-tempo*.8))*.16; c1=renda(cq)*.55+renda(cq*1.73+vec2(tempo*.16,2.1))*.45; c1=pow(c1,2.4); } areia*=1.+(c1*1.05-.12)*smoothstep(.04,.5,prof)*smoothstep(45.,12.,dV)*nuvemS(vMar.xz)*solR.w;
+      float cam2=prof*(1.+1./max(.3,-vV.y*.75+.3)); vec3 som=exp(-vec3(.62,.13,.10)*cam2); agua=mix(agua,areia*som+vec3(.06,.26,.25)*(1.-exp(-cam2*.42)),raso); }
+    // luz do sol que atravessa a crista da onda para quem olha contra ele
+    agua+=vec3(.05,.34,.27)*pow(max(dot(vV,normalize(vec3(solR.x,.05,solR.z))),0.),3.)*zona*smoothstep(.0,.12,w)*(1.-smoothstep(.12,.24,w))*solR.w*.9;
+    vec3 cEs=vec3(.90,.93,.92)*(.66+.42*mr(um/1.3+tempo*.01)+.16*(mr(um/.37)-.5)); diffuseColor.rgb=mix(agua,cEs,esp); diffuseColor.a=mix(smoothstep(60.2,62.6,dd),1.,esp*.92);`)
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(.07,.22,smoothstep(8.,420.,distance(vMar,cameraPosition))),.85,esp);')
+    .replace('#include <normal_fragment_maps>', `{ vec2 u=vMar.xz; float pe=1./(1.+distance(vMar,cameraPosition)*.022), t=tempo; vec2 g=vec2(0.);
       g+=vec2(.83,.55)*cos(dot(u,vec2(.83,.55))*.42+t*1.1)*.050; g+=vec2(-.42,.90)*cos(dot(u,vec2(-.42,.90))*.71+t*1.45)*.045; g+=vec2(.96,-.27)*cos(dot(u,vec2(.96,-.27))*1.27+t*1.9)*.042*pe; g+=vec2(.21,.98)*cos(dot(u,vec2(.21,.98))*2.3+t*2.6)*.036*pe; g+=vec2(-.8,-.6)*cos(dot(u,vec2(-.8,-.6))*3.9+t*3.3+n1*4.)*.03*pe;
-      vec2 a=u/7.3+vec2(t*.021,-t*.013), b=u/3.1-vec2(t*.031,t*.017); float e=.012; g+=vec2(mr(a+vec2(e,0.))-mr(a-vec2(e,0.)),mr(a+vec2(0.,e))-mr(a-vec2(0.,e)))*.55*pe+vec2(mr(b+vec2(e,0.))-mr(b-vec2(e,0.)),mr(b+vec2(0.,e))-mr(b-vec2(0.,e)))*.4*pe; g*=1.-esp*.7; normal=normalize((viewMatrix*vec4(normalize(vec3(-g.x,1.,-g.y)),0.)).xyz); }`); };
+      vec2 a=u/7.3+vec2(t*.021,-t*.013), b=u/3.1-vec2(t*.031,t*.017); float e=.012; g+=vec2(mr(a+vec2(e,0.))-mr(a-vec2(e,0.)),mr(a+vec2(0.,e))-mr(a-vec2(0.,e)))*.55*pe+vec2(mr(b+vec2(e,0.))-mr(b-vec2(e,0.)),mr(b+vec2(0.,e))-mr(b-vec2(0.,e)))*.4*pe; // terceira camada: ondinha miúda em cima da onda, só perto
+      { vec2 c=u/.83+vec2(t*.09,-t*.06)+a*.7, d2=u/.31-vec2(t*.13,-t*.11); float pt=smoothstep(34.,6.,dC); if(pt>0.) g+=(vec2(mr(c+vec2(e,0.))-mr(c-vec2(e,0.)),mr(c+vec2(0.,e))-mr(c-vec2(0.,e)))*.34+vec2(mr(d2+vec2(e,0.))-mr(d2-vec2(e,0.)),mr(d2+vec2(0.,e))-mr(d2-vec2(0.,e)))*.20)*pt; }
+      // a onda que quebra tem frente em pé: inclina a água para o lado da praia
+      { vec2 X=dFdx(vMar.xz), Y=dFdy(vMar.xz); float dt2=X.x*Y.y-X.y*Y.x; if(abs(dt2)>1e-9){ vec2 gd=vec2(dFdx(dd)*Y.y-dFdy(dd)*X.y,dFdy(dd)*X.x-dFdx(dd)*Y.x)/dt2; gd/=max(length(gd),1e-3); g+=gd*zona*(smoothstep(.0,.04,w)*(1.-smoothstep(.05,.10,w))*.55-smoothstep(.10,.16,w)*(1.-smoothstep(.16,.5,w))*.16); } }
+      g+=gB; g*=1.-esp*.55; normal=normalize((viewMatrix*vec4(normalize(vec3(-g.x,1.,-g.y)),0.)).xyz); }`)
+    // Fresnel da água de verdade: de cima ela reflete 2% e se vê o fundo; rente, vira espelho do céu
+    .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor=mix(vec3(.02),vec3(.04),esp);')
+    .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+    { vec3 nW=normalize(normal*mat3(viewMatrix)), rW=reflect(vV,nW); rW.y=abs(rW.y); radiance=mix(ceuR(rW),ceuR(normalize(vec3(rW.x,rW.y+.30,rW.z))),smoothstep(18.,260.,dV)*.72)*(1.-esp*.8); }`); };
   const agua = new THREE.Mesh(g, M); agua.frustumCulled = false; agua.receiveShadow = false; agua.renderOrder = 4; agua.userData.projeta = false; cena.add(agua);
+  M.envMapIntensity = 1; const barcos = criarBarcos(cena, o, F);
   morros(cena);
-  return { agua };
+  return { agua, barcos };
 }
 // a mata dos morros: copas em relevo, mais claras em cima; o terreno vem do mapa de verdade
 function morros(cena) {

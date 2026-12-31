@@ -3,7 +3,7 @@
 // que variam ponto a ponto em cada material; 4) ar que clareia para o lado do sol e fica mais denso perto do chão.
 import * as THREE from 'three';
 import { sorteio } from './kit.js';
-export const ruidoR = { value: null }, solR = { value: new THREE.Vector4(0, 1, 0, 0) }, corAr = { value: new THREE.Color(0, 0, 0) }; // solR: direção do sol e força do brilho no ar
+export const ceuU = {}, ruidoR = { value: null }, nuvS = { value: null }, nuvF = { value: 0 }, solR = { value: new THREE.Vector4(0, 1, 0, 0) }, corAr = { value: new THREE.Color(0, 0, 0) }; // solR: direção do sol e força do brilho no ar
 const troca = (k, a, b) => { const s = THREE.ShaderChunk[k]; if (!s.includes(a)) { console.error('realce: o three mudou em ' + k); return; } THREE.ShaderChunk[k] = s.replace(a, () => b); };
 // r e g: inclinação do relevo miúdo; b: manchas largas; a: grão. Tudo se repete sem emenda
 function ruido(N) {
@@ -16,7 +16,7 @@ function ruido(N) {
 export const IGN = 'float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }';
 export function ligaRealce(alto) {
   ruidoR.value = ruido(alto ? 512 : 256); const C = THREE.ShaderChunk;
-  C.lights_pars_begin += `\nuniform sampler2D ruidoR; uniform vec4 solR; float solVe=1.;\n`;
+  C.lights_pars_begin += `\nuniform sampler2D ruidoR; uniform vec4 solR; uniform sampler2D nuvS; uniform float nuvF; float solVe=1., nuvT=1., solX=1., aoS=1., briS=0.;\n`;
   if (alto) {
     // penumbra: mede a que distância está quem faz a sombra e abre o borrão na mesma proporção. shadowRadius = quanto o sol se espalha, na escala do mapa
     troca('shadowmap_pars_fragment', 'float getShadow( sampler2D shadowMap', IGN + `
@@ -29,12 +29,19 @@ export function ligaRealce(alto) {
     troca('shadowmap_pars_fragment', '#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', '#elif defined( SHADOWMAP_TYPE_PCF_SOFT )\n shadow = macia( shadowMap, shadowMapSize, shadowCoord.xyz, shadowRadius );\n #elif defined( NUNCA )');
   }
   // guarda se o sol chega aqui, para a luz rebatida saber
-  { const s = C.lights_fragment_begin, i = s.indexOf('RE_Direct( directLight', s.indexOf('NUM_DIR_LIGHTS > 0')); if (i < 0) console.error('realce: luz'); C.lights_fragment_begin = s.slice(0, i) + '#if UNROLLED_LOOP_INDEX == 0\n solVe = max(directLight.color.r,directLight.color.g) / max(1e-4,max(directionalLight.color.r,directionalLight.color.g));\n #endif\n ' + s.slice(i); }
+  { const s = C.lights_fragment_begin, i = s.indexOf('RE_Direct( directLight', s.indexOf('NUM_DIR_LIGHTS > 0')); if (i < 0) console.error('realce: luz'); C.lights_fragment_begin = s.slice(0, i) + '#if UNROLLED_LOOP_INDEX == 0\n nuvT = mix(1.,texture2D(nuvS,(cameraPosition+geometryPosition*mat3(viewMatrix)).xz/2400.+.5).r,nuvF); directLight.color *= nuvT*solX;\n solVe = max(directLight.color.r,directLight.color.g) / max(solX,.2) / max(1e-4,max(directionalLight.color.r,directionalLight.color.g));\n #endif\n ' + s.slice(i); }
   C.lights_fragment_end += `
   #if NUM_DIR_LIGHTS > 0 && defined( STANDARD )
-  { vec3 nB=geometryNormal*mat3(viewMatrix); float sB=max(solR.y,0.), dB=.5-.5*nB.y, lado=.75+.25*dot(normalize(nB.xz+1e-4),-normalize(solR.xz+1e-4));
-    reflectedLight.indirectDiffuse+=directionalLights[0].color*vec3(.40,.35,.28)*sB*dB*lado*mix(.20,.62,solVe)*diffuseColor.rgb*RECIPROCAL_PI*(1.-metalnessFactor); }
+  { vec3 nB=geometryNormal*mat3(viewMatrix); float sB=max(solR.y,0.)*nuvT, dB=.5-.5*nB.y, lado=.75+.25*dot(normalize(nB.xz+1e-4),-normalize(solR.xz+1e-4)); vec2 pB=(cameraPosition-vViewPosition*mat3(viewMatrix)).xz; float aB=texture2D(areiaM,(pB+meiaLuz)/(2.*meiaLuz)).r; // na praia a areia clara devolve luz quente para tudo que está em pé
+    reflectedLight.indirectDiffuse+=directionalLights[0].color*mix(vec3(.40,.35,.28),vec3(.86,.70,.49),aB)*sB*dB*lado*mix(mix(.20,.62,aB),mix(.62,.80,aB),solVe)*diffuseColor.rgb*RECIPROCAL_PI*(1.-metalnessFactor); }
   #endif\n`;
+  // pele e orelha: a luz entra, se espalha avermelhada e sai do outro lado da sombra. Só em quem pede (define PELE)
+  C.lights_fragment_end += `
+  #if defined( PELE ) && NUM_DIR_LIGHTS > 0 && defined( STANDARD )
+  { vec3 kP=diffuseColor.rgb; float pP=PELE*smoothstep(.10,.30,(kP.r-kP.b)/max(kP.r,.02))*step(kP.b,kP.g*1.05)*smoothstep(.03,.12,kP.r); if(pP>.01){ vec3 lP=directionalLights[0].direction; float nP=dot(geometryNormal,lP); vec3 wP=max(vec3(0.),(nP+vec3(.42,.17,.09))/(1.+vec3(.42,.17,.09)))-max(nP,0.); reflectedLight.directDiffuse+=directionalLights[0].color*nuvT*kP*vec3(1.,.52,.38)*wP*pP*mix(.25,1.,solVe)*RECIPROCAL_PI; float tP=pow(max(dot(-geometryViewDir,lP),0.),4.)*pow(1.-max(dot(geometryNormal,geometryViewDir),0.),2.); reflectedLight.directDiffuse+=directionalLights[0].color*nuvT*vec3(.55,.12,.05)*tP*pP*.35; } }
+  #endif\n`;
+  // chão áspero e seco não vira espelho nem olhando rente contra o sol: areia, terra e reboco ficam foscos
+  C.lights_physical_fragment += '\n  { float fz=smoothstep(.55,.95,material.roughness)*(1.-metalnessFactor); material.specularF90=mix(1.,.12,fz); material.specularColor*=mix(1.,.55,fz); }\n';
   // superfície: só em quem pede (defines RUG, MIC e SUJO, de 0 a 1; ESCR para paredes que escorrem)
   C.roughnessmap_fragment += `
   #ifdef RUG

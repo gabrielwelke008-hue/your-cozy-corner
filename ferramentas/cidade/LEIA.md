@@ -47,3 +47,11 @@
 - `acende.js`, `QUARTO`: o cômodo atrás de cada janela, com profundidade, cortina e luz à noite. Só no máximo.
 - `frota.js`, `pecas()`: as peças por cima da lataria dos carros comuns (grade, refletor, friso, difusor, escape, retrovisor, roda de dez raios). Só no máximo. Cor cinza azulada no vértice (azul > vermelho) vira cromo.
 - `ceu.js`, `dirSol`: o caminho do sol foi girado para ele se pôr dentro do mar (na cidade real ele nasce lá).
+
+## Ar, sol, água e areia
+- `atmosfera.js`: conta da luz no ar (Rayleigh, Mie, ozônio e espalhamento múltiplo), feita uma vez ao abrir (~0,2 s). Dá duas caixas de dados que o céu consulta e o `resumo(e)` por altura do sol, de onde saem a cor do sol, o ambiente e a névoa. `Q` em `ceu.js` guarda só o ganho do olho e a exposição.
+- `nuvens.js`: além do mapa do céu, desenha a sombra das nuvens vista de cima (`nuvS`, 2,4 km). A escala das nuvens é 3 vezes a da cidade (`ESC`) e `obs` leva a posição do jogador, então a sombra no chão é da nuvem que se vê. O ponto do jogador é lido sem travar o quadro (não usar `readRenderTargetPixelsAsync` do three r170: deixa o buffer preso e quebra outras leituras).
+- `realce.js`: `nuvT` (nuvem) e `solX` (sombra miúda da areia) multiplicam a luz do sol; define `PELE` liga a luz que atravessa a pele; na praia o rebatido fica quente e mais forte; material áspero perde o espelho rasante.
+- `areia.js`: dunas no terreno (`dunas()` mexe em `MAPA.alt` antes de montar o chão), duas texturas de relevo (pisada e vento), e a janela de marcas novas em volta da câmera. `poe(tipo, x, z, giro, fundo, vida)` faz uma marca. Marcas perto da água somem em segundos. As trilhas antigas são sempre as mesmas.
+- `mar.js`: `ceuR` reflete o ar e as nuvens de verdade, com Fresnel de água (2% de frente); fundo com refração e rede de luz; `espuma()` é a renda procedural. `barcos.js`: três lanchas; `barcoU` diz ao mar onde fazer a esteira.
+- `imagem.js`: reflexo do sol na lente (`sl`), que some atrás de prédio ou nuvem.
