@@ -55,3 +55,12 @@
 - `areia.js`: dunas no terreno (`dunas()` mexe em `MAPA.alt` antes de montar o chão), duas texturas de relevo (pisada e vento), e a janela de marcas novas em volta da câmera. `poe(tipo, x, z, giro, fundo, vida)` faz uma marca. Marcas perto da água somem em segundos. As trilhas antigas são sempre as mesmas.
 - `mar.js`: `ceuR` reflete o ar e as nuvens de verdade, com Fresnel de água (2% de frente); fundo com refração e rede de luz; `espuma()` é a renda procedural. `barcos.js`: três lanchas; `barcoU` diz ao mar onde fazer a esteira.
 - `imagem.js`: reflexo do sol na lente (`sl`), que some atrás de prédio ou nuvem.
+
+## Comércio por dentro (posto, lanchonete, banco, armas e joalheria)
+- **comercio.js**: desenha as salas (`SALAS`), diz até onde cada uma vai (`FUNDOS`), que lote pede (`PEDE`) e onde ficam cliente, atendente, colega e luzes (`PONTOS`). Marcas e produtos são inventados.
+- **rotulos.js**: um desenho único com cardápios, placas, telas, quadros e 40 embalagens (`uvDe(nome)`), e os que se repetem: painel furado, gavetas do cofre, granilite e mármore.
+- **assaltos.js**: porta redonda do cofre (quatro travas no anel da fechadura), ouro e dinheiro para levar, e vitrines da joalheria que quebram. Repõe depois de 25 min, com o jogador longe. Banco dá 4 estrelas, joalheria 3. As joias ficam em `S.joias` e a loja de armas compra.
+- Banco: `S.banco` guarda dinheiro que não se perde ao morrer ou ser preso.
+- `P.posto(o, w, d, r, v)`: `v` 0 é o laranja e branco, 1 é o azul com faixas de luz. A loja fica no fundo do lote, com ponto próprio (`q.lote`); a bomba usa `cx, cz`.
+- Drive-thru: de carro, parado perto da janela da lanchonete (`cx, cz`).
+- `seca(lote, u0, u1, f0, f1, k)` em acende.js: área coberta, onde a chuva não molha o chão (canal G do mapa de areia).
