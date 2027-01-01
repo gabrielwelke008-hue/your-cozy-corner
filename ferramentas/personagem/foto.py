@@ -25,13 +25,18 @@ def tinta(nome, cor=(.8, .8, .8), rug=.5, img=None, sss=0, normal=None, forca=1,
     if lanugem: b.inputs['Sheen Weight'].default_value = lanugem; b.inputs['Sheen Roughness'].default_value = .5
     if aniso: b.inputs['Anisotropic'].default_value = aniso
     return m
-def estudio(fundo=(.09, .30, .22), alvo=(0, 1, 0)):
+def pano(nome, cor, rug=.85, escala=900, forca=.12, lanugem=.25, mancha=.05):
+    """tecido: trama fina em relevo e leve variação de tom"""
+    m = tinta(nome, cor, rug, lanugem=lanugem, brilho=.25); n = m.node_tree.nodes; l = m.node_tree.links; b = n['Principled BSDF']; g = n.new('ShaderNodeNewGeometry'); c = n.new('ShaderNodeTexCoord')
+    r = n.new('ShaderNodeTexNoise'); r.inputs['Scale'].default_value = escala; l.new(c.outputs['Object'], r.inputs['Vector']); u = n.new('ShaderNodeBump'); u.inputs['Strength'].default_value = forca; u.inputs['Distance'].default_value = .0006; l.new(r.outputs[0], u.inputs['Height']); l.new(u.outputs[0], b.inputs['Normal'])
+    q = n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = 9; l.new(c.outputs['Object'], q.inputs['Vector']); x = n.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.inputs[6].default_value = (*[a * (1 - mancha) for a in cor], 1); x.inputs[7].default_value = (*[min(1, a * (1 + mancha)) for a in cor], 1); l.new(q.outputs[0], x.inputs[0]); l.new(x.outputs[2], b.inputs['Base Color']); return m
+def estudio(fundo=(.09, .30, .22), chao=0):
     s = bpy.context.scene; w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.75, .85, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .32
     def luz(p, e, t, c):
         d = bpy.data.lights.new('l', 'AREA'); d.energy = e; d.size = t; d.color = c; o = bpy.data.objects.new('l', d); s.collection.objects.link(o); o['rel'] = p; return o
     L = [luz((-1.8, -2.4, 1.9), 95, 1.3, (1, .95, .88)), luz((2.4, -1.6, .6), 28, 2, (.8, .9, 1)), luz((1.3, 2.3, 1.7), 130, .9, (1, .97, .92)), luz((-1.9, 1.9, 1), 60, .8, (.85, .95, 1))]
     m = bpy.data.materials.new('f'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*fundo, 1); b.inputs['Roughness'].default_value = .9
-    bpy.ops.mesh.primitive_plane_add(size=30); bpy.context.object.data.materials.append(m)
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, chao)); bpy.context.object.data.materials.append(m)
     s['L'] = 1; return L
 def foto(saida, alvo, dist, ang=0, alt=0, w=700, h=900, lente=70, am=40, L=None, fundo=(.09, .30, .22)):
     s = bpy.context.scene; a = math.radians(ang); A = Vector((alvo[0], -alvo[2], alvo[1])); c = s.camera

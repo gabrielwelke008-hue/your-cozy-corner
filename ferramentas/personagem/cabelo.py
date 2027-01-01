@@ -84,4 +84,32 @@ def bone(V, ey, n=72, m=14):
         for i in range(A): a = j * (A + 1) + i; Fa.append((a, a + 1, a + A + 2, a + A + 1))
     P['aba'] = (np.array(Va), Fa)
     St = [pt(np.pi - .72 + 1.44 * i / 24, .0 + .085 * j / 3, .0015) for j in range(4) for i in range(25)]; P['tira'] = (np.array(St), [(j * 25 + i, j * 25 + i + 1, (j + 1) * 25 + i + 1, (j + 1) * 25 + i) for j in range(3) for i in range(24)])
-    from rosto import esfera; a, f, _ = esfera(np.array([0, top + .0005, cz]), .0075, 20, 10); a[:, 1] = top + (a[:, 1] - top) * .55; P['botao'] = (a, f); P['emblema_em'] = (pt(0, .42, .001), pt(0, .52, .001)); return P
+    from rosto import esfera; a, f, _ = esfera(np.array([0, top + .0005, cz]), .0075, 20, 10); a[:, 1] = top + (a[:, 1] - top) * .55; P['botao'] = (a, f); P['rim'] = rim; P['emblema_em'] = (pt(0, .42, .001), pt(0, .52, .001)); return P
+def _cat(P, t):
+    """curva lisa pelos pontos"""
+    from scipy.interpolate import PchipInterpolator; P = np.asarray(P, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; return PchipInterpolator(d / d[-1], P)(t)
+def massa(C, c, aro, az, trilho, larg, gros, eixo, seed=1, nu=110, nt=64, gomos=8, chega=(.04, .46), pontas=16, soltos=14):
+    """um volume inteiro de cabelo, esculpido: sai do contorno da cabeça entre az[0] e az[1], junta e desce pelo trilho. Sulcos grandes e pequenos correm de cima a baixo"""
+    r = np.random.default_rng(seed); t = np.linspace(0, 1, nt); Q = _cat(trilho, t); b = S(chega[0], chega[1], t)[:, None]; u = np.linspace(0, 1, nu)[None]; A = np.interp(t, np.linspace(0, 1, len(larg)), larg)[:, None]; B = np.interp(t, np.linspace(0, 1, len(gros)), gros)[:, None]
+    T = np.gradient(Q, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); X = np.stack([np.interp(t, np.linspace(0, 1, len(eixo)), np.array(eixo, float)[:, k]) for k in range(3)], 1); X -= T * (X * T).sum(1, keepdims=True); X /= np.linalg.norm(X, axis=1, keepdims=True); N = np.cross(X, T); N *= np.sign((N * (Q - c))[:, [0, 2]].sum(1, keepdims=True) + 1e-9)
+    az0 = az[0] + (az[1] - az[0]) * u; H = np.array([aro(a) for a in az0[0]]); r0 = np.hypot(H[:, 0] - c[0], H[:, 2] - c[2])[None]
+    def sup(dentro):
+        th = np.pi * u; e = Q[:, None] + X[:, None] * (A * np.cos(th))[..., None] + N[:, None] * (B * np.sin(th) * (-.5 if dentro else 1))[..., None]; aE = np.arctan2(e[..., 0] - c[0], e[..., 2] - c[2]); m = (az[0] + az[1]) / 2; aE = aE + 2 * np.pi * np.round((m - aE) / (2 * np.pi)); rE = np.hypot(e[..., 0] - c[0], e[..., 2] - c[2]); a = az0 * (1 - b) + aE * b; rr = (r0 - (.010 if dentro else 0) + .006 * np.sin(np.pi * np.clip(t * 2.2, 0, 1))[:, None]) * (1 - b) + rE * b; y = (H[None, :, 1] + (Q[:, None, 1] - Q[0, 1])) * (1 - b) + e[..., 1] * b; return np.stack([c[0] + np.sin(a) * rr, y, c[2] + np.cos(a) * rr], -1)
+    def gomo(n, prof, s):
+        q = np.sort(np.r_[0, (np.arange(1, n) + r.uniform(-.28, .28, n - 1)) / n, 1]); d = np.zeros((nt, nu)); fa = r.uniform(0, 6, n + 1); am = r.uniform(.6, 1.2, n)
+        for j in range(nt): k = q + .22 / n * np.sin(t[j] * s + fa) * (q > 0) * (q < 1); i = np.clip(np.searchsorted(k, u[0], 'right') - 1, 0, n - 1); f = (u[0] - k[i]) / (k[i + 1] - k[i]); d[j] = prof * am[i] * (np.sqrt(np.clip(1 - (2 * f - 1) ** 2, 0, 1)) - .55)
+        return d
+    O = sup(False); I = sup(True); sh = O.shape; O = C.fora(O.reshape(-1, 3), .011)[0].reshape(sh); I = C.fora(I.reshape(-1, 3), .002)[0].reshape(sh)
+    for _ in range(6): O[1:-1, 1:-1] = (O[1:-1, 1:-1] * 2 + O[:-2, 1:-1] + O[2:, 1:-1] + O[1:-1, :-2] + O[1:-1, 2:]) / 6
+    no = np.cross(np.gradient(O, axis=1), np.gradient(O, axis=0)); no /= np.maximum(np.linalg.norm(no, axis=-1, keepdims=True), 1e-9); no *= np.sign(((O - I) * no).sum(-1, keepdims=True).mean() + 1e-12); k = (.55 + .45 * S(0, .3, t))[:, None]; O = O + no * ((gomo(gomos, .0062, 5) + gomo(gomos * 3, .0026, 7) + gomo(gomos * 8, .0009, 9)) * k)[..., None]
+    M = np.concatenate([O, I[:, ::-1]], 1); w = 2 * nu; V = M.reshape(-1, 3); F = [(j * w + i, j * w + (i + 1) % w, (j + 1) * w + (i + 1) % w, (j + 1) * w + i) for j in range(nt - 1) for i in range(w)] + [tuple((nt - 1) * w + i for i in range(w))]; U = np.stack(np.meshgrid(np.linspace(0, 1.6, w), t), -1).reshape(-1, 2); a = V[F[0][1]] - V[F[0][0]]; L = [(V, F, U)]
+    for i in range(pontas + soltos):
+        so = i >= pontas; q = (i + .5) / pontas if not so else r.random(); ui = int(np.clip(q * (nu - 1) + r.normal(0, 2), 0, nu - 1)); j0 = int(nt * (r.uniform(.55, .78) if not so else r.uniform(.02, .5))); p = O[j0:, ui] + no[j0:, ui] * (.0015 if not so else np.linspace(0, r.uniform(.006, .016), nt - j0)[:, None]); d = p[-1] - p[-4]; d = d / np.linalg.norm(d); ex = r.uniform(.035, .11) if not so else r.uniform(0, .05); s = np.linspace(.15, 1, 9)[:, None]; cv = (Q[-1] - p[-1]) * .5; p = np.vstack([p, p[-1] + d * ex * s + cv * s ** 2 + np.array([0, -.01, 0]) * s ** 2]); p = p[::max(1, len(p) // 26)]; L.append(mecha(p, C, r.uniform(.007, .013) if not so else .0016, r.uniform(.003, .005) if not so else .001, None if not so else (lambda s: 1 - s ** 3 * .9), 0, 8 if not so else 4))
+    return L
+def dois_lados(C, V, BF, ey, yo, rim):
+    """comprido, jogado para a frente do ombro esquerdo; uma parte menor no direito. yo = altura do ombro"""
+    c = np.array([0, ey[1], ey[2] - .078]); K = Corpo(V, BF)
+    def aro(a): p = c + [np.sin(a) * .084, rim(a) - ey[1] + .020, np.cos(a) * .104]; return K.fora(p[None], .010)[0][0]
+    z = c[2]; y = ey[1]; L = massa(C, c, aro, (1.22, 4.15), [(.088, y + .01, z), (.100, y - .07, z + .005), (.112, yo + .055, z + .050), (.112, yo - .02, z + .125), (.108, yo - .14, z + .165), (.112, yo - .25, z + .170), (.100, yo - .33, z + .160)], [.07, .060, .050, .050, .052, .046, .020], [.03, .030, .028, .028, .030, .026, .010], [(-.1, 0, 1), (-.1, 0, 1), (-.5, 0, .9), (-1, 0, .3), (-1, 0, .1), (-1, 0, 0), (-1, 0, 0)], 3)
+    L += massa(C, c, aro, (-1.22, -2.45), [(-.088, y + .01, z), (-.098, y - .07, z + .005), (-.110, yo + .05, z + .045), (-.112, yo - .02, z + .115), (-.112, yo - .12, z + .150), (-.104, yo - .20, z + .150)], [.06, .046, .036, .034, .032, .012], [.022, .022, .020, .020, .019, .006], [(.1, 0, 1), (.1, 0, 1), (.5, 0, .9), (1, 0, .3), (1, 0, .1), (1, 0, 0)], 7, 80, 56, 5, pontas=10, soltos=9)
+    return junta(L)
