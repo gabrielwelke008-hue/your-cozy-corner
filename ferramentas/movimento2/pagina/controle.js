@@ -65,6 +65,11 @@ export class Controle {
     const v = Math.hypot(this.v.x, this.v.z), a = dir ?? (v > 1 ? Math.atan2(this.v.x, this.v.z) : this.a), s = Math.sin(a), o = Math.cos(a); for (const d of [.7, 1.4]) { const q = new V(this.p.x + s * d, 0, this.p.z + o * d), x = q.x, z = q.z; this.m.empurra(q, this.y, .28); if (Math.hypot(q.x - x, q.z - z) > .15) return false; }
     const a0 = this.a; this.rec = null; this.a = a; this.agir('rola', { de: 2, ate: 50, livre: 35, entra: .07, ritmo: 1.35 }); this.ac.a0 = a0; return true;
   }
+  // rolamento de combate: mirando, rola para onde está andando e já levanta com a arma apontada
+  esquiva() {
+    if (!this.mira || this.arma === 'nada' || !this.chao || this.encostado || this.noCarro || this.sentado || this.dancando || this.ac && !(this.ac.n === 'rola' && this.ac.t * 30 > 26)) return false;
+    if (this.tempo < (this.esqAte || 0)) return true; this.peek = null; const dir = this.quer ?? this.a; if (!this.rolar(dir)) return false; Object.assign(this.ac, { esq: 1, ritmo: 1.55, livre: 31, ate: 40, fim: 40 / 30 }); this.esqAte = this.tempo + .55; this.agachado = false; this.aoEsquivar?.(); return true;
+  }
   // --- carro
   get noCarro() { return !!this.ac && this.ac.n === 'carro'; }
   get dirigindo() { return this.noCarro && this.ac.fase === 'dirige'; }
@@ -234,7 +239,7 @@ export class Controle {
     if (A.movel) { if (A.recua && f <= A.recua) { this.ac = null; this.arma = this.guardada || 'nada'; this.v.set(0, 0, 0); this.voltando = .5; } else if (!A.recua && f >= 432) A.t = 126 / 30; return; } // bebeu: descansa e bebe de novo
     if (A.danca) { if (L > .3) this.pararDanca(); else if (A.t >= A.fim) { this.agir(A.n, { entra: .25, de: LACO[A.n] || 0 }); this.ac.danca = true; } return; }
     if (A.desce) { if (f <= A.desce) { this.agir('senta', { entra: .28 }); this.ac.fim = Infinity; } return; }
-    if (A.t >= A.fim || f >= A.livre && L > .08 && (A.livre || f > 1)) { this.ac = null; A.sai && A.sai(); const v = A.n === 'desliza' ? 4.2 * A.esc : A.n === 'rola' ? (L > .08 ? 4 : 0) : A.n === 'passa' ? (L > .08 ? 4.4 : 2.6) : A.n === 'chute' && L > .08 ? 2.6 : A.n === 'rifle_freia' && L > .08 ? Math.hypot(this.v.x, this.v.z) : 0; const ru = des ? rumo : this.a; this.v.set(Math.sin(ru) * v, 0, Math.cos(ru) * v); if (des || A.n === 'rola') c.fase = 1 - c.D.clipes.corre.fase; if (A.n === 'rola' && L <= .08) this.voltando = .5; if (A.n === 'passa') c.fase = .62; if (A.n === 'rifle_freia') c.fase = (f / 20 + 1 - c.D.clipes.rifle_corre.fase) % 1; }
+    if (A.t >= A.fim || f >= A.livre && L > .08 && (A.livre || f > 1)) { this.ac = null; A.sai && A.sai(); if (A.esq) this.levanta = .42; const v = A.n === 'desliza' ? 4.2 * A.esc : A.n === 'rola' ? (L > .08 ? 4 : 0) : A.n === 'passa' ? (L > .08 ? 4.4 : 2.6) : A.n === 'chute' && L > .08 ? 2.6 : A.n === 'rifle_freia' && L > .08 ? Math.hypot(this.v.x, this.v.z) : 0; const ru = des ? rumo : this.a; this.v.set(Math.sin(ru) * v, 0, Math.cos(ru) * v); if (des || A.n === 'rola') c.fase = 1 - c.D.clipes.corre.fase; if (A.n === 'rola' && L <= .08) this.voltando = .5; if (A.n === 'passa') c.fase = .62; if (A.n === 'rifle_freia') c.fase = (f / 20 + 1 - c.D.clipes.rifle_corre.fase) % 1; }
   }
   // junta tudo: pose, inclinação, pés, mira, mãos
   montar(dt, cam, pisa, sobe) {
