@@ -7,9 +7,9 @@ const mola = (rig, am) => ({ x: 0, v: 0, passo(alvo, dt) { const n = Math.ceil(d
 const POSE = {
   pistola: { solta: [.165, -.15, -.40, .1, .1, .3], pronta: [.115, -.135, -.42, .015, .035, .12], corre: [.17, -.15, -.35, .95, .3, .22], mira: [0, -.0885, -.36, 0, 0, 0], perto: [.12, -.17, -.27, .95, .2, .2], fora: [.2, -.5, -.3, -.7, .2, .3] },
   rifle: { solta: [.12, -.185, -.27, .03, .1, .16], pronta: [.095, -.17, -.29, .012, .03, .06], corre: [.13, -.2, -.24, .34, .62, .3], mira: [0, -.147, -.215, 0, 0, 0], perto: [.12, -.23, -.2, .85, .25, .2], fora: [.2, -.55, -.2, -.7, .3, .3] },
-  doze: { solta: [.12, -.175, -.27, .03, .1, .16], pronta: [.095, -.16, -.29, .012, .03, .06], corre: [.13, -.2, -.24, .34, .62, .3], mira: [0, -.107, -.225, 0, 0, 0], perto: [.12, -.23, -.2, .85, .25, .2], fora: [.2, -.55, -.2, -.7, .3, .3] },
+  doze: { solta: [.12, -.175, -.3, .03, .1, .16], pronta: [.095, -.16, -.32, .012, .03, .06], corre: [.13, -.2, -.24, .34, .62, .3], mira: [0, -.107, -.3, 0, 0, 0], perto: [.12, -.23, -.2, .85, .25, .2], fora: [.2, -.55, -.2, -.7, .3, .3] },
 };
-export function criarPunho(corpo, J, armas, maos, qual, calmo) {
+export function criarPunho(corpo, J, armas, maos, qual, calmo, pegada) {
   const o = corpo.o, sk = corpo.g.getObjectByProperty('isSkinnedMesh', true).skeleton, base = {}, kk = calmo ? .35 : 1;
   { const mundo = n => { const i = sk.bones.findIndex(b => b.name === n); return i < 0 ? null : sk.boneInverses[i].clone().invert(); }; for (const l of ['Left', 'Right']) for (const p of ['Arm', 'ForeArm', 'Hand']) { const b = o[l + p], P = mundo(b.parent.name), B = mundo(l + p); base[l + p] = P && B ? new Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(P.invert().multiply(B))) : b.quaternion.clone(); } }
   const A = new V(), B = new V(), C = new V(), T = new V(), d = new V(), q = new Q(), q2 = new Q(), hq = new Q(), n = new V();
@@ -35,7 +35,7 @@ export function criarPunho(corpo, J, armas, maos, qual, calmo) {
     const t = S(u, .55, .64) * (1 - solta); if (t > 0) { r.mao.lerp(pist ? new V(.075, .1, -.1 - puxa * .035) : new V(.09, .1, .0 - puxa * .05), t); r.F.lerp(new V(-.7, .1, .7), t); r.S.lerp(new V(.35, .3, -.9), t); } r.fecha = mix(.85, 1.15, t); r.ferro = puxa; return r;
   };
   const eu = {
-    falta: 0, roda: 0, get w() { return w; }, get mira() { return mi; }, cur, solta() { w = 0; g0 = null; },
+    falta: 0, roda: 0, POSE, get w() { return w; }, get mira() { return mi; }, cur, solta() { w = 0; g0 = null; },
     tiro(k) { const f = k === 'doze' ? 2.5 : k === 'rifle' ? .62 : 1, a = 1 - mi * .45; M.cz.v += .052 * 24 * f; M.cp.v += (k === 'pistola' ? .3 : .085) * 19 * Math.min(f, 1.6) * a; M.cr.v += (Math.random() * .16 + .05) * (Math.random() < .3 ? -1 : 1) * 17 * f * a; M.atx.v += (Math.random() - .4) * .14 * f; M.cam.v += (Math.random() < .5 ? -1 : 1) * .0095 * 20 * f * kk; tf = 0; if (k === 'pistola' && J.municao.pistola <= 0) trava = 1; },
     // mirando: 0 ou 1; f: fase do passo; pas: quanto está andando; lat: velocidade para o lado
     passo(cam, dt, giro, sobe, mirando, f, pas, lat) {
@@ -58,13 +58,15 @@ export function criarPunho(corpo, J, armas, maos, qual, calmo) {
     volta(W) { const u = W.userData; if (u.ferrolho && u.ferrolho.position.z) u.ferrolho.position.z = 0; if (u.pente && u.pente.position.lengthSq()) { u.pente.position.set(0, 0, 0); u.pente.visible = true; } },
     // põe os braços na arma, com a câmera de agora
     poe(cam) {
-      if (!ult || !w) return; const { W, k, R, y } = ult, H = o.RightHand, su = W.userData.suporte; eu.falta = -1; const gq = new Q().copy(cam.quaternion).multiply(G).multiply(new Q().setFromAxisAngle(new V(0, 1, 0), PI)), gp = P.clone().applyQuaternion(cam.quaternion).add(cam.position), es = H.getWorldScale(new V()).x, na = (x, y, z) => new V(x, y, z).applyQuaternion(gq).add(gp), di = v => v.clone().applyQuaternion(gq), ca = (x, y, z) => new V(x, y, z).applyQuaternion(cam.quaternion);
+      if (!ult || !w) return; const { W, k, R, y } = ult, pg = pegada && pegada.de(k), H = o.RightHand, su = W.userData.suporte; eu.falta = -1; const gq = new Q().copy(cam.quaternion).multiply(G).multiply(new Q().setFromAxisAngle(new V(0, 1, 0), PI)), gp = P.clone().applyQuaternion(cam.quaternion).add(cam.position), es = H.getWorldScale(new V()).x, na = (x, y, z) => new V(x, y, z).applyQuaternion(gq).add(gp), di = v => v.clone().applyQuaternion(gq), ca = (x, y, z) => new V(x, y, z).applyQuaternion(cam.quaternion);
+      // arma longa: no corpo os ombros ficam tortos e o braço tampa a mira. Em primeira pessoa eles vão para o lugar de quem encara o cano; posar() devolve
+      if (k !== 'pistola') { corpo.ombros ||= ['Right', 'Left'].map(l => [o[l + 'Arm'], o[l + 'Arm'].position.clone()]); for (const [b, p0] of corpo.ombros) { const l = b === o.RightArm ? 1 : -1; b.position.copy(p0); const al = b.parent.worldToLocal(ca(l > 0 ? .2 : -.15, l > 0 ? -.25 : -.27, l > 0 ? .1 : -.06).add(cam.position)); b.position.lerp(al, w); b.updateMatrixWorld(true); } }
       // a mão que segura: conta de trás para a frente a partir do encaixe da arma
-      hq.copy(gq).multiply(q2.copy(su.quaternion).invert()); const hp = su.position.clone().multiplyScalar(es).applyQuaternion(hq).negate().add(gp).add(di(new V(0, k === 'pistola' ? -.024 : -.008, k === 'pistola' ? -.006 : 0))), Hq = hq.clone(); braco('Right', hp, Hq, ca(.75 - mi * .4, -1, .25), w); const gat = tf < .09 || J.mirando ? .62 : .32; maos.dedos('Right', [gat, 1.1, 1.14, 1.18], w, { dedo: [1.02, 1.3, .8], polegar: 1.25, opoe: 1 });
+      hq.copy(gq).multiply(q2.copy(su.quaternion).invert()); const hp = su.position.clone().multiplyScalar(es).applyQuaternion(hq).negate().add(gp).add(pg ? new V() : di(new V(0, k === 'pistola' ? -.024 : -.008, k === 'pistola' ? -.006 : 0))), Hq = hq.clone(); braco('Right', hp, Hq, ca(.75 - mi * .4, -1, .25), w); const gat = tf < .09 || J.mirando ? .62 : .32; if (pg) pegada.dedos('Right', pg, w); else maos.dedos('Right', [gat, 1.1, 1.14, 1.18], w, { dedo: [1.02, 1.3, .8], polegar: 1.25, opoe: 1 });
       const e2 = R ? Math.max(R.w, y * (1 - R.w)) * w : y * w; if (e2 < .01) return; const pol = ca(-.65, -1, .1); let p, F, Sd, fe, op;
       if (k === 'pistola') { p = new V(.052, -.05, -.085); F = new V(-.32, .06, 1); Sd = new V(.25, 1, -.05); fe = [.8, .85, .9, .95]; op = { dedo: [.95, 1.2, .7], polegar: .35, opoe: .5 }; } else { const z = k === 'doze' ? (W.userData.bomba ? W.userData.bomba.position.z : 0) + .2 : .205, h = k === 'doze' ? -.012 : -.006; p = new V(.078, h - .008, z); F = new V(-.72, -.12, .55); Sd = new V(.38, .55, .8); fe = [.72, .75, .78, .8]; op = { dedo: [.7, 1.15, .8], polegar: .75, opoe: .5 }; }
       if (R && R.w > 0) { const m = R.w; p.lerp(R.mao, m); F.lerp(R.F, m); Sd.lerp(R.S, m); fe = fe.map(x => mix(x, R.fecha, m)); }
-      const wl = (R ? Math.max(R.w, y) : y) * w; maos.vira('Left', di(F), di(Sd), Hq); braco('Left', na(p.x, p.y, p.z), Hq, pol, wl); maos.dedos('Left', fe, wl, op); W.updateWorldMatrix(true, true);
+      const wl = (R ? Math.max(R.w, y) : y) * w; maos.vira('Left', di(F), di(Sd), Hq); const lp = na(p.x, p.y, p.z), sg = pg ? 1 - (R ? S(R.w, 0, .5) : 0) : 0; if (pg && sg > 0) { lp.lerp(pg.Left.p.clone().applyQuaternion(gq).add(gp).add(di(new V(0, 0, k === 'doze' && W.userData.bomba ? W.userData.bomba.position.z : 0))), sg); Hq.slerp(q2.copy(gq).multiply(pg.Left.q), sg); } braco('Left', lp, Hq, pol, wl); maos.dedos('Left', fe, wl, op); if (sg > .01) pegada.dedos('Left', pg, sg * wl); W.updateWorldMatrix(true, true);
     },
   }; return eu;
 }

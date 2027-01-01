@@ -40,7 +40,7 @@ export class Corpo {
   junta(q, G, i, j, k, p) { const B = this.B, u = i * B * 4, w = j * B * 4, x = G[u] + (G[w] - G[u]) * k, y = G[u + 1] + (G[w + 1] - G[u + 1]) * k, z = G[u + 2] + (G[w + 2] - G[u + 2]) * k, e = G[u + 3] + (G[w + 3] - G[u + 3]) * k, s = (x * q.x + y * q.y + z * q.z + e * q.w < 0 ? -p : p) / 32767; q.x += x * s; q.y += y * s; q.z += z * s; q.w += e * s; }
   // t: { torce: giro extra do quadril (pernas para um lado, tronco para outro) }
   posar(torce = 0) {
-    const A = this.A.fill(0), h = [0, 0, 0], tempo = (n, c) => c.t === null ? (this.fase + this.D.clipes[n].fase) * this.dur(n) : c.t; this.qt.set(0, 0, 0, 0);
+    if (this.ombros) { for (const [b, p] of this.ombros) b.position.copy(p); this.ombros = null; } const A = this.A.fill(0), h = [0, 0, 0], tempo = (n, c) => c.t === null ? (this.fase + this.D.clipes[n].fase) * this.dur(n) : c.t; this.qt.set(0, 0, 0, 0);
     for (const [n, c] of this.pernas.l) this.soma(n, tempo(n, c), c.q, true, A, h); for (const [n, c] of this.tronco.l) this.soma(n, tempo(n, c), c.q, false, A);
     for (let i = 0; i < this.B; i++) this.b[i].quaternion.fromArray(A, i * 4).normalize(); const H = this.b[0]; this.qt.normalize();
     const e = this.D.alto || 1; H.position.set(h[0] * e, h[1] * e, h[2] * e); if (torce) H.quaternion.premultiply(q1.setFromAxisAngle(UP, torce));
