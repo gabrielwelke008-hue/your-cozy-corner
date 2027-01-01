@@ -8,7 +8,9 @@ def liso(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 *
 _r = np.random.default_rng(5); _G = _r.random((64, 64))
 def ruido(x, y):
     x = np.asarray(x, float); y = np.asarray(y, float); i = np.floor(x).astype(int); j = np.floor(y).astype(int); a = x - i; b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); g = lambda p, q: _G[p % 64, q % 64]; return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b
-def alt(x, y):
+def alt(x, y): # nos últimos 30 m a altura vai virando a do começo do trecho: assim ele se repete sem degrau
+    y = np.asarray(y, float); w = liso(Y1 - 30, Y1, y); return alt0(x, y) * (1 - w) + alt0(x, y - (Y1 - Y0)) * w
+def alt0(x, y):
     x = np.asarray(x, float); y = np.asarray(y, float); z = np.full(np.broadcast(x, y).shape, .15)
     z = z + liso(14, 19, x) * (1 - liso(50, 56, x)) * (.5 * ruido(x / 13, y / 13) + .12 * ruido(x / 4, y / 4) - .22)
     gap = np.min([np.abs(y - d) for d in DECK], 0); z = z + liso(PASS1 + 1, 72, x) * (1 - liso(75, DUNA, x)) * (.55 + .8 * ruido(x / 5, y / 6)) * liso(1.7, 4, gap)
@@ -85,15 +87,15 @@ def terreno(G):
     while y < Y1:
         y2 = y + 1.0
         if min(abs((y + y2) / 2 - q) for q in ab) > 2.2:
-            f = lambda v: MURO + .35 + .28 * math.sin(v * .55); M.quad('coral', (f(y) + .2, y, .1), (f(y2) + .2, y2, .1), (f(y2) + .2, y2, .68), (f(y) + .2, y, .68), hx('e6d8be'), .5); M.quad('coral', (f(y2) - .2, y2, .1), (f(y) - .2, y, .1), (f(y) - .2, y, .68), (f(y2) - .2, y2, .68), hx('e6d8be'), .5); M.quad('reboco', (f(y) - .26, y, .68), (f(y) + .26, y, .68), (f(y2) + .26, y2, .68), (f(y2) - .26, y2, .68), BR, .5); [M.quad('reboco', *q, BR, 0) for q in (((f(y) + .26, y, .6), (f(y2) + .26, y2, .6), (f(y2) + .26, y2, .68), (f(y) + .26, y, .68)), ((f(y2) - .26, y2, .6), (f(y) - .26, y, .6), (f(y) - .26, y, .68), (f(y2) - .26, y2, .68)))]; K.append((f(y + .5) - .25, f(y + .5) + .25, y, y2, .68))
+            f = lambda v: MURO + .35 + .28 * math.sin(v * .5558219); M.quad('coral', (f(y) + .2, y, .1), (f(y2) + .2, y2, .1), (f(y2) + .2, y2, .68), (f(y) + .2, y, .68), hx('e6d8be'), .5); M.quad('coral', (f(y2) - .2, y2, .1), (f(y) - .2, y, .1), (f(y) - .2, y, .68), (f(y2) - .2, y2, .68), hx('e6d8be'), .5); M.quad('reboco', (f(y) - .26, y, .68), (f(y) + .26, y, .68), (f(y2) + .26, y2, .68), (f(y2) - .26, y2, .68), BR, .5); [M.quad('reboco', *q, BR, 0) for q in (((f(y) + .26, y, .6), (f(y2) + .26, y2, .6), (f(y2) + .26, y2, .68), (f(y) + .26, y, .68)), ((f(y2) - .26, y2, .6), (f(y) - .26, y, .6), (f(y) - .26, y, .68), (f(y2) - .26, y2, .68)))]; K.append((f(y + .5) - .25, f(y + .5) + .25, y, y2, .68))
         y = y2
     for q in ab:
         for s in (-2.2, 2.2): M.caixa('coral', MURO + .05, MURO + .6, q + s - .28, q + s + .28, .1, .95, hx('e6d8be'), .5); M.caixa('reboco', MURO, MURO + .65, q + s - .33, q + s + .33, .95, 1.05, BR, 0, 'xXyYZz'); K.append((MURO, MURO + .65, q + s - .3, q + s + .3, 1.05))
     # parque
     campo(M, 'grama', MURO, PASS0, Y0, Y1, 1.0, (1, 1, 1), .22)
-    ys = np.arange(Y0, Y1 + 1, 2.0); cam = [(31 + 9 * math.sin(v * .037) + 3 * math.sin(v * .09 + 1), v) for v in ys]; caminho(M, 'placas', cam, 3.0, hx('e2c9b4'), borda=cz)
+    ys = np.arange(Y0, Y1 + 1, 2.0); cam = [(31 + 9 * math.sin(v * .0362492) + 3 * math.sin(v * .0845816 + 1), v) for v in ys]; caminho(M, 'placas', cam, 3.0, hx('e2c9b4'), borda=cz)
     for q in ab: xs = np.arange(MURO + .2, PASS0 + .5, 1.2); caminho(M, 'placas', [(v, q + 2.2 * math.sin((v - MURO) * .065) * (1 if int(q) % 2 else -1)) for v in xs], 2.2, hx('e2c9b4'), .035)
-    cx = lambda v: 31 + 9 * math.sin(v * .037) + 3 * math.sin(v * .09 + 1); pal = []
+    cx = lambda v: 31 + 9 * math.sin(v * .0362492) + 3 * math.sin(v * .0845816 + 1); pal = []
     def longe(x, y, d): return all((x - a) ** 2 + (y - b) ** 2 > d * d for a, b in pal)
     for _ in range(900):
         x, y = r.uniform(14.5, 55), r.uniform(Y0 + 4, Y1 - 4)

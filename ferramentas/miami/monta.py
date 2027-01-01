@@ -30,6 +30,8 @@ if SPP:
         me = bpy.data.meshes.new(nome); nv, nt = len(d['p']), len(d['i']) // 3; me.vertices.add(nv); me.vertices.foreach_set('co', d['p'].ravel()); me.loops.add(nt * 3); me.loops.foreach_set('vertex_index', d['i'].astype(np.int32)); me.polygons.add(nt); me.polygons.foreach_set('loop_start', np.arange(0, nt * 3, 3, dtype=np.int32)); me.update()
         for n in ('cor', 'luz'): a = me.color_attributes.new(n, 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.concatenate([d['c'], np.ones((nv, 1), np.float32)], 1).ravel())
         me.normals_split_custom_set_from_vertices(d['n'].tolist()); me.color_attributes.active_color_index = 1; me.materials.append(mat(k)); o = bpy.data.objects.new(nome, me); liga and S.collection.objects.link(o); return o
+    def limpa(d): # pontos de parede escondidos atrás do telhado saem pretos e mancham a parede: pegam a luz de quem está perto, à vista
+        l = d['l']; n = d['n']; p = d['p']; s = l.mean(1); par = np.abs(n[:, 2]) < .3; k = np.floor(p / [6, 6, 400]).astype(int); k = np.concatenate([k, np.round(n[:, :2]).astype(int)], 1); _, inv = np.unique(k, axis=0, return_inverse=True); inv = inv.reshape(-1); bom = par & (s > .3); w = np.bincount(inv, bom) + 1e-9; m = np.stack([np.bincount(inv, l[:, q] * bom) for q in range(3)], 1) / w[:, None]; ruim = par & (s < .2) & (w[inv] > 1); l[ruim] = m[inv][ruim] * .92
     def assa(L):
         for o in S.objects: o.select_set(False)
         for o in L: o.select_set(True)
@@ -41,7 +43,7 @@ if SPP:
         if n.startswith('tufo'): continue
         for (x, y, z, a, e) in l:
             for o in PO[n].values(): q = bpy.data.objects.new('i', o.data); q.location = (x, y, z); q.rotation_euler = (0, 0, a); q.scale = (e,) * 3; S.collection.objects.link(q)
-    print('cena no blender', round(time.time() - t0), flush=True); assa(list(OB.values())); [le(o, cena[k]) for k, o in OB.items()]; print('luz da cena', round(time.time() - t0), flush=True)
+    print('cena no blender', round(time.time() - t0), flush=True); assa(list(OB.values())); [le(o, cena[k]) for k, o in OB.items()]; limpa(cena['reboco']); print('luz da cena', round(time.time() - t0), flush=True)
     for o in list(S.collection.objects): S.collection.objects.unlink(o)
     me = bpy.data.meshes.new('chao'); me.from_pydata([(-400, -400, -.001), (400, -400, -.001), (400, 400, -.001), (-400, 400, -.001)], [], [(0, 1, 2, 3)]); ca = me.color_attributes.new('cor', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', [.3, .28, .25, 1] * 4); me.materials.append(mat('pedra'))
     S.cycles.samples = SPP; g = bpy.data.objects.new('chao', me); S.collection.objects.link(g); todos = []; 
