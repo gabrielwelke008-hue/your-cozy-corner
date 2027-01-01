@@ -22,7 +22,8 @@ def cadeia(Q,fps,sub=12,mole=1.):  # Q: poses; devolve pontos (quadros,NS,3) e a
             v=(q-p)/dt;v=np.clip(v,-6,6);p=q
         R.append(p.copy())
     return np.array(R)
-PER=np.array([.016,.0165,.021,.026,.029,.030,.029,.027,.024,.020,.015,.010,.004]);NK=8;NC=9
+NC2=0
+PER=np.array([.016,.0165,.021,.026,.029,.030,.029,.027,.024,.020,.015,.010,.004]);NK=8;NC=16
 def malha():  # índices, uv
     U=[];F=[]
     for i in range(NS):
@@ -31,9 +32,9 @@ def malha():  # índices, uv
     for i in range(NS-1):
         for j in range(NK):a=i*w+j;F+=[[a,a+1,a+w],[a+1,a+w+1,a+w]]
     for c in range(NC):
-        b=len(U);y=.755+.008
+        b=len(U);y=.755+.008+.012*(c%5)
         for i in range(NS):
-            for j in(0,1):U.append((.75+.25*(.01+.98*i/(NS-1)),y+(.232 if j else 0)))
+            for j in(0,1):U.append((.75+.25*(.01+.98*i/(NS-1)),y+(.17 if j else 0)))
         for i in range(NS-1):a=b+i*2;F+=[[a,a+1,a+2],[a+1,a+3,a+2]]
     b=len(U) # elástico
     for i in range(3):
@@ -47,6 +48,45 @@ def veste(P,Q):  # pontos -> vértices da malha
         X=M[IH][:3,0];t=un(np.gradient(p,axis=0));x=un(X-t*(t@X)[:,None]);y=np.cross(t,x);V=[]
         an=np.arange(NK+1)/NK*2*np.pi;V.append((p[:,None]+PER[:,None,None]*(x[:,None]*np.cos(an)[None,:,None]*1.15+y[:,None]*np.sin(an)[None,:,None]*.85)).reshape(-1,3))
         for c in range(NC):
-            a=c/NC*2*np.pi+.3;n=x*np.cos(a)+y*np.sin(a);s=np.cross(t,n);lar=np.interp(np.arange(NS)/(NS-1),[0,.2,.6,1],[.012,.030,.034,.020])[:,None];f=(PER*.96+.004+.014*(np.arange(NS)/(NS-1))**2*(.5+.5*np.sin(c*2.4)))[:,None];V.append(np.stack([p+n*f-s*lar,p+n*f+s*lar],1).reshape(-1,3))
+            a=c/NC*2*np.pi+.3;n=x*np.cos(a)+y*np.sin(a);s=np.cross(t,n);lar=np.interp(np.arange(NS)/(NS-1),[0,.2,.6,1],[.008,.019,.021,.013])[:,None];f=(PER*.96+.004+.014*(np.arange(NS)/(NS-1))**2*(.5+.5*np.sin(c*2.4)))[:,None];V.append(np.stack([p+n*f-s*lar,p+n*f+s*lar],1).reshape(-1,3))
         r=.0185;V.append((p[1]+t[1]*np.array([-.008,0,.008])[:,None,None]+np.array([.9,1.05,.9])[:,None,None]*r*(x[1]*np.cos(an)[None,:,None]*1.1+y[1]*np.sin(an)[None,:,None])).reshape(-1,3));O.append(np.concatenate(V))
     return np.array(O)
+
+def suave(p,n):
+    from scipy.interpolate import CubicSpline
+    return CubicSpline(np.arange(len(p)),p)(np.linspace(0,len(p)-1,n))
+TR=34;TK=6;TF=9 # anéis, lados, cartas do tufo
+SOL=[(s*.058,-.022+dy,1.655-dz,s,c) for s in(-1,1) for dy,dz,c in((0,0,.15),(.008,.004,.12),(-.007,-.003,.17),(.018,.010,.10))]
+def malhaT():
+    U=[];F=[];T=[];w=TK+1;X0=.8;L=.2
+    for k in range(3):
+        b=len(U)
+        for i in range(TR):
+            for j in range(w):U.append((X0+L*(.02+.9*i/(TR-1)),.01+.07*k+.06*j/TK));T.append(.5*i/(TR-1)*.35)
+        for i in range(TR-1):
+            for j in range(TK):a=b+i*w+j;F+=[[a,a+1,a+w],[a+1,a+w+1,a+w]]
+    for c in range(TF):
+        b=len(U)
+        for i in range(4):
+            for j in(0,1):U.append((X0+L*(.35+.64*i/3),.26+(.23 if j else 0)*(.5+.5*((c%3)/2)) ));T.append(.2+.29*i/3)
+        for i in range(3):a=b+i*2;F+=[[a,a+1,a+2],[a+1,a+3,a+2]]
+    for c,_ in enumerate(SOL):
+        b=len(U);y=.27+.025*c
+        for i in range(6):
+            for j in(0,1):U.append((X0+L*(.1+.88*i/5),y+(.05 if j else 0)));T.append(.49*(i/5)**1.3)
+        for i in range(5):a=b+i*2;F+=[[a,a+1,a+2],[a+1,a+3,a+2]]
+    return np.array(U),np.array(F),np.array(T)
+def vesteT(P,Q):
+    O=[];an=np.arange(TK+1)/TK*2*np.pi
+    for p,M in zip(P,Q):
+        X=M[IH][:3,0];C=suave(p,TR+8)[3:];C=C[:TR+4];t=un(np.gradient(C,axis=0));x=un(X-t*(t@X)[:,None]);y=np.cross(t,x);V=[];s=np.arange(len(C));env=np.interp(s/(TR-1),[0,.15,.7,1],[.55,1,.85,.45])
+        D=[]
+        for k in range(3):
+            f=s*.62+k*2*np.pi/3;c=C+x*(np.sin(f)*.0165*env)[:,None]+y*(np.sin(2*f)*.0085*env)[:,None];c=c[:TR];tt=un(np.gradient(c,axis=0));n=un(y[:TR]-tt*(tt*y[:TR]).sum(1)[:,None]);b=np.cross(tt,n);rr=(.0128*env[:TR])[:,None,None];V.append((c[:,None]+rr*(b[:,None]*np.cos(an)[None,:,None]*1.1+n[:,None]*np.sin(an)[None,:,None])).reshape(-1,3));D.append(np.repeat(c,TK+1,0))
+        e=C[TR-1];te=t[TR-1]
+        for c in range(TF):
+            a=c/TF*2*np.pi;n=x[TR-1]*np.cos(a)+y[TR-1]*np.sin(a);sd=np.cross(te,n);z=np.array([0,.03,.06,.09])[:,None];f=np.array([.003,.011,.010,.003])[:,None];l=np.array([.005,.012,.011,.004])[:,None];q=e+te*z+n*f;V.append(np.stack([q-sd*l,q+sd*l],1).reshape(-1,3));D.append(np.repeat(e+te*z,2,0)-n*0)
+        for (sx,sy,sz,sg,cm) in SOL:
+            i=np.arange(6)/5;loc=np.stack([sx+sg*(.014*np.sin(i*2.6)),np.full(6,sy)-.004*i+.012*np.sin(i*3),sz-cm*i],1);loc=np.c_[loc,np.ones(6)]@M[IH].T;loc=loc[:,:3];w=M[IH][:3,1]*.0022*(1-.5*i)[:,None];V.append(np.stack([loc-w,loc+w],1).reshape(-1,3));D.append(np.repeat(loc-X*sg*.05,2,0))
+        O.append((np.concatenate(V),np.concatenate(D)))
+    return np.array([o[0] for o in O]),np.array([o[1] for o in O])

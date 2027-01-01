@@ -3,22 +3,34 @@ import sys,json,struct,bpy
 sys.path.insert(0,'.')
 from base import *;import junta,rabo,saia
 from PIL import Image
+MOD=sys.argv[1] if len(sys.argv)>1 else 'v1';V2=MOD=='v2'
 CL=[('anda',24,1),('corre',16,1),('conversa',40,1),('senta',24,1),('cai',22,0),('levanta',22,0),('morre',18,0),('guarda',18,1),('soco',16,0),('parado',24,1),('fone',30,1),('apanha',16,0),('ajoelha',20,0),('medo',24,1)]
 C=np.array([[1,0,0,0],[0,0,1,0],[0,-1,0,0],[0,0,0,1.]]);Ci=np.linalg.inv(C);NA,NL=saia.NA,saia.NL;h=OS.index('Hips')
-Ms=[];Ss=[];Hs=[];Ns=[];meta={}
+Hd=[];Ms=[];Ss=[];Hs=[];Ns=[];meta={}
 def normais(u):
     g=u.reshape(len(u),NL,NA,3);a=np.roll(g,-1,2)-np.roll(g,1,2);b=np.empty_like(g);b[:,1:-1]=g[:,2:]-g[:,:-2];b[:,0]=g[:,1]-g[:,0];b[:,-1]=g[:,-1]-g[:,-2];n=np.cross(b,a);return n/np.maximum(np.linalg.norm(n,axis=-1,keepdims=True),1e-9)
 for n,nf,rep in CL:
     z=np.load(f'sim/{n}.npz');X,S_,H=z['X'],z['S'],z['H'];N=len(S_);fps=float(z['fps']);dur=(N if rep else N-1)/fps;ps=z['passo'];t=np.arange(nf)/(nf if rep else nf-1)*(N if rep else N-1);i=np.floor(t).astype(int);f=(t-i);j=(i+1)%N if rep else np.minimum(i+1,N-1);M=[];A=[];B=[]
     for a,b,k in zip(i,j,f):
         o=ps if rep and b<a else 0*ps;m=X[b].copy();m[:,:3,3]+=o;m=mistura(X[a],m,k);d=ps*((a+k)/N);m[:,:3,3]-=d;M.append(m);A.append(S_[a]*(1-k)+(S_[b]+o)*k-d);B.append(H[a]*(1-k)+(H[b]+o)*k-d)
-    M=np.array(M);A=np.array(A);hv=rabo.veste(np.array(B),M);Ms.append(C@M@Ci);Ss.append(A);Ns.append(normais(A));Hs.append(hv);meta[n]=[nf,rep,round(dur if n!='apanha' else dur/.74,4),round(float(np.linalg.norm(ps))/dur,4)]
+    M=np.array(M);A=np.array(A);hv=rabo.vesteT(np.array(B),M) if V2 else rabo.veste(np.array(B),M);
+    if V2:Hd.append(hv[1]);hv=hv[0]
+    Ms.append(C@M@Ci);Ss.append(A);Ns.append(normais(A));Hs.append(hv);meta[n]=[nf,rep,round(dur if n!='apanha' else dur/.74,4),round(float(np.linalg.norm(ps))/dur,4)]
 Ms=np.concatenate(Ms);Ss=np.concatenate(Ss);Ns=np.concatenate(Ns);Hs=np.concatenate(Hs);NF=len(Ms);print('quadros',NF,meta)
 eixo=lambda v:np.stack([v[...,0],v[...,2],-v[...,1]],-1)
-bv,bn,bu,bw,bf,bp=junta.corpo();ATL=np.asarray(Image.open('atlas.png').convert('RGB')).astype(float)
-tq=ATL[np.clip((bu[:,1]*2048).astype(int),0,2047),np.clip((bu[:,0]*4096).astype(int),0,4095)];pa=((np.arange(len(bv))<len(D['tronco_v']))&((tq.max(1)-tq.min(1))<14)&(tq.min(1)>80)).astype('u1')
-hu,hf=rabo.malha();hp=rabo.veste(np.array([rabo.cadeia(Ms[:1]*0+np.eye(4),30)[0]]),np.array([np.tile(np.eye(4),(len(OS),1,1))]))
+if V2:
+    E=dict(np.load('partes2.npz'));G=('tronco','cabeca','tenis');o=0;bf=[];pa=[]
+    for g in G:
+        n=len(E[g+'_v']);bf.append(E[g+'_f']+o);o+=n;v=E[g+'_v'];pa.append(np.full(n,{'tronco':1,'cabeca':0,'tenis':5}[g]) if g!='tronco' else np.where(v[:,2]<.085,6,1))
+    bv,bn,bu,bw=[np.concatenate([E[g+'_'+k] for g in G]) for k in('v','n','uv','w')];bf=np.concatenate(bf);pa=np.concatenate(pa).astype('u1');hu,hf,ht=rabo.malhaT()
+else:
+    bv,bn,bu,bw,bf,bp=junta.corpo();ATL=np.asarray(Image.open('atlas.png').convert('RGB')).astype(float)
+    tq=ATL[np.clip((bu[:,1]*2048).astype(int),0,2047),np.clip((bu[:,0]*4096).astype(int),0,4095)];pa=((np.arange(len(bv))<len(D['tronco_v']))&((tq.max(1)-tq.min(1))<14)&(tq.min(1)>80)).astype('u1')
+    hu,hf=rabo.malha();hp=rabo.veste(np.array([rabo.cadeia(Ms[:1]*0+np.eye(4),30)[0]]),np.array([np.tile(np.eye(4),(len(OS),1,1))]))
+    ht=np.concatenate([np.repeat((np.arange(rabo.NS)/(rabo.NS-1))**1.5*.25,rabo.NK+1),np.tile(np.repeat((np.arange(rabo.NS)/(rabo.NS-1))**1.5*.49,2),rabo.NC),np.zeros(3*(rabo.NK+1))])
 def normcabelo():  # para fora do eixo
+    if V2:
+        r=Hs-np.concatenate(Hd);return r/np.maximum(np.linalg.norm(r,axis=-1,keepdims=True),1e-9)
     o=[]
     for v in Hs:
         n=np.zeros_like(v);t=v[hf];fn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);[np.add.at(n,hf[:,k],fn) for k in range(3)];c=v[:rabo.NS*(rabo.NK+1)].reshape(rabo.NS,-1,3)[:,:-1].mean(1);w=rabo.NK+1;r=np.empty_like(v);r[:rabo.NS*w]=v[:rabo.NS*w]-np.repeat(c,w,0);e=rabo.NS*w
@@ -52,11 +64,18 @@ def poe(a,tp):
 for nome,(P,N_,U,W,F,pt),(ca,nr),cab in(('perto',(bv,bn,bu,bw,bf,pa),(2,30),True),('longe',menor(.3),(8,12),False)):
     si,su,sF=saiaLOD(ca,nr);ob=np.argsort(-W,1)[:,:4];ww=np.take_along_axis(W,ob,1);ww=ww/ww.sum(1,keepdims=True);wb=np.round(ww*255).astype(int);wb[:,0]+=255-wb.sum(1)
     if cab:hi=np.arange(len(hu));hF=hf
+    elif V2:
+        w=rabo.TK+1;q_=np.array([k*rabo.TR*w+i*w+j for k in range(3) for i in range(0,rabo.TR,3) for j in(0,2,4,6)]);hi=q_;nr=len(range(0,rabo.TR,3));hF=[]
+        for k in range(3):
+            for a in range(nr-1):
+                for b in range(3):m=k*nr*4+a*4+b;hF+=[[m,m+1,m+4],[m+1,m+5,m+4]]
+        hF=np.array(hF)
     else:
         w=rabo.NK+1;r=[0,2,5,8,12];c=[0,2,4,6,8];hi=np.array([a*w+b for a in r for b in c]);hF=[]
         for a in range(4):
             for b in range(4):k=a*5+b;hF+=[[k,k+1,k+5],[k+1,k+6,k+5]]
         hF=np.array(hF)
+    if V2:si=si[:0];su=su[:0];sF=sF[:0]
     sp=np.concatenate([eixo(Ss[:,si]),eixo(Hs[:,hi])],1);sn=np.concatenate([eixo(Ns.reshape(NF,-1,3)[:,si]),eixo(Hn[:,hi])],1);nb=len(P);idx=np.concatenate([F,sF+nb,hF+nb+len(si)]);uv=np.concatenate([U,su,hu[hi]]);parte=np.concatenate([pt,np.ones(len(si)),np.full(len(hi),3)])
-    q=dict(nb=nb,ns=len(si)+len(hi),pos=poe(eixo(P)*16000,'<i2'),nor=poe(eixo(N_)*127,'i1'),uv=poe(np.clip(uv,0,1)*65535,'<u2'),osso=poe(ob,'u1'),peso=poe(wb,'u1'),parte=poe(parte,'u1'),idx=poe(idx,'<u2'),sp=poe(np.clip(sp,-2.04,2.04)*16000,'<i2'),sn=poe(sn*127,'i1'));partes.append((nome,q));print(nome,'vértices',nb+q['ns'],'triângulos',len(idx),'máx',np.abs(sp).max().round(2))
-cab=dict(no=len(OS),NF=NF,clipes=meta,mat=poe(Ms[:,:,:3,:].transpose(0,1,3,2),'<f4'),**dict(partes));j=json.dumps(cab,separators=(',',':')).encode();j+=b' '*(-(len(j)+4)%4);open('v1.bin','wb').write(struct.pack('<I',len(j))+j+buf);print(len(buf)//1024,'KB')
+    q=dict(nb=nb,ns=len(si)+len(hi),pos=poe(eixo(P)*16000,'<i2'),nor=poe(eixo(N_)*127,'i1'),uv=poe(np.clip(uv,0,1)*65535,'<u2'),osso=poe(ob,'u1'),peso=poe(wb,'u1'),parte=poe(parte,'u1'),tip=poe(np.r_[np.zeros(nb+len(si)),ht[hi]]*255,'u1'),idx=poe(idx,'<u2'),sp=poe(np.clip(sp,-2.04,2.04)*16000,'<i2'),sn=poe(sn*127,'i1'));partes.append((nome,q));print(nome,'vértices',nb+q['ns'],'triângulos',len(idx),'máx',np.abs(sp).max().round(2))
+cab=dict(no=len(OS),NF=NF,clipes=meta,mat=poe(Ms[:,:,:3,:].transpose(0,1,3,2),'<f4'),**dict(partes));j=json.dumps(cab,separators=(',',':')).encode();j+=b' '*(-(len(j)+4)%4);open(MOD+'.bin','wb').write(struct.pack('<I',len(j))+j+buf);print(len(buf)//1024,'KB')
