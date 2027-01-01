@@ -111,14 +111,14 @@ export function criarCasa({ cena, mundo: MD, som }) {
   const folha = new THREE.Group(), pf = []; bx(pf, 0, .98, T + .01, 2.41, -.03, .03, '#6e4425'); for (let i = 0; i < 4; i++) for (const q of [-1, 1]) bx(pf, .12, .86, .5 + i * .47, .86 + i * .47, q * .034 - .006, q * .034 + .006, '#7d5030'); for (const q of [-1, 1]) { bx(pf, .86, .89, .95, 1.55, q * .075 - .012, q * .075 + .012, '#c9ccce'); for (const y of [1, 1.47]) bx(pf, .865, .885, y, y + .03, q * .055 - .025, q * .055 + .025, '#c9ccce'); } folha.add(new THREE.Mesh(mergeGeometries(pf), dentroM.material)); folha.position.set(1.76, 0, -F0); g.add(folha);
   const porta = { ang: 0, quer: 0 }, solP = chaoSol(1.75, 2.75, F0 - .07, F0 + .07, 2.5); chaoSol(-L, L, F0, F1, T); chaoSol(1.4, 3.1, F0 - .7, F0, T - .001); MD.poe(solidos); const hP = solP.h;
 
-  const local = (x, z) => [(x - X) * CO - (z - Z) * SI, -((x - X) * SI + (z - Z) * CO)], o = { x: X, z: Z, a: AN, g, porta, lote, dentro: false, ligada: false, frente: mundo(2.25, -1.1), mundo, local, Y };
+  const local = (x, z) => [(x - X) * CO - (z - Z) * SI, -((x - X) * SI + (z - Z) * CO)], o = { x: X, z: Z, a: AN, g, porta, lote, dentro: false, ligada: false, frente: mundo(2.25, -1.1), mundo, local, Y, F0 };
   o.em = (x, z) => { const [u, f] = local(x, z); return Math.abs(u) < L && f > F0 && f < F1; };
   // o que dá para usar, por perto e no mesmo andar
   const USOS = [['cama', -2.2, 6.3, A, 1.2], ['armario', -.7, 7.5, A, 1.2], ['geladeira', -.2, 10.9, T, .95], ['tv', -2.9, 5.6, T, 1.3]];
   o.uso = J => { const [u, f] = local(J.p.x, J.p.z); let m = null, md = 9; for (const [n, a, b, y, r] of USOS) { const d = Math.hypot(u - a, f - b); if (Math.abs(J.y - Y - y) < .6 && d < r && d < md) { m = n; md = d; } } return m; };
   let t = 0; o.passo = (dt, J, longe) => {
     g.visible = longe < 240; if (longe > 60) { porta.ang = porta.quer = 0; solP.h = hP; folha.rotation.y = 0; o.dentro = false; return; } t += dt; const [u, f] = local(J.p.x, J.p.z); o.dentro = !J.noCarro && o.em(J.p.x, J.p.z);
-    const d = Math.hypot(u - 2.25, f - F0), v = -(J.v.x * SI + J.v.z * CO), q = !J.noCarro && J.y - Y < 1.6 && d < 1.9 && (porta.quer || Math.abs(u - 2.25) < .95 && d < 1.45 && v * (F0 - f) > -.3); if (+q !== porta.quer) { porta.quer = +q; som(); } porta.ang += (porta.quer * 1.65 - porta.ang) * (1 - Math.exp(-9 * dt)); folha.rotation.y = porta.ang; solP.h = porta.ang > .35 ? Y - 50 : hP;
+    folha.rotation.y = porta.ang; solP.h = porta.livre || Math.abs(porta.ang) > .35 ? Y - 50 : hP;
     const n = noite.value.x; brilho.value = .2 + n * .12; lamp.color.setRGB(1.3 + n * 1.6, 1.18 + n * 1.2, 1 + n * .6); if (o.ligada) { const k = Math.floor(t * .7), q = Math.sin(k * 12.9) * .5 + .5; telaM.color.setHSL(q, .55, .42 + .12 * Math.sin(t * 7 + k)); telaM.color.multiplyScalar(1.7); } else telaM.color.setRGB(.012, .013, .016);
   }; return o;
 }
