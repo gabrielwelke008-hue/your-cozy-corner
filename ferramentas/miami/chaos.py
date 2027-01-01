@@ -29,12 +29,17 @@ if qual == 'placas': # 6 m de lado: 4 x 4 placas de 1,5 m, cada uma de um dia de
         for t in range(260): p = p + v / np.hypot(*v) / 250; v = v + [R.normal(0, .22), 0]; v[0] *= .97; pts.append((c0 + p * L) % n)
         m_ = np.zeros((n, n)); P = np.array(pts).astype(int) % n; m_[P[:, 1], P[:, 0]] = 1; m_ = nd.gaussian_filter(nd.maximum_filter(m_, 2, mode='wrap'), .8, mode='wrap'); al *= 1 - .6 * S(m_ * 1.3, 0, 1); h -= .9 * S(m_ * 1.3, 0, 1)
     al3 = np.stack([al * (1.035 + qn), al, al * (.935 - qn)], -1); grava('placas2', srgb(al3)); grava('placas2_n', normal(h, 1.1)); q = nd.gaussian_filter(h, 5, mode='wrap'); grava('placas2_p', np.stack([S(.75 + .25 * h, 0, 1), S(.80 + .05 * gr + .1 * junta - .05 * man, 0, 1), S(.55 + .45 * (h - q), 0, 1)], -1), 82)
-if qual == 'gasto': # 24 m de lado: r rachaduras (selante), g manchas, b remendos com a borda
-    n = 1024; r = np.zeros((n, n)); px = n / 24
-    for _ in range(15):
-        p = R.random(2) * n; an = R.choice([0, np.pi / 2]) + R.normal(0, .25); w = R.uniform(.5, 1.0); m_ = np.zeros((n, n), bool); u = an
-        for t in range(int(R.uniform(3, 11) * px)): u += R.normal(0, .10); u += (an - u) * .03; p = p + [np.cos(u), np.sin(u)]; m_[int(p[1]) % n, int(p[0]) % n] = 1
-        r = np.maximum(r, S(nd.gaussian_filter(m_.astype(float), .9 * w, mode='wrap') * 3.2 * w, 0, 1))
-    a, b, i, m, l = pedras(n, 900); teia = sm(1.6, .4, b - a) * sm(1.15, 1.75, ruido(n, 3.5)); r = np.maximum(r, teia * .9); g = sm(.4, 2.2, ruido(n, 7) + .5 * ruido(n, 30)); bl = np.full((n, n), .5)
-    for _ in range(7): x, y = R.integers(0, n, 2); w, t = int(R.uniform(.8, 2.6) * px), int(R.uniform(.8, 4.5) * px); v = R.uniform(.25, .75); ix, iy = np.arange(x, x + w) % n, np.arange(y, y + t) % n; bl[np.ix_(iy, ix)] = v; 
+if qual == 'gasto': # 24 m de lado: r piche das emendas e das rachaduras, g manchas, b remendo de asfalto novo
+    n = 2048; px = n / 24; r = np.zeros((n, n)); on = ruido(n, 40) * .5 + ruido(n, 140) * .3; Y, X = np.mgrid[0:n, 0:n]; bl = np.zeros((n, n)); dl = lambda A, c: (A - c + n / 2) % n - n / 2
+    for _ in range(13): # rachadura selada: fita de piche torta
+        p = R.random(2) * n; an = R.choice([0, np.pi / 2, np.pi / 2]) + R.normal(0, .22); w = R.uniform(1.6, 3.4); m_ = np.zeros((n, n)); u = an
+        for t in range(int(R.uniform(2, 9) * px)): u += R.normal(0, .07); u += (an - u) * .02; p = p + [np.cos(u), np.sin(u)]; m_[int(p[1]) % n, int(p[0]) % n] = 1
+        r = np.maximum(r, sm(.30, .48, nd.gaussian_filter(m_, w, mode='wrap') * w * 2.5 + .05 * on) * R.uniform(.6, 1))
+    for _ in range(9): # rachadura fina, sem tratar
+        p = R.random(2) * n; an = R.uniform(0, 6.3); m_ = np.zeros((n, n)); u = an
+        for t in range(int(R.uniform(1, 5) * px)): u += R.normal(0, .16); u += (an - u) * .03; p = p + [np.cos(u), np.sin(u)]; m_[int(p[1]) % n, int(p[0]) % n] = 1
+        r = np.maximum(r, S(nd.gaussian_filter(m_, .8, mode='wrap') * 2.2, 0, .8))
+    a, b, i, m, l = pedras(n, 1500); teia = sm(2.4, .6, b - a) * sm(1.35, 1.9, ruido(n, 3.5)); r = np.maximum(r, teia * .75); g = sm(.5, 2.1, ruido(n, 7) + .5 * ruido(n, 30))
+    for k in range(9): # remendos: retângulos de asfalto novo com piche em volta; dois são valas compridas
+        vala = k < 2; w, t = ((R.uniform(.7, 1.0), R.uniform(9, 15)) if vala else (R.uniform(.9, 2.6), R.uniform(1.2, 4.2))); x, y = R.random(2) * n; d = np.maximum(np.abs(dl(X, x)) - w / 2 * px, np.abs(dl(Y, y)) - t / 2 * px) + on * 2.2; bl = np.maximum(bl, sm(1.5, -1.5, d) * R.uniform(.55, 1)); r = np.maximum(r * sm(-3, 0, d), sm(4.2, 2.6, np.abs(d)) * R.uniform(.55, .95))
     grava('gasto', np.stack([r, g, bl], -1), 92)
