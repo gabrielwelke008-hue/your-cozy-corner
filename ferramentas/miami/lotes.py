@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from collections import defaultdict
 from formas import Malha, Rumo, frente
+from predios2 import NOVOS, lateral, MURAIS
 from hoteis import hotel, hx, janela, telhado, sacada, BR, ESC, CIN
 t0 = time.time(); saida = sys.argv[1]; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 32
 V = lambda **k: dict(dict(xf=0, xb=-38, y0=0), **k)
@@ -56,9 +57,13 @@ def longe(v, c):
     if v['cen']: M.caixa('reboco', xf - 2, xf + .3, ym - wc / 2, ym + wc / 2, v['top'], tp + 1.9, D, 0)
     return M
 
-P = []; CENA = []; MODO = dict(casa=0)
+P = []; CENA = []; MODO = dict(casa=0); L += NOVOS
 for q, c in enumerate(L):
-    G = dict(M=Malha(), L=[], K=[], I=defaultdict(list), hoteis=[], vagas=[], luzes=[]); torre(G, c) if c['tipo'] == 'torre' else hotel(G, c); P.append(dict(c=c, G=G, cheio=G['M'].fecha(), longe=longe(G['vista'], c).fecha()))
+    G = dict(M=Malha(), L=[], K=[], I=defaultdict(list), hoteis=[], vagas=[], luzes=[]); G['M'].m  # cada um com a sua função
+    if c.get('faz'): c['faz'](G, c); P.append(dict(c=c, G=G, cheio=G['M'].fecha(), longe=G['vista']['malha'].fecha())); continue
+    torre(G, c) if c['tipo'] == 'torre' else hotel(G, c)
+    if c['tipo'] != 'torre': v = G['vista']; rl = random.Random(c['sem'] + 70); [lateral(G['M'], y, s_, v['xb'], v['xf'] - 9, v['topo'], .17, rl, MURAIS[c['sem'] % 3] if c['sem'] % 4 == 1 and s_ > 0 else None, [k * .96 for k in v['A']]) for y, s_ in ((v['y0'], -1), (v['y1'], 1))]
+    P.append(dict(c=c, G=G, cheio=G['M'].fecha(), longe=longe(G['vista'], c).fecha()))
 for p in P: print(p['c']['nome'], [sum(len(v['i']) // 3 for v in p[k].values()) for k in ('cheio', 'longe')], sorted(p['longe']), flush=True)
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SPP; S.cycles.max_bounces = 3; S.cycles.diffuse_bounces = 3; S.cycles.use_denoising = False; S.cycles.use_adaptive_sampling = False
@@ -76,12 +81,20 @@ def obj(nome, d, k, pos):
 me = bpy.data.meshes.new('chao'); me.from_pydata([(-900, -900, 0), (900, -900, 0), (900, 900, 0), (-900, 900, 0)], [], [(0, 1, 2, 3)]); ca = me.color_attributes.new('cor', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', [.45, .42, .38, 1] * 4); me.materials.append(mat('pedra')); S.collection.objects.link(bpy.data.objects.new('chao', me))
 def limpa(d): # pontos de parede escondidos atrás do telhado saem pretos e mancham a parede: pegam a luz de quem está perto, à vista
     l = d['l']; n = d['n']; p = d['p']; s = l.mean(1); par = np.abs(n[:, 2]) < .3; k = np.floor(p / [6, 6, 400]).astype(int); k = np.concatenate([k, np.round(n[:, :2]).astype(int)], 1); _, inv = np.unique(k, axis=0, return_inverse=True); inv = inv.reshape(-1); bom = par & (s > .3); w = np.bincount(inv, bom) + 1e-9; m = np.stack([np.bincount(inv, l[:, q] * bom) for q in range(3)], 1) / w[:, None]; ruim = par & (s < .2) & (w[inv] > 1); l[ruim] = m[inv][ruim] * .92
+def liso(d): # tira o chuvisco do cálculo: cada ponto de parede fica com a média dos vizinhos do mesmo plano
+    from scipy.spatial import cKDTree
+    n = np.round(d['n'] * 2).astype(int); _, inv = np.unique(n, axis=0, return_inverse=True); inv = inv.reshape(-1); l = d['l'].copy()
+    for g in np.unique(inv):
+        k = np.flatnonzero(inv == g)
+        if len(k) < 12: continue
+        p = d['p'][k]; e, q = cKDTree(p).query(p, 10, distance_upper_bound=1.5); ok = np.isfinite(e); q[~ok] = 0; w = np.where(ok, np.exp(-np.where(ok, e, 0) ** 2 / .8), 0); v = d['l'][k][q]; c = v.mean(2); md = np.median(np.where(ok, c, c[:, :1]), 1); w = w * (c > md[:, None] * .7) + 1e-9; l[k] = (v * w[..., None]).sum(1) / w.sum(1)[:, None]
+    d['l'] = l
 for modo, dx in (('cheio', -400), ('longe', 400)): # longe um do outro para não fazer sombra
-    OB = [(obj('o', d, k, (dx + (q % 5) * 110, (q // 5) * 130 - 250, 0)), d) for q, p in enumerate(P) for k, d in p[modo].items()]
+    OB = [(obj('o', d, k, (dx + (q % 6) * 110 - 60, (q // 6) * 130 - 300, 0)), d) for q, p in enumerate(P) for k, d in p[modo].items()]
     for o in S.objects: o.select_set(False)
     for o, _ in OB: o.select_set(True)
     bpy.context.view_layer.objects.active = OB[0][0]; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS')
-    for o, d in OB: a = np.empty(len(d['p']) * 4, np.float32); o.data.color_attributes['luz'].data.foreach_get('color', a); d['l'] = np.clip(a.reshape(-1, 4)[:, :3], 0, 1.5); limpa(d)
+    for o, d in OB: a = np.empty(len(d['p']) * 4, np.float32); o.data.color_attributes['luz'].data.foreach_get('color', a); d['l'] = np.clip(a.reshape(-1, 4)[:, :3], 0, 1.5); limpa(d); liso(d)
     print('luz', modo, round(time.time() - t0), 's', flush=True)
 def pontos(d, cel, forca):
     i = d['i'].reshape(-1, 3); a, b, c = (d['p'][i[:, k]] for k in range(3)); ar = np.linalg.norm(np.cross(b - a, c - a), axis=1) / 2; m = (a + b + c) / 3; k = np.floor(m / cel).astype(int); _, inv = np.unique(k, axis=0, return_inverse=True); inv = inv.reshape(-1); w = np.bincount(inv, ar) + 1e-9; f = lambda v: np.stack([np.bincount(inv, ar * v[:, q]) for q in range(3)], 1) / w[:, None]; return np.concatenate([f(m), f(d['c'][i[:, 0]]) * forca], 1)

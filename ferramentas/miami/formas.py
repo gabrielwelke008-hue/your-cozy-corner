@@ -47,9 +47,9 @@ class Malha:
         for k, p in enumerate(pts):
             t = pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]; t /= np.linalg.norm(t) + 1e-9
             if ref is None: ref = np.array([0, 0, 1.]) if abs(t[2]) < .9 else np.array([1., 0, 0])
-            a = np.cross(t, ref); a /= np.linalg.norm(a) + 1e-9; b = np.cross(t, a); ref = -b if False else ref
+            a = np.cross(t, ref) if k == 0 else a - t * (a @ t); a /= np.linalg.norm(a) + 1e-9; b = np.cross(t, a) # o giro acompanha a curva: nunca achata
             if k: L += np.linalg.norm(p - pts[k - 1])
-            for i in range(lados + 1): g = i / lados * 2 * math.pi; n = -a * math.cos(g) + b * math.sin(g); P.append(p + n * R[k]); N.append(n); U.append((g * R[0], L))
+            for i in range(lados + 1): g = i / lados * 2 * math.pi; n = a * math.cos(g) + b * math.sin(g); P.append(p + n * R[k]); N.append(n); U.append((g * R[0], L))
         s.grade(mat, P, N, U, cor, lados, len(pts) - 1)
         if tampa:
             for k, sg in ((0, -1), (len(pts) - 1, 1)): s.disco(mat, pts[k], R[k], (pts[-1] - pts[-2] if k else pts[0] - pts[1]), cor, lados)
