@@ -142,9 +142,9 @@ def hotel(G, c):
     def abre(a, b, z, t): tf.append((a, b, zp + (.0 if t == 'porta' else .45 if t == 'vitrine' else .9), zp + z)); F.append((a, b, zp + (.0 if t == 'porta' else .45 if t == 'vitrine' else .9), zp + z, t))
     pw = 2.0; abre(mid - pw / 2, mid + pw / 2, 2.75, 'porta'); lat = (wf - pw - 1.2) / 2; q = max(1, round(lat / 3.2))
     for b in (a0 + .3, mid + pw / 2 + .3):
-        for k in range(q): l = lat / q; abre(b + k * l + .2, b + (k + 1) * l - .2, 2.9, 'vitrine')
+        for k in range(q): l = lat / q; abre(b + k * l + .2, b + (k + 1) * l - .2, 2.9, 'vitrine') if not c.get('res') else abre(b + (k + .5) * l - .8, b + (k + .5) * l + .8, 2.5, 'janela')
     R.parede(M, 'reboco', zp, z1, tf, [v * .98 for v in (hx(c['ter']) if 'ter' in c else A)], .5, fundo=pd, corF=D)
-    for f in F: porta(M, R, *f[:4], pd - .02, hx(c.get('pcor', '6b4a30'))) if f[4] == 'porta' else janela(M, R, *f[:4], pd - .02, D, rnd, 'vitrine')
+    for f in F: porta(M, R, *f[:4], pd - .02, hx(c.get('pcor', '6b4a30'))) if f[4] == 'porta' else janela(M, R, *f[:4], pd - .02, D, rnd, 'vitrine' if f[4] == 'vitrine' else 'grade')
     R.barra(M, 'pedra', 0, R.L, .1, zp + .32, 0, .05, B, .8); R.barra(M, 'reboco', 0, R.L, z1 - .28, z1 - .06, 0, .09, D, 1)
     for s in (mid - pw / 2 - .32, mid + pw / 2 + .32): p, nn = R.em(s, .12); M.torno('bronze', (*p, zp + 2.0), [(.02, -.02), (.1, 0), (.12, .04), (.12, .42), (.1, .46), (.02, .48)], hx('8a7448'), 10); M.torno('lampada', (*p, zp + 2.04), [(.125, .05), (.13, .1), (.13, .3), (.125, .36)], hx('ffd9a0'), 10)
     if vz: # varanda de granilite, degraus, colunas e mesas
@@ -172,7 +172,7 @@ def hotel(G, c):
         for f in F:
             if f[4] == 'vitrine': toldo(M, R, f[0] - .15, f[1] + .15, zp + 3.35, 1.3, .55, hx(t[0]), hx(t[1]) if len(t) > 1 else None)
         if not vz: toldo(M, R, mid - 1.3, mid + 1.3, zp + 3.4, 1.9, .5, hx(t[0]), None, .5)
-    K.append((xb, xf, y0, y1, topo))
+    K.append((xb, xf, y0, y1, topo)); G['vista'] = dict(R=R, jan=jan, tf=F, topo=topo, top=top, z1=z1, zp=zp, vz=vz, A=A, B=B, D=D, cen=cen, mid=mid, wc=wc, xb=xb, xf=xf, y0=y0, y1=y1, n=n, hA=hA, est=est)
     G['hoteis'].append(dict(nome=c['nome'], y0=y0, y1=y1, xf=xf, topo=topo))
 
 def sacada(M, R, a, b, z, s, cor):

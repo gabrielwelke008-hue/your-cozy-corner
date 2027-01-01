@@ -25,9 +25,9 @@ function sombraAosPoucos(cena, s, eX, eY, eZ, tex, eu) {
 }
 export function criarSol(cena, alto) {
   const s = new THREE.DirectionalLight(0xffe6bd, 4.3), q = new THREE.DirectionalLight(0x000000, 0); for (const l of [s, q]) { l.castShadow = true; cena.add(l, l.target); }
-  s.shadow.mapSize.setScalar(alto ? 6144 : 3072); Object.assign(s.shadow.camera, { left: -172, right: 172, top: 172, bottom: -172, near: 1, far: 620 }); s.position.copy(SOL).multiplyScalar(260); s.shadow.bias = -.0004; s.shadow.normalBias = alto ? .07 : .16; s.shadow.radius = alto ? 619 / 344 * .021 : 1.2; s.shadow.autoUpdate = false; s.shadow.needsUpdate = false;
+  s.shadow.mapSize.setScalar(alto ? 6144 : 1536); Object.assign(s.shadow.camera, { left: -172, right: 172, top: 172, bottom: -172, near: 1, far: 620 }); s.position.copy(SOL).multiplyScalar(260); s.shadow.bias = -.0004; s.shadow.normalBias = alto ? .07 : .3; s.shadow.radius = alto ? 619 / 344 * .021 : 1.2; s.shadow.autoUpdate = false; s.shadow.needsUpdate = false;
   q.shadow.mapSize.setScalar(alto ? 2048 : 1024); const R = 13; Object.assign(q.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 80 }); q.shadow.bias = -.0005; q.shadow.normalBias = .02; if (alto) q.shadow.radius = 79 / 26 * .021;
-  const eX = new THREE.Vector3(), eY = new THREE.Vector3(), eZ = SOL.clone(); const eu = { alvo: null, qual: 'sol', vem: 'sol', corpo: 'sol' }; const tex = 344 / (alto ? 6144 : 3072);
+  const eX = new THREE.Vector3(), eY = new THREE.Vector3(), eZ = SOL.clone(); const eu = { alvo: null, qual: 'sol', vem: 'sol', corpo: 'sol' }; const tex = 344 / (alto ? 6144 : 1536);
   return Object.assign(eu, { sol: s, perto: q, centro: new THREE.Vector3(1e9, 0, 0) }, sombraAosPoucos(cena, s, eX, eY, eZ, tex, eu), { segue(p) { q.target.position.copy(p); q.position.copy(p).addScaledVector(SOL, 40); } });
 }
 export async function criarMateriais(base, alto) {
