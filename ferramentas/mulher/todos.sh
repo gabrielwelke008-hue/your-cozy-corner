@@ -1,0 +1,2 @@
+cd .
+printf '%s\n' "corre f_run_neutral_01 c" "anda f_walk_self-assured c" "parado w_f_idle_neutral_03 l" "conversa w_f_gestic_talk_neutral_02 l" "senta w_senta l" "cai+levanta j_cai+j_levanta e" "fone w_f_cell_phone_textmessage l" "guarda j_guarda l" "ajoelha j_ajoelha u" "medo j_medo l"  "morre j_morre u" "apanha j_apanha u" "soco j_soco u" | xargs -P 4 -L 1 python -I simula2.py > sim/log.txt 2>&1; echo FIM >> sim/log.txt
