@@ -12,15 +12,15 @@ export function criarVidros({ r, cena, carro, alto, gira, U }) {
     fragmentShader: `varying vec3 vP, vN; uniform float t,f,fase,T,v,luz,sobe,vento; uniform vec3 ceu; uniform vec2 base, raio; uniform vec4 eixo;
     float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     float desde(vec2 p){ float d=99.; for(int i=0;i<2;i++){ vec2 e=p-(i==0?eixo.xy:eixo.zw); float l=length(e); if(l>(i==0?raio.x:raio.y)||l<.06) continue; float a=(atan(e.y,-e.x)-${gira.ini.toFixed(3)})/${gira.varre.toFixed(3)}; if(a<0.||a>1.) continue; float k=acos(1.-2.*a)/6.2832; d=min(d,min(fract(fase-k),fract(fase+k))*T); } return d; }
-    void main(){ vec3 n=normalize(vN); bool frente=abs(n.z)>.3&&vP.z>-.1, lado=abs(n.x)>.55; vec2 q=lado?vec2(vP.z,vP.y):vec2(vP.x,(vP.y-base.x)*base.y); float seca=frente&&!lado?desde(q):99.;
+    void main(){ vec3 n=normalize(vN); bool frente=abs(n.z)>.3&&vP.z>-.1, lado=abs(n.x)>.55; vec2 q=lado?vec2(vP.z,vP.y):vec2(vP.x,(vP.y-base.x)*base.y); float seca=frente&&!lado?desde(q):99., enche=seca<90.?smoothstep(.22,1.,seca/T):1.; // logo atrás da borracha o vidro fica limpo; a água só volta a juntar aos poucos, até a próxima passada
       vec3 cor=vec3(0.); float al=0.;
       for(int c=0;c<3;c++){ float g=c==0?21.:c==1?44.:92., F=float(c); vec2 e=vec2(1.); if(lado&&c<2) e.x=mix(1.,.45,vento); vec2 p=q*g*e; float col=h(vec2(floor(lado&&vento>.5?p.y:p.x),3.+F));
         if(c==0){ if(lado&&vento>.5) p.x+=t*vento*5.*col; else p.y+=sobe*(.35+col)*step(.55,col); }
         vec2 id=floor(p); float s=h(id+F*17.3), m=h(id+5.3+F), raioG=mix(.12,.3,m*m); vec2 o=fract(p)-.5-(vec2(h(id+1.7),h(id+2.9))-.5)*.5; o.y*=mix(1.,.72,step(.6,m)); o+=.03*sin(o.yx*7.+m*40.)*m; float d=length(o)/raioG; if(d>1.) continue;
-        float cheia=f*(c==0?.42:c==1?.6:.5); if(seca<90.){ if(c==0||s>cheia*.2*smoothstep(T*.35,T,seca)) continue; } else if(s>cheia) continue;
+        float cheia=f*(c==0?.42:c==1?.6:.5); if(seca<90.){ if(s>cheia*.95*enche) continue; raioG*=.55+.45*enche; d=length(o)/raioG; if(d>1.) continue; } else if(s>cheia) continue;
         vec2 b=o/raioG; float domo=sqrt(max(0.,1.-d*d)), cima=smoothstep(.55,-.75,b.y); vec3 k=mix(ceu*.12,ceu*1.05,cima)*luz; k*=mix(.55,1.,smoothstep(1.,.72,d)); k+=ceu*luz*1.6*smoothstep(.3,.05,length(b-vec2(-.32,.42))); float aa=smoothstep(1.,.8,d)*mix(.62,.86,1.-domo); if(c==2) aa*=.7; if(aa>al){ al=aa; cor=k; } }
-      if(seca>90.&&al<.2){ float x=f*.2*(frente&&!lado?1.:.5)*(.8+.2*h(floor(q*60.))); if(x>al){ cor=mix(ceu*luz*.8,cor,al/max(x,.01)); al=x; } } // fora do caminho da borracha a água embaça o vidro
-      if(seca<.07&&al<.1){ al=.09*(1.-seca/.07); cor=ceu*luz; } // filme de água logo atrás da borracha
+      if(al<.3){ float x=f*.3*(frente&&!lado?enche:.35)*(.8+.2*h(floor(q*60.))); if(x>al){ cor=mix(ceu*luz*.8,cor,al/max(x,.01)); al=x; } } // fora do caminho da borracha a água embaça o vidro
+      if(seca<.05&&al<.1){ al=.10*(1.-seca/.05); cor=ceu*luz; } // filme de água logo atrás da borracha
       if(al<.01) discard; gl_FragColor=vec4(cor,al); }` });
   const borracha = new THREE.MeshStandardMaterial({ color: 0x0c0d0e, roughness: .7, side: THREE.DoubleSide }), feitos = new WeakMap(), LB = 14;
   const vidroDe = m => m && m.transparent && m.color && m.color.getHex() === 0x0b1114;
