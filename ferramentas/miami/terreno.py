@@ -3,14 +3,14 @@ import math, random
 import numpy as np
 from formas import Malha, giro
 from hoteis import hx, BR, ESC, CIN
-Y0, Y1 = -190, 330; CRUZ = [-132, 0, 137, 274]; GUIA = 5.6; RC = 3.5; MURO = 8.7; PASS0, PASS1 = 57.5, 66.5; DUNA = 81; MAR = -2.0; DECK = [-66, 20, 68.5, 118, 205]
+Y0, Y1 = -190, 330; CRUZ = [-132, 0, 137, 274]; GUIA = 8.5; RC = 5.0; MURO = 12.2; FACH = -16.0; OESTE = -81; EIXO = 2.3; CICLO = (4.35, 6.0); PASS0, PASS1 = 57.5, 66.5; DUNA = 81; MAR = -2.0; DECK = [-66, 20, 68.5, 118, 205]
 def liso(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 _r = np.random.default_rng(5); _G = _r.random((64, 64))
 def ruido(x, y):
     x = np.asarray(x, float); y = np.asarray(y, float); i = np.floor(x).astype(int); j = np.floor(y).astype(int); a = x - i; b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); g = lambda p, q: _G[p % 64, q % 64]; return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b
 def alt(x, y):
     x = np.asarray(x, float); y = np.asarray(y, float); z = np.full(np.broadcast(x, y).shape, .15)
-    z = z + liso(11, 16, x) * (1 - liso(50, 56, x)) * (.5 * ruido(x / 13, y / 13) + .12 * ruido(x / 4, y / 4) - .22)
+    z = z + liso(14, 19, x) * (1 - liso(50, 56, x)) * (.5 * ruido(x / 13, y / 13) + .12 * ruido(x / 4, y / 4) - .22)
     gap = np.min([np.abs(y - d) for d in DECK], 0); z = z + liso(PASS1 + 1, 72, x) * (1 - liso(75, DUNA, x)) * (.55 + .8 * ruido(x / 5, y / 6)) * liso(1.7, 4, gap)
     pr = liso(DUNA - 5, 215, x); z = np.where(x > DUNA - 5, z + (MAR - .55 - .15) * np.clip((x - DUNA) / 104, 0, 1) ** 1.25, z); z = np.where(x > 185, z - (x - 185) * .045, z); z = z + liso(DUNA, DUNA + 6, x) * (1 - liso(165, 182, x)) * (.17 * ruido(x / 3.1, y / 3.7) + .08 * ruido(x / 1.1, y / 1.3) - .12)
     na_rua = np.abs(x) < GUIA; cr = np.min([np.abs(y - c) for c in CRUZ], 0); return np.where(na_rua, .035 * (1 - (x / GUIA) ** 2), np.where((x <= -GUIA) & (cr < RC), .03 * (1 - (cr / RC) ** 2), z))
@@ -30,14 +30,14 @@ def terreno(G):
     M, K, I = G['M'], G['K'], G['I']; r = random.Random(11); cz = hx('b8b2a6')
     # asfalto
     campo(M, 'asfalto', -GUIA, GUIA, Y0, Y1, .8, (1, 1, 1), .16)
-    for c in CRUZ: campo(M, 'asfalto', -75, -GUIA, c - RC, c + RC, 1.0, (1, 1, 1), .16)
+    for c in CRUZ: campo(M, 'asfalto', OESTE, -GUIA, c - RC, c + RC, 1.0, (1, 1, 1), .16)
     # calçada oeste (em placas) por quadra
     L = [Y0] + [v for c in CRUZ for v in (c - RC, c + RC)] + [Y1]
     for a, b in zip(L[::2], L[1::2]):
-        campo(M, 'placas', -10.05, -GUIA - .16, a + .16, b - .16, .5, hx('d9c9b8'), .12); campo(M, 'placas', -75, -10.05, a + .16, b - .16, 1.6, hx('c9bfb0'), .12)
+        campo(M, 'placas', FACH - .05, -GUIA - .16, a + .16, b - .16, .5, hx('d9c9b8'), .12); campo(M, 'placas', OESTE, FACH - .05, a + .16, b - .16, 1.6, hx('c9bfb0'), .12)
         # meio-fio: frente e topo
         for p, q in (((-GUIA, a + .0), (-GUIA, b - .0)),): M.caixa('concreto', -GUIA - .16, -GUIA, a, b, -.02, .152, cz, .6, 'XZ')
-        for y, f in ((a, 'yZ'), (b - .16, 'YZ')): M.caixa('concreto', -75, -GUIA - .16, y, y + .16, -.02, .152, cz, .8, f)
+        for y, f in ((a, 'yZ'), (b - .16, 'YZ')): M.caixa('concreto', OESTE, -GUIA - .16, y, y + .16, -.02, .152, cz, .8, f)
     M.caixa('concreto', GUIA, GUIA + .16, Y0, Y1, -.02, .152, cz, .6, 'xZ'); campo(M, 'placas', GUIA + .16, MURO, Y0, Y1, .5, hx('d9c9b8'), .12)
     # sarjeta escura, faixa amarela dupla, vagas, travessias com desenho colorido
     for x in (-GUIA + .22, GUIA - .22): retf(M, x - .22, x + .22, Y0, Y1, cor=hx('8f8a80'), mat='concreto', lift=.006)
@@ -47,6 +47,18 @@ def terreno(G):
         for s in (-.14, .06): retf(M, s, s + .09, a, b, cor=am)
         retf(M, GUIA - .62, GUIA - .5, a, b, cor=am) if k == 9 else None
     a = L[-2] + 6; [retf(M, s, s + .09, a, Y1, cor=am) for s in (-.14, .06)]
+    vd = hx('3f8f63')
+    for lado in (-1, 1): # ciclovia pintada entre a faixa dos carros e as vagas: verde nas esquinas, branca no resto
+        for a, b in zip(L[::2], L[1::2]):
+            a1, b1 = a + 3.6, b - 3.6
+            for q in CICLO: retf(M, *sorted((lado * (q - .05), lado * (q + .05))), a1, b1)
+            for p0, p1 in ((a1, min(a1 + 15, b1)), (max(a1 + 15, b1 - 15), b1)):
+                if p1 - p0 > 1: retf(M, *sorted((lado * (CICLO[0] + .1), lado * (CICLO[1] - .1))), p0, p1, cor=vd, lift=.008)
+            y = a1 + 19
+            while y < b1 - 17: # seta dupla no sentido da mão
+                x = lado * sum(CICLO) / 2; s = lado
+                for o in (0, .55): [faixa(M, ([(x + e * .42, y + s * o), (x + e * .42, y + s * (o + .16)), (x, y + s * (o + .58)), (x, y + s * (o + .42))] if e * s > 0 else [(x, y + s * (o + .42)), (x, y + s * (o + .58)), (x + e * .42, y + s * (o + .16)), (x + e * .42, y + s * o)])) for e in (-1, 1)]
+                y += 26
     for lado in (-1, 1):
         for a, b in zip(L[::2], L[1::2]):
             y = a + 7
@@ -54,14 +66,14 @@ def terreno(G):
     cores = [hx('3fb7b0'), hx('f4a7b4'), hx('f6c96a'), hx('f2735a')]
     for c in CRUZ:
         for yy in (c - RC - 2.9, c + RC + .5): # faixa de pedestre larga, em cores
-            for k in range(14): x = -GUIA + .55 + k * .76; retf(M, x, x + .44, yy, yy + 2.4, cor=(.84, .83, .79))
+            for k in range(int((2 * GUIA - .6) / .76)): x = -GUIA + .55 + k * .76; retf(M, x, x + .44, yy, yy + 2.4, cor=(.84, .83, .79))
             retf(M, -GUIA + .1, GUIA - .1, yy - .55, yy - .4) if yy < c else retf(M, -GUIA + .1, GUIA - .1, yy + 2.8, yy + 2.95)
-        for k in range(8): y = c - RC + .35 + k * .84; retf(M, -GUIA - 2.9, -GUIA - .7, y, y + .46, cor=(.84, .83, .79))
+        for k in range(int((2 * RC - .3) / .84)): y = c - RC + .35 + k * .84; retf(M, -GUIA - 2.9, -GUIA - .7, y, y + .46, cor=(.84, .83, .79))
         # cruzamento pintado: sol de raios em cores art déco
         for k in range(24):
-            t0, t1 = k * math.pi / 12, (k + 1) * math.pi / 12; [faixa(M, [(math.cos(t0) * R0, c + math.sin(t0) * R0), (math.cos(t0) * R1, c + math.sin(t0) * R1), (math.cos(t1) * R1, c + math.sin(t1) * R1), (math.cos(t1) * R0, c + math.sin(t1) * R0)], cor=[v * .8 for v in cores[(k + q) % 4]], lift=.008) for q, (R0, R1) in enumerate(((.5, 1.6), (1.6, 2.9)))]
-        M.disco('ferro', (1.9, c + 4.2, .045), .34, cor=hx('4a4642'), lados=20)
-    for y in (-88, -30, 33, 88, 171, 240): M.disco('ferro', (-1.7, y, .045), .34, cor=hx('4a4642'), lados=20)
+            t0, t1 = k * math.pi / 12, (k + 1) * math.pi / 12; [faixa(M, [(math.cos(t0) * R0, c + math.sin(t0) * R0), (math.cos(t0) * R1, c + math.sin(t0) * R1), (math.cos(t1) * R1, c + math.sin(t1) * R1), (math.cos(t1) * R0, c + math.sin(t1) * R0)], cor=[v * .8 for v in cores[(k + q) % 4]], lift=.008) for q, (R0, R1) in enumerate(((.7, 2.5), (2.5, 4.4)))]
+        M.disco('ferro', (EIXO, c + 5.4, .05), .34, cor=hx('4a4642'), lados=20)
+    for y in (-88, -30, 33, 88, 171, 240): M.disco('ferro', (-EIXO, y, .05), .34, cor=hx('4a4642'), lados=20)
     for a, b in zip(L[::2], L[1::2]): # avanços da calçada com palmeira e jardim, entre as vagas
         y = a + 11.5; k = 0
         while y < b - 9:
@@ -84,7 +96,7 @@ def terreno(G):
     cx = lambda v: 31 + 9 * math.sin(v * .037) + 3 * math.sin(v * .09 + 1); pal = []
     def longe(x, y, d): return all((x - a) ** 2 + (y - b) ** 2 > d * d for a, b in pal)
     for _ in range(900):
-        x, y = r.uniform(11, 55), r.uniform(Y0 + 4, Y1 - 4)
+        x, y = r.uniform(14.5, 55), r.uniform(Y0 + 4, Y1 - 4)
         if abs(x - cx(y)) < 2.6 or min(abs(y - q) for q in ab) < 2.8 or not longe(x, y, 6.5): continue
         pal.append((x, y)); t = r.choice(['coco1', 'coco2', 'coco3', 'coco1', 'real1']); z = float(alt(x, y)); I[t].append((x, y, z - .05, r.random() * 6, r.uniform(.85, 1.2))); K.append((x - .22, x + .22, y - .22, y + .22, 7, 1))
     v = Y0 + 6
@@ -92,7 +104,7 @@ def terreno(G):
         for x in (PASS0 - 1.3, PASS1 + 1.4): I['real2' if int(v) % 2 else 'real1'].append((x, v, .12, r.random() * 6, r.uniform(.92, 1.1))); K.append((x - .24, x + .24, v - .24, v + .24, 9, 1)); M.torno('pedra', (x, v, .1), [(.95, 0), (.95, .12), (.8, .12), (.8, .05), (.01, .05)], hx('d8c8b0'), 20)
         v += 9.0
     for _ in range(130): # moitas e canteiros
-        x, y = r.uniform(12, 55), r.uniform(Y0 + 4, Y1 - 4)
+        x, y = r.uniform(15.5, 55), r.uniform(Y0 + 4, Y1 - 4)
         if abs(x - cx(y)) < 2.6 or min(abs(y - q) for q in ab) < 2.6: continue
         for q in range(r.randint(2, 5)): I[r.choice(['moita', 'agave', 'moita', 'jardineira', 'uva'])].append((x + r.uniform(-1, 1), y + r.uniform(-1, 1), float(alt(x, y)) - .03, r.random() * 6, r.uniform(.7, 1.3)))
     for v in np.arange(Y0 + 10, Y1, 15.5): s = -1 if int(v) % 2 else 1; x = cx(v) + s * 2.3; I['banco'].append((x, v, float(alt(x, v)), 0 if s < 0 else math.pi, 1)); K.append((x - .35, x + .35, v - .9, v + .9, .62)); I['poste'].append((cx(v + 6) - s * 2.1, v + 6, float(alt(cx(v + 6) - s * 2.1, v + 6)), 0, 1)); G['luzes'].append((cx(v + 6) - s * 2.1, v + 6, 3.9, 0)); I['lixeira'].append((x + s * .1, v + 1.5, float(alt(x, v)), 0, 1))
@@ -149,8 +161,8 @@ def terreno(G):
 
 def semaforo(M, K, G, c):
     for x, y, s in ((-GUIA - .55, c - RC - .7, 1), (GUIA + .5, c + RC + .6, -1)):
-        v = hx('3d4a48'); M.torno('tinta', (x, y, .15), [(.17, 0), (.17, .25), (.1, .32), (.08, 5.6)], v, 10); M.tubo('tinta', [(x, y, 5.3), (x + s * 2, y, 5.75), (x + s * 5.4, y, 5.85)], [.07, .06, .045], v, 8); K.append((x - .15, x + .15, y - .15, y + .15, 5, 1))
-        for q in (2.6, 4.9):
+        v = hx('3d4a48'); M.torno('tinta', (x, y, .15), [(.17, 0), (.17, .25), (.1, .32), (.08, 5.6)], v, 10); M.tubo('tinta', [(x, y, 5.3), (x + s * 3, y, 5.78), (x + s * 7.6, y, 5.9)], [.07, .06, .045], v, 8); K.append((x - .15, x + .15, y - .15, y + .15, 5, 1))
+        for q in (4.6, 7.0):
             X = x + s * q; f = -1 if s > 0 else 1; a, b = sorted((y + f * .08, y + f * .3)); M.caixa('tinta', X - .17, X + .17, a, b, 4.75, 5.75, hx('e0aa28'), 0); yb = y + f * .305
             for k, cc in enumerate(('ff3020', 'ffb020', '30ff70')): M.disco('farol' + 'vag'[k], (X, yb, 5.57 - k * .32), .11, (0, f, 0), hx(cc), 14); M.torno('tinta', (X, yb, 5.57 - k * .32), [(.13, 0), (.13, .16)], hx('202422'), 10, eixo=(0, f, 0), a0=.3, a1=2.84 + .0)
         M.caixa('tinta', x + s * .6, x + s * 2.0, y - .02, y + .02, 5.0, 5.3, hx('1f6a48'), 0) if s > 0 else M.caixa('tinta', x + s * 2.0, x + s * .6, y - .02, y + .02, 5.0, 5.3, hx('1f6a48'), 0)

@@ -55,7 +55,7 @@ def telhado(M, x0, x1, y0, y1, z, mur, cor, rnd):
 
 def hotel(G, c):
     """G: dict(M=malha, L=letreiros, K=caixas de colisão, I=objetos repetidos)"""
-    M, L, K, I = G['M'], G['L'], G['K'], G['I']; rnd = random.Random(c['sem']); y0, y1, xf, xb = c['y0'], c['y1'], c.get('xf', -10), c.get('xb', -48); n = c['n']; w = y1 - y0
+    M, L, K, I = G['M'], G['L'], G['K'], G['I']; rnd = random.Random(c['sem']); y0, y1, xf, xb = c['y0'], c['y1'], c.get('xf', -16), c.get('xb', -54); n = c['n']; w = y1 - y0
     A, B, D = hx(c['cor']), hx(c['ac']), hx(c.get('ac2', 'f4efe6')); hT = c.get('hT', 4.1); hA = c.get('hA', 3.15); ZT = .55 if c.get('varanda') else .17; z1 = ZT + hT; top = z1 + n * hA - hA; est = c['est']; mur = c.get('mur', 1.0)
     rS, rN = c.get('rS', 0), c.get('rN', 0); R = frente(xf, y0, y1, rS, rN, 9); f0 = 9 - rS + rS * math.pi / 2 if rS else 9; W = R.L - 18 + (0 if not rS else 0); a0, a1 = 9 if not rS else 9 - rS, R.L - (9 if not rN else 9 - rN); wf = a1 - a0; mid = (a0 + a1) / 2; furos = []; jan = []
     # --- andares
