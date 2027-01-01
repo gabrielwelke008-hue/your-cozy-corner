@@ -17,8 +17,9 @@ export function criarVidros({ r, cena, carro, alto, gira, U }) {
       for(int c=0;c<3;c++){ float g=c==0?21.:c==1?44.:92., F=float(c); vec2 e=vec2(1.); if(lado&&c<2) e.x=mix(1.,.45,vento); vec2 p=q*g*e; float col=h(vec2(floor(lado&&vento>.5?p.y:p.x),3.+F));
         if(c==0){ if(lado&&vento>.5) p.x+=t*vento*5.*col; else p.y+=sobe*(.35+col)*step(.55,col); }
         vec2 id=floor(p); float s=h(id+F*17.3), m=h(id+5.3+F), raioG=mix(.12,.3,m*m); vec2 o=fract(p)-.5-(vec2(h(id+1.7),h(id+2.9))-.5)*.5; o.y*=mix(1.,.72,step(.6,m)); o+=.03*sin(o.yx*7.+m*40.)*m; float d=length(o)/raioG; if(d>1.) continue;
-        float cheia=f*(c==0?.42:c==1?.6:.5); if(seca<90.){ if(seca<.1||s>cheia*.3*min(1.,seca/T)) continue; } else if(s>cheia) continue;
+        float cheia=f*(c==0?.42:c==1?.6:.5); if(seca<90.){ if(c==0||s>cheia*.2*smoothstep(T*.35,T,seca)) continue; } else if(s>cheia) continue;
         vec2 b=o/raioG; float domo=sqrt(max(0.,1.-d*d)), cima=smoothstep(.55,-.75,b.y); vec3 k=mix(ceu*.12,ceu*1.05,cima)*luz; k*=mix(.55,1.,smoothstep(1.,.72,d)); k+=ceu*luz*1.6*smoothstep(.3,.05,length(b-vec2(-.32,.42))); float aa=smoothstep(1.,.8,d)*mix(.62,.86,1.-domo); if(c==2) aa*=.7; if(aa>al){ al=aa; cor=k; } }
+      if(seca>90.&&al<.2){ float x=f*.2*(frente&&!lado?1.:.5)*(.8+.2*h(floor(q*60.))); if(x>al){ cor=mix(ceu*luz*.8,cor,al/max(x,.01)); al=x; } } // fora do caminho da borracha a água embaça o vidro
       if(seca<.07&&al<.1){ al=.09*(1.-seca/.07); cor=ceu*luz; } // filme de água logo atrás da borracha
       if(al<.01) discard; gl_FragColor=vec4(cor,al); }` });
   const borracha = new THREE.MeshStandardMaterial({ color: 0x0c0d0e, roughness: .7, side: THREE.DoubleSide }), feitos = new WeakMap(), LB = 14;

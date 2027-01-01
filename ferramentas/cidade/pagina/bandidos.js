@@ -9,8 +9,8 @@ export function criarBandidos({ povo, policia, J, jogo, fx, atira, falar, noite 
     morre(d) { if (this.J.arma === 'nada') this.J.arma = 'pistola'; super.morre(d); }
     assusta() { if (!this.vivo) return; if (this.est !== 'foge') this.muda('atira'); } // apanhou: reage
     muda(e) { this.est = e; this.tb = 0; this.rota = null; this.rt = 0; this.tiros = 0; this.pausa = sorte(.5, 1); if (e !== 'atira' && e !== 'manda') { this.J.mira = false; this.J.arma = 'nada'; } }
-    // chute forte faz soltar a arma, e aí ele corre
-    golpe(dx, dz, f) { const K = this.J, tinha = K.arma !== 'nada' && f > 2.3; super.golpe(dx, dz, f); if (tinha && this.vivo) { if (eu.pedido && eu.pedido.b === this) eu.pedido = null; povo.aoLargar(K.arma, this); this.muda('foge'); this.t = 14; } }
+    // chute forte ou o segundo soco faz soltar a arma, e aí ele corre
+    golpe(dx, dz, f, vel = 0) { const K = this.J, era = K.arma; this.apanhou = (this.apanhou || 0) + 1; super.golpe(dx, dz, f, vel); if (era !== 'nada' && this.vivo && (vel > 3 || f > 2.3 || this.apanhou > 1)) { if (eu.pedido && eu.pedido.b === this) eu.pedido = null; if (K.arma !== 'nada') povo.aoLargar(era, this); this.muda('foge'); this.t = 14; } }
     onde() { const q = this.vit; return q ? q.J.p : J.p; }
     vontade(dt) {
       const K = this.J, p = this.onde(), d = hyp(p.x - K.p.x, p.z - K.p.z); this.tb = (this.tb || 0) + dt; K.rapido = false;
@@ -26,7 +26,7 @@ export function criarBandidos({ povo, policia, J, jogo, fx, atira, falar, noite 
   }
   async function cria() { vindo = true; const b = new Bandido(await povo.F.nova(um(povo.F.tipos))); eu.lista.push(b); vindo = false; }
   // alguém vai ser assaltado: às vezes o jogador, às vezes outra pessoa ali perto
-  function vai(quem) { const b = eu.lista.find(b => b.fora || b.est === 'morto' && b.t < 5); if (!b) return false; const eleJ = quem ? quem === 'eu' : Math.random() < .42, vit = eleJ ? null : povo.gente.filter(g => g.vivo && g.est === 'anda' && !g.guarda && hyp(g.J.p.x - J.p.x, g.J.p.z - J.p.z) < 45).sort((a, c) => hyp(a.J.p.x - J.p.x, a.J.p.z - J.p.z) - hyp(c.J.p.x - J.p.x, c.J.p.z - J.p.z))[0] || null; if (!eleJ && !vit) return false; if (!povo.nasceLonge(b, 16, 42)) return false; b.DD.veste?.(um(povo.F.tipos)); b.saque = 0; b.vit = vit; b.contou = false; b.muda('chega'); return true; }
+  function vai(quem) { const b = eu.lista.find(b => b.fora || b.est === 'morto' && b.t < 5); if (!b) return false; const eleJ = quem ? quem === 'eu' : Math.random() < .42, vit = eleJ ? null : povo.gente.filter(g => g.vivo && g.est === 'anda' && !g.guarda && hyp(g.J.p.x - J.p.x, g.J.p.z - J.p.z) < 45).sort((a, c) => hyp(a.J.p.x - J.p.x, a.J.p.z - J.p.z) - hyp(c.J.p.x - J.p.x, c.J.p.z - J.p.z))[0] || null; if (!eleJ && !vit) return false; if (!povo.nasceLonge(b, 16, 42)) return false; b.DD.veste?.(um(povo.F.tipos)); b.saque = b.apanhou = 0; b.vit = vit; b.contou = false; b.muda('chega'); return true; }
   eu.entrega = () => { const q = eu.pedido; if (!q) return; eu.pedido = null; jogo.paga(-q.v); q.b.saque = q.v; q.b.muda('foge'); q.b.t = 18; falar(q.b, 'Bora, bora!'); jogo.avisa('Ele fugiu com o seu dinheiro. Dá para ir atrás', 3.5); };
   function passo(dt) {
     nq++; if (!eu.lista.length && !vindo) cria(); if (!J.noCarro && !policia.nivel && !jogo.parado && !eu.lista.some(b => b.vivo) && (prox -= dt * (1 + noite.value.x)) < 0) prox = vai() ? sorte(130, 260) : 8; if (eu.pedido && !eu.pedido.b.vivo) eu.pedido = null;
