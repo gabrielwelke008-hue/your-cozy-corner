@@ -1,7 +1,7 @@
 // Mulher de vestido: o pano e o cabelo foram simulados fora do jogo, quadro a quadro, com o peso e o atrito de verdade.
 // O arquivo traz o corpo, os ossos de cada quadro e os pontos do vestido e do rabo de cavalo; aqui tudo vira a mesma textura de poses da multidão.
 import * as THREE from 'three';
-const ARQ = { v1: 'vestida', v2: 'esporte' }, arq = {}, mapa = {};
+const ARQ = { v1: 'vestida', v2: 'esporte', v3: 'moletom' }, arq = {}, mapa = {};
 const abre = qual => arq[qual] ||= fetch(`./dados/gente/${ARQ[qual]}.bin`).then(r => { if (!r.ok) throw Error('sem ' + ARQ[qual]); return r.arrayBuffer(); }).then(b => { const n = new DataView(b).getUint32(0, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { Int16Array, Int8Array, Uint16Array, Uint8Array, Float32Array }; return { j, le: ([o, q, t]) => new T[t](b, 4 + n + o, q) }; });
 const tex = qual => mapa[qual] ||= new THREE.TextureLoader().loadAsync(`./dados/gente/tex/${qual}.webp`).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
 export const clipesDela = async qual => { const { j } = await abre(qual), C = {}, ini = {}, dur = {}, pas = {}; let NF = 0; for (const n in j.clipes) { const [nf, rep, d, p] = j.clipes[n]; C[n] = [n, nf, rep]; ini[n] = NF; NF += nf; dur[n] = d; pas[n] = p; } return { C, ini, dur, pas, NF }; };
