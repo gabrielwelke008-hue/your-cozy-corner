@@ -2,7 +2,7 @@
 // numa textura; a placa de vídeo desenha todo mundo do mesmo tipo de uma vez. Elas desviam, correm de tiro, apanham e caem.
 // Cada uma tem um destino (caminhos.js): sai de uma porta, vai para casa, trabalho, loja ou ponto, atravessa na faixa e entra.
 import { pano, medida } from './pano.js'; import * as THREE from 'three';
-import { Corpo } from './corpo.js'; import { CAMISAS, CALCAS } from './gente.js'; import { M as MAPA } from './mapa.js'; import { orla, CADEIRAS } from './mar.js'; import { ENTRADAS } from './predios.js';
+import { Corpo } from './corpo.js'; import { CAMISAS, CALCAS } from './gente.js'; import { M as MAPA } from './mapa.js'; import { orla, CADEIRAS, orlaDaqui } from './mar.js'; import { ENTRADAS } from './predios.js';
 const V = THREE.Vector3, R = Math.random, lim = THREE.MathUtils.clamp, LARG = 2048, um = l => l[R() * l.length | 0];
 // nome: [animação, quadros guardados, repete (2 = vai e volta), de, até]
 const CLIPES = { anda: ['anda', 16, 1], corre: ['corre', 11, 1], conversa: ['conversa', 18, 1], senta: ['conversa_sentado', 18, 1], cai: ['derrubado', 13, 0], levanta: ['levanta', 12, 0], morre: ['morre_esq', 12, 0], guarda: ['guarda', 12, 1], soco: ['soco_esq', 14, 0], parado: ['parado', 10, 1], fone: ['celular', 9, 2, .45, .8], apanha: ['apanha', 12, 0, .06, .8] };
@@ -17,7 +17,7 @@ function canelas(q) {
 }
 export async function criarMultidao({ cena, povo, mundo, J, cam, carro, alto, noite, policia, pancada }) {
   const tipos = alto ? ['h1', 'h2', 'h3', 'h4', 'm1', 'm4', 'm3'] : ['h1', 'm1', 'h4'], N = alto ? 170 : 46, ALC = alto ? 125 : 75, gente = [], eu = { gente, passo, prontos: 0, quadro: 0 }, T = {}, pas = {}, dur = {}, ini = {}; let NF = 0; for (const n in CLIPES) { ini[n] = NF; NF += CLIPES[n][1]; }
-  const o = orla(), CAL = MAPA.lav / 2 + MAPA.calcadao, AVD = MAPA.lav / 2 + .9;
+  const o = orlaDaqui(), CAL = MAPA.lav / 2 + MAPA.calcadao, AVD = MAPA.lav / 2 + .9;
   // ---- tirar as poses: um pouco por vez, para não travar
   const espera = () => new Promise(q => setTimeout(q, 0)); async function assa(n, perto) {
     const q = await povo.F.multidao(n, perto); canelas(q); const c = new Corpo(q.DD), m = q.m, NV = m.geometry.attributes.position.count, alt = Math.ceil(NV * NF * 2 / LARG), d = new Uint16Array(LARG * alt * 4), H = THREE.DataUtils.toHalfFloat, v = new V(), P = m.geometry.attributes.position, M = m.geometry.attributes.normal, I = m.geometry.attributes.skinIndex, W = m.geometry.attributes.skinWeight, altu = new Float32Array(NV); c.g.position.set(0, 0, 0); let t0 = performance.now();

@@ -4,7 +4,8 @@ import { M as MAPA } from './mapa.js'; import { altura } from './pista.js'; impo
 const PI = Math.PI;
 // ponto da orla: s é a distância andada ao longo da avenida; d, para o lado do mar
 // tipo de cada trecho: 0 praia, 1 rio, 2 pé do morro. A praia é o primeiro trecho; praia = comprimento dele
-let O = null; export function orla() {
+let O = null; export const poeOrla = o => { O2 = o; }; let O2 = null; export const orlaDaqui = () => O2 || orla(); // praia de outro lugar (miami.js)
+export function orla() {
   if (O) return O; const p = MAPA.orla, n = p.length / 2, P = [], L = [], T = MAPA.tipo; let t = 0, A = 0; for (let i = 0; i < n; i++) { const b = (i + 1) % n; A += p[i * 2] * p[b * 2 + 1] - p[b * 2] * p[i * 2 + 1]; } const sg = A > 0 ? -1 : 1;
   for (let i = 0; i < n; i++) { const a = (i + n - 1) % n, b = (i + 1) % n; let nx = -(p[b * 2 + 1] - p[a * 2 + 1]) * sg, nz = (p[b * 2] - p[a * 2]) * sg; const l = Math.hypot(nx, nz); nx /= l; nz /= l; P.push([p[i * 2], p[i * 2 + 1], nx, nz]); L.push(t); t += Math.hypot(p[b * 2] - p[i * 2], p[b * 2 + 1] - p[i * 2 + 1]); }
   // grade com o ponto mais próximo, para achar a orla de qualquer lugar sem percorrer tudo
