@@ -2,8 +2,8 @@
 import sys, os, json, struct, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
-from pecas2 import novas
-t0 = time.time(); saida = sys.argv[1]; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 48; P = {k: m.fecha() for k, m in novas({}).items()}
+from pecas2 import novas; from arvores2 import plantar
+t0 = time.time(); saida = sys.argv[1]; SPP = int(sys.argv[2]) if len(sys.argv) > 2 else 48; Q = novas({}); plantar(Q); P = {k: m.fecha() for k, m in Q.items()}
 import bpy
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = SPP; S.cycles.max_bounces = 2; S.cycles.diffuse_bounces = 2; S.cycles.use_denoising = False; S.cycles.use_adaptive_sampling = False
 w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1)
@@ -15,6 +15,7 @@ def obj(nome, d):
 me = bpy.data.meshes.new('chao'); me.from_pydata([(-400, -400, -.001), (400, -400, -.001), (400, 400, -.001), (-400, 400, -.001)], [], [(0, 1, 2, 3)]); c = me.color_attributes.new('cor', 'FLOAT_COLOR', 'POINT'); c.data.foreach_set('color', [.3, .28, .25, 1] * 4); me.materials.append(mt); S.collection.objects.link(bpy.data.objects.new('chao', me)); T = []
 for q, (k, p) in enumerate(P.items()):
     for m, d in p.items():
+        if m in ('copa', 'copaL') and hasattr(Q[k], 'luz'): d['l'] = np.repeat(Q[k].luz[m][:, None], 3, 1); continue
         if m == 'copa': h = d['p'][:, 2] / d['p'][:, 2].max(); d['l'] = np.repeat((.50 + .42 * h)[:, None], 3, 1); continue # folhas recortadas: luz pela altura
         o = obj(k + m, d); o.location = ((q % 6) * 40 - 100, (q // 6) * 40 - 100, 0); T.append((o, d))
 for o in S.objects: o.select_set(o.name != 'chao')
@@ -22,6 +23,7 @@ bpy.context.view_layer.objects.active = T[0][0]; bpy.ops.object.bake(type='DIFFU
 for o, d in T:
     a = np.empty(len(d['p']) * 4, np.float32); o.data.color_attributes['luz'].data.foreach_get('color', a); d['l'] = np.clip(a.reshape(-1, 4)[:, :3], 0, 1.5)
     if 'folhagem' in o.name or 'palma' in o.name: d['l'] = .42 + d['l'] * .58
+    if o.name.startswith('arvore') and 'galho' in o.name: f = Q[o.name.split('galho')[0]].ve; z = d['p'] + d['n'] * .1; c, iv = np.unique(np.round(z / .5).astype(int), axis=0, return_inverse=True); s = np.array([.16 + .84 * f(q * .5) for q in c]); d['l'] = d['l'] * s[iv.reshape(-1)][:, None]
 B = []; off = [0]
 def poe(a): a = np.ascontiguousarray(a); q = off[0]; b = a.tobytes(); b += b'\0' * (-len(b) % 4); B.append(b); off[0] += len(b); return q
 def grava(d): # o mesmo formato do monta.py

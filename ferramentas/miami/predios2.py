@@ -159,12 +159,13 @@ def torreN(G, c):
         for s in C[1:-1]: R.barra(M, 'galva', s - .035, s + .035, z1, topo, 0, .16, D, 0, False, False, False)
         for s in (a0, (a0 + a1) / 2, a1): R.barra(M, 'reboco', s - .5, s + .5, z1, topo + 3, 0, .5, D, 2.4); R.barra(V, 'reboco', s - .5, s + .5, z1, topo + 3, 0, .5, D, 0)
     else:
-        nb = max(4, round(R.L / 3.6)); l = R.L / nb
+        rl = random.Random(c['sem'] + 9); nb = max(4, round(R.L / 3.6)); l = R.L / nb
         for p in range(n):
             z = z1 + p * h; alt = (p // 3) % 2
             for k in range(nb):
                 a, b = k * l, (k + 1) * l; var = (k + p // 2 * 1) % 3 == 0; o = -1.3 if var else -.25; C = R.cortes(a + .28, b - .28, 0); cheio = not var and (k + p) % 5 == 0
                 for s0, s1 in zip(C, C[1:]): q, m = R.em(s0, o); u, j = R.em(s1, o, -1); M.grade('reboco' if cheio else 'vidro', [(*q, z), (*u, z), (*q, z + h - .3), (*u, z + h - .3)], [(*m, 0), (*j, 0)] * 2, [(0, 0), (s1 - s0, 0), (0, h - .3), (s1 - s0, h - .3)], B if cheio else (r.random(), (s1 - s0) / 8, 2.3 / 8), 1, 1)
+                if var and rl.random() < .34: R.barra(M, 'lampada', (a + b) / 2 - .16, (a + b) / 2 + .16, z + h - .345, z + h - .31, -.75, -.5, rl.choice([(1, .60, .26), (1, .66, .34), (1, .88, .70)]), 0) # varanda acesa
                 if var: R.face(M, 'vidroc', a + .28, b - .28, z + .02, z + 1.05, -.02, (.6, .85, .85), 0); R.barra(M, 'galva', a + .28, b - .28, z + 1.05, z + 1.1, -.05, .02, CIN, 0)
             R.barra(M, 'reboco', 0, R.L, z + h - .3, z + h, -1.3, .06, A if not alt else D, 3); R.face(V, 'vidro', 0, R.L, z, z + h - .3, -.3, (r.random(), .3, .28), 0); R.barra(V, 'reboco', 0, R.L, z + h - .45, z + h + .12, -.3, .06, A if not alt else D, 0, False)
         for k in range(nb + 1): R.barra(M, 'reboco', max(0, k * l - .28), min(R.L, k * l + .28), z1, topo, -1.3, .14 if k % 3 else .5, A if k % 3 else B, 3.4); R.barra(V, 'reboco', max(0, k * l - .28), min(R.L, k * l + .28), z1, topo, -.3, .14 if k % 3 else .5, A if k % 3 else B, 0) if k % 3 == 0 else None

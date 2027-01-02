@@ -27,8 +27,10 @@ def torre(G, c):
     for s in np.arange(a0 + .6, a1, 5.2): p, _ = R.em(s, -.35); M.torno('reboco', (*p, 0), [(.34, .15), (.34, z1 - .7)], A, 10)
     for y, f in ((.3, 'y'), (w - .3, 'Y')): M.caixa('reboco', xb, -10, min(y, w / 2), max(y, w / 2), 0, topo + 1.1, A, 3, f)
     M.caixa('reboco', xb, -10, 0, w, 0, topo + 1.1, [v * .93 for v in A], 3, 'x')
+    rl = random.Random(n * 7 + int(w))
     for p in range(n):
         z = z1 + p * h; C = R.cortes(0, R.L, 2.9)
+        for a, b in zip(C, C[1:]): rl.random() < .24 and R.barra(M, 'lampada', (a + b) / 2 - .15, (a + b) / 2 + .15, z + h - .265, z + h - .23, -.85, -.6, rl.choice([(1, .60, .26), (1, .66, .34), (1, .88, .70)]), 0) # varanda acesa
         for a, b in zip(C, C[1:]): # parede de vidro no fundo da varanda, com uma parede cheia de vez em quando
             q, m = R.em(a, -1.5); u, k = R.em(b, -1.5, -1); cheio = r.random() < .16; M.grade('reboco' if cheio else 'vidro', [(*q, z), (*u, z), (*q, z + h - .22), (*u, z + h - .22)], [(*m, 0), (*k, 0)] * 2, [(0, 0), (b - a, 0), (0, h - .22), (b - a, h - .22)], A if cheio else (r.random(), (b - a) / 8, 1.9 / 8), 1, 1)
         R.barra(M, 'reboco', 0, R.L, z + h - .22, z + h, -1.6, .25, A, 2.2); R.face(M, 'vidroc', 0, R.L, z + .02, z + 1.05, .16, [v * .8 for v in B], 0); R.barra(M, 'metal', 0, R.L, z + 1.05, z + 1.1, .13, .2, CIN, 0)
