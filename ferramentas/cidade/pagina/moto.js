@@ -33,7 +33,7 @@ export function monta(corpo, m, freio, s = {}) {
   X.set(1, 0, 0).applyQuaternion(g.quaternion); Z.set(0, 0, 1).applyQuaternion(g.quaternion); Y.set(0, 1, 0).applyQuaternion(g.quaternion);
   const dobra = (b, f, l = 0, y = 0) => { corpo.giraMundo(b, q1.setFromAxisAngle(X, f)); if (l) corpo.giraMundo(b, q1.setFromAxisAngle(Z, l)); if (y) corpo.giraMundo(b, q1.setFromAxisAngle(Y, y)); };
   // coluna: deita com a velocidade, abre no grau (braço esticado), encolhe na freada
-  const f0 = (.44 + anda * .16 - bx * Math.abs(rol) * .1 - ac * .16 + pula * .22 + em * .2 + rl * .34 + sol * .5) * q + p1 * 2.1, l0 = -L * .3 * q - vi * .1 * q * (1 - bx) - rol * (.66 * bx - .12 * (1 - bx)) * q; dobra(o.Spine, f0 * .6, l0 * .5, vi * .05); dobra(o.Spine1, f0 * .4, l0 * .35, vi * .07);
+  const f0 = (.27 + anda * .17 - bx * Math.abs(rol) * .1 - ac * .16 + pula * .22 + em * .2 + rl * .34 + sol * .5) * q + p1 * 2.1, l0 = -L * .3 * q - vi * .1 * q * (1 - bx) - rol * (.66 * bx + .55 * (1 - bx)) * q; dobra(o.Spine, f0 * .6, l0 * .5, vi * .05); dobra(o.Spine1, f0 * .4, l0 * .35, vi * .07);
   // as mãos nunca largam o guidão: se o braço não alcança, o tronco vai um pouco mais à frente e gira junto com o guidão
   if (q > .5) for (let i = 0; i < 3; i++) { const falta = [1, -1].map(e => { t.set(e * .37, 1.085, .275).applyMatrix4(m.desce.matrixWorld); return t.distanceTo(o[(e > 0 ? 'Left' : 'Right') + 'Arm'].getWorldPosition(h)) - .535; }), md = lim((falta[0] + falta[1]) / 2, 0, .2), dd = lim((falta[1] - falta[0]) * 1.5, -.3, .3) * (1 - p3); if (md > .004 || Math.abs(dd) > .01) { dobra(o.Spine, md * 1.1 * q, 0, dd * .4 * q); dobra(o.Spine1, md * .8 * q, 0, dd * .5 * q); } }
   // jogado para o lado: o tronco sai da moto para a direita, quase deitado, de peito para o chão
@@ -46,7 +46,7 @@ export function monta(corpo, m, freio, s = {}) {
     // mãos: na manopla; no chão as duas; ou uma aberta para o lado
     t.set(e * .37, 1.085, .275).applyMatrix4(m.desce.matrixWorld); if (p2 > .01) { o[l + 'Arm'].getWorldPosition(h).addScaledVector(FR, e > 0 ? .02 : -.2).addScaledVector(DI, .06); h.y = Math.max(solo + .1 + .02 * Math.sin(T * 9 + e), h.y - .66); t.lerp(h, p2); }
     if (p3 > .01 && e > 0) { h.set(.86, 1.08 + .05 * Math.sin(T * 3.1), -.18).applyMatrix4(m.g.matrixWorld); t.lerp(h, p3 * q); }
-    corpo.alcanca(o[l + 'Arm'], o[l + 'ForeArm'], o[l + 'Hand'], t, 1, Y.set(e * .85 * q, .75, -.1).applyQuaternion(m.g.quaternion)); // cotovelo aberto
+    corpo.alcanca(o[l + 'Arm'], o[l + 'ForeArm'], o[l + 'Hand'], t, 1, Y.set(e * 1.05 * q, .62, -.16).applyQuaternion(m.g.quaternion)); // cotovelo aberto
     // pés: na pedaleira; na rabeta quando está em pé; em cima do tanque quando se joga para trás; no chão quando para
     const k1 = sub(e), chao = e === 1 && freio && !a; let x = e * .235, y = .46, z = .09; if (e > 0) { const w = S.ch = (S.ch || 0) + ((chao ? 1 : 0) - (S.ch || 0)) * (1 - Math.exp(-dt * (chao ? 9 : 2.6))), k = w * w * (3 - 2 * w); x = mist(x, .36, k); y = mist(y, .1 + (chao ? 0 : .1 * (1 - w)), k); z = mist(z, chao ? -.05 : -.3, k); } // saiu: o pé vem arrastando e sobe
     x = mist(x + e * Math.max(0, L * e) * .1 * em * q, e * .075, k1); y = mist(y, e > 0 ? .93 : .95, k1) + Math.sin(k1 * PI) * .16; z = mist(z, e > 0 ? -.5 : -.62, k1); x = mist(x, e * .13, p2); y = mist(y, 1.04, p2); z = mist(z, .3, p2);
