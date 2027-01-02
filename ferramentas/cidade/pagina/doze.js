@@ -1,15 +1,41 @@
-// Espingarda calibre 12: usa as animações de arma longa. J.arma continua 'rifle'; S.longa diz qual das duas está na mão.
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-export const PENTE = { rifle: 30, doze: 6 };
+// O arsenal na mão. J.arma continua dizendo só se a arma é curta ('pistola') ou longa ('rifle'); aqui se escolhe qual modelo aparece.
+// Cada modelo (dados/armas/, fora do repositório) só é baixado quando alguém vai usar. Enquanto não chega, ou se não existe, fica o desenho simples.
+import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'; import { lePacote } from './golf.js'; import { AR } from './arsenal.js';
+const V = THREE.Vector3, prontos = new Map(); let PASTA = './dados/armas/', LEVE = false;
+export const aoBaixar = (pasta, leve) => { PASTA = pasta; LEVE = leve; };
+// textura: no modo leve vem com metade do tamanho
+const figura = (n, cor) => new Promise(ok => { const im = new Image(); im.onerror = () => ok(null); im.onload = () => { let f = im; if (LEVE) { f = document.createElement('canvas'); f.width = im.width >> 1; f.height = im.height >> 1; f.getContext('2d').drawImage(im, 0, 0, f.width, f.height); } const t = new THREE.Texture(f); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (cor) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; ok(t); }; im.src = PASTA + n + '.webp'; });
+// baixa uma vez só; devolve { pecas: { corpo, ferrolho, pente, tambor }, boca }
+export function modelo(k) {
+  if (prontos.has(k)) return prontos.get(k); const a = AR[k].arq, semRelevo = k === 'magnum';
+  const p = (async () => { const [R, cor, orm, nor] = await Promise.all([lePacote(PASTA + a + '.bin', {}), figura(a + '_cor', true), figura(a + '_orm'), LEVE || semRelevo ? null : figura(a + '_nor')]); if (!R || !cor) return null;
+    const m = new THREE.MeshStandardMaterial({ map: cor, roughnessMap: orm, metalnessMap: orm, aoMap: orm, normalMap: nor, roughness: 1, metalness: 1, envMapIntensity: 1.25, side: THREE.DoubleSide }); if (k === 'mac' || k === 'tripla') m.roughness = .72;
+    const vidro = new THREE.MeshPhysicalMaterial({ color: 0x0c1418, roughness: .04, transparent: true, opacity: .22, depthWrite: false, envMapIntensity: 1.5 }), q = { k, pecas: {}, boca: new V() };
+    for (const g of ['corpo', 'ferrolho', 'pente', 'tambor']) if (R[g]) q.pecas[g] = Object.entries(R[g]).map(([n, geo]) => [geo, n === 'vidro' ? vidro : m]);
+    const P = R.corpo.m.attributes.position; R.corpo.m.computeBoundingBox(); const fim = R.corpo.m.boundingBox.max.z; let y = 0, n = 0; for (let i = 0; i < P.count; i++) if (P.getZ(i) > fim - .006) { y += P.getY(i); n++; } q.boca.set(0, y / n, fim + .015); if (k === 'tripla') q.boca.y = .078;
+    if (q.pecas.tambor) { const b = new THREE.Box3().setFromBufferAttribute(R.tambor.m.attributes.position); q.eixo = (b.min.y + b.max.y) / 2; } return q; })().catch(() => null);
+  prontos.set(k, p); return p;
+}
+// um exemplar para pendurar em algum lugar
+export function monta(q) {
+  const g = new THREE.Group(), sai = { g, boca: q.boca }; for (const n in q.pecas) { const p = new THREE.Group(); if (n === 'tambor') p.position.y = q.eixo; for (const [geo, mat] of q.pecas[n]) { const o = new THREE.Mesh(geo, mat); if (n === 'tambor') o.position.y = -q.eixo; o.castShadow = mat.opacity === 1; o.receiveShadow = true; p.add(o); } g.add(p); sai[n] = p; } return sai;
+}
+// gente armada da rua: troca o desenho simples pelo modelo, com a mesma geometria para todos
+export function vesteArmas(armas) { for (const n of ['pistola', 'rifle']) { const W = armas[n], velhas = [...W.children]; modelo(n).then(q => { if (!q) return; const e = monta(q); for (const o of velhas) o.visible = false; W.add(e.g); W.userData.boca.copy(e.boca); W.userData.ferrolho = e.ferrolho; W.userData.pente = e.pente; }); } }
+
 export function criarDoze(armas) {
-  const m = (c, r, k) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: k }), aco = m(0x24272b, .36, .8), md = m(0x6d4226, .55, 0), bo = m(0x141517, .85, .05), J = l => mergeGeometries(l.map(g => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); return g; }));
-  const cl = (r, l, y, z, r2 = r) => new THREE.CylinderGeometry(r2, r, l, 18).rotateX(Math.PI / 2).translate(0, y, z), cx = (w, h, l, x, y, z, i = 0) => new THREE.BoxGeometry(w, h, l).rotateX(i).translate(x, y, z);
-  const perfil = (p, w, b) => new THREE.ExtrudeGeometry(new THREE.Shape(p.map(q => new THREE.Vector2(...q))), { depth: w - 2 * b, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2 }).translate(0, 0, -(w - 2 * b) / 2).rotateY(-Math.PI / 2);
-  const g = armas.rifle, fz = [...g.children], D = new THREE.Group(), bomba = new THREE.Group();
-  const anel = new THREE.TorusGeometry(.024, .003, 6, 14).rotateY(Math.PI / 2).translate(0, .005, -.025);
-  const pecas = [[J([perfil([[-.1, .03], [-.115, .075], [-.09, .096], [.17, .096], [.18, .03]], .036, .005), cl(.0125, .56, .078, .44), cl(.0145, .035, .078, .7), cl(.0115, .43, .049, .385), cl(.0135, .025, .049, .6), cx(.012, .035, .018, 0, .064, .59), cx(.006, .012, .006, 0, .096, .7), anel]), aco], [J([cx(.003, .018, .075, -.0185, .068, .05), cx(.006, .024, .006, 0, .014, -.03, .2), cx(.036, .11, .014, 0, .006, -.36, .05), cl(.0085, .004, .078, .719)]), bo], [perfil([[-.09, .075], [-.09, .03], [-.13, .008], [-.18, .012], [-.35, -.045], [-.355, .058], [-.19, .066]], .038, .01), md]];
-  const mesh = (geo, a, p = D) => { const o = new THREE.Mesh(geo, a); o.castShadow = o.receiveShadow = true; p.add(o); return o; }; for (const [a, b] of pecas) mesh(a, b); const L = [cl(.0225, .2, .05, .285)]; for (let i = 0; i < 11; i++) L.push(cl(.0245, .006, .05, .203 + i * .0165)); mesh(J(L), md, bomba); D.add(bomba); g.add(D);
-  g.userData.bomba = bomba; const bo1 = g.userData.boca.clone(), bo2 = new THREE.Vector3(0, .078, .73); let tb = 9;
-  const eu = { qual: 'rifle', pecas: { rifle: fz, doze: [...D.children.filter(o => o.isMesh), ...bomba.children] }, usa(k) { eu.qual = k; const d = k === 'doze'; for (const o of fz) o.visible = !d; D.visible = d; g.userData.boca.copy(d ? bo2 : bo1); }, bombeia() { tb = -.22; }, passo(dt) { tb += dt; bomba.position.z = tb > 0 && tb < .36 ? -Math.sin(tb / .36 * Math.PI) * .085 : 0; } }; eu.usa('rifle'); return eu;
+  // desenho simples da espingarda, para quando não há modelo
+  const m = (c, r, k) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: k }), aco = m(0x24272b, .36, .8), md = m(0x6d4226, .55, 0), J = l => mergeGeometries(l.map(g => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); return g; })), cl = (r, l, y, z) => new THREE.CylinderGeometry(r, r, l, 14).rotateX(Math.PI / 2).translate(0, y, z), cx = (w, h, l, y, z, i = 0) => new THREE.BoxGeometry(w, h, l).rotateX(i).translate(0, y, z);
+  const D = new THREE.Group(); for (const [a, b] of [[J([cl(.0125, .56, .078, .44), cl(.0115, .43, .049, .385), cx(.036, .066, .28, .063, .04)]), aco], [J([cx(.038, .05, .26, .03, -.22, .16), cl(.0235, .2, .05, .285)]), md]]) { const o = new THREE.Mesh(a, b); o.castShadow = true; D.add(o); } armas.rifle.add(D); D.visible = false;
+  const base = {}; for (const c of ['pistola', 'rifle']) { const W = armas[c]; base[c] = { g: W.children.filter(o => o !== D), boca: W.userData.boca.clone(), ferrolho: W.userData.ferrolho, pente: W.userData.pente }; }
+  const tem = {}, na = { pistola: 'pistola', rifle: 'rifle' }, ouve = [];
+  function mostra(c) { const W = armas[c], k = na[c], e = tem[k], b = base[c]; for (const o of b.g) o.visible = !e && k !== 'doze'; if (c === 'rifle') D.visible = !e && k === 'doze'; for (const n in tem) if (AR[n].c === c) tem[n].g.visible = n === k; const u = W.userData; u.boca.copy(e ? e.boca : k === 'doze' ? new V(0, .078, .73) : b.boca); u.ferrolho = e ? e.ferrolho : b.ferrolho; u.pente = e ? e.pente : b.pente; u.tambor = e?.tambor; }
+  const eu = { get qual() { return na.rifle; }, na, tem,
+    // baixa o modelo; avisa quem espera (a roda, as costas, a loja)
+    async traz(k) { if (tem[k]) return tem[k]; const q = await modelo(k); if (!q || tem[k]) return tem[k]; const e = monta(q); e.g.visible = false; armas[AR[k].c].add(e.g); tem[k] = e; mostra(AR[k].c); for (const f of ouve) f(k); return e; }, aoChegar(f) { ouve.push(f); },
+    usa(k) { const c = AR[k].c; na[c] = k; mostra(c); eu.traz(k); },
+    // cópia solta: no chão, nas costas, na mala
+    copia(k) { const g = new THREE.Group(), poe = q => { g.clear(); g.add(monta(q).g); }, c = AR[k].c, L = k === 'doze' ? D.children : base[c].g; for (const p of L) p.traverse(o => { if (!o.isMesh) return; const q = new THREE.Mesh(o.geometry, o.material); q.castShadow = true; g.add(q); }); modelo(k).then(q => q && poe(q)); return g; },
+    malhas(k) { const l = [], de = tem[k] ? [tem[k].g] : k === 'doze' ? [D] : base[AR[k].c].g; for (const o of de) o.traverse(x => { if (x.isMesh) l.push(x); }); return l; },
+  }; mostra('pistola'); mostra('rifle'); return eu;
 }

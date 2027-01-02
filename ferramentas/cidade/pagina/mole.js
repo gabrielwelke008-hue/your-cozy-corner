@@ -43,8 +43,8 @@ class Mole {
   }
   // quem está acordado não cai feito pano: no ar estende os braços para o lado que vai bater; raspando no chão cobre a cabeça e recolhe os joelhos; parando, solta
   reage(vc) {
-    const P = this.p, W = this.v, sp = Math.hypot(vc.x, vc.z), ar = !this.bateu, F = ar ? lim(1.2 - this.t, 0, 1) : lim((sp - 1.2) / 3, 0, 1); if (F <= 0) return; const dx = sp > .5 ? vc.x / sp : this.fr.x, dz = sp > .5 ? vc.z / sp : this.fr.z;
-    const puxa = (i, r, k, x, y, z) => { const m = F * k * H, w = W[i], q = W[r]; const ax = (x - P[i].x) * 95 - (w.x - q.x) * 11, ay = (y - P[i].y) * 95 - (w.y - q.y) * 11, az = (z - P[i].z) * 95 - (w.z - q.z) * 11, l = Math.hypot(ax, ay, az), c = l > 60 ? 60 / l : 1; w.x += ax * c * m; w.y += ay * c * m; w.z += az * c * m; for (const t of [HI, S1, S2]) { const q = W[t]; q.x -= ax * c * m / 3; q.y -= ay * c * m / 3; q.z -= az * c * m / 3; } };
+    const P = this.p, W = this.v, sp = Math.hypot(vc.x, vc.z), ar = !this.bateu, F = ar ? lim(1.6 - this.t, 0, 1) : Math.max(lim((sp - 1.2) / 3, 0, 1), this.acorda ? .55 * lim(3 - this.t, 0, 1) : 0); if (F <= 0) return; const dx = sp > .5 ? vc.x / sp : this.fr.x, dz = sp > .5 ? vc.z / sp : this.fr.z;
+    const puxa = (i, r, k, x, y, z) => { const m = F * k * H, w = W[i], q = W[r]; const ax = (x - P[i].x) * 95 - (w.x - q.x) * 11, ay = (y - P[i].y) * 95 - (w.y - q.y) * 11, az = (z - P[i].z) * 95 - (w.z - q.z) * 11, l = Math.hypot(ax, ay, az), c = l > 85 ? 85 / l : 1; w.x += ax * c * m; w.y += ay * c * m; w.z += az * c * m; for (const t of [HI, S1, S2]) { const q = W[t]; q.x -= ax * c * m / 3; q.y -= ay * c * m / 3; q.z -= az * c * m / 3; } };
     for (const [o, h, c, s] of [[LA, LM, LC, 1], [RA, RM, RC, -1]]) if (ar) puxa(h, S2, 1, P[o].x + dx * .4 + this.lap.x * s * .06, P[o].y - .22, P[o].z + dz * .4 + this.lap.z * s * .06); else { const k = s * .11; puxa(h, S2, .8, P[CA].x + this.frp.x * .13 + this.lap.x * k, P[CA].y + this.frp.y * .13 + this.lap.y * k, P[CA].z + this.frp.z * .13 + this.lap.z * k); }
     for (const [j, s] of [[LJ, 1], [RJ, -1]]) { const k = s * .13, f = ar ? .22 : .3, b = ar ? -.3 : -.24; puxa(j, HI, ar ? .2 : .3, P[HI].x + this.fr.x * f + this.la.x * k + this.ci.x * b, P[HI].y + this.fr.y * f + this.la.y * k + this.ci.y * b, P[HI].z + this.fr.z * f + this.la.z * k + this.ci.z * b); }
   }
@@ -52,7 +52,7 @@ class Mole {
   assenta(toca) {
     const W = this.v, P = this.p, vc = this.vc || (this.vc = new V()); vc.set(0, 0, 0); let M = 0; for (let i = 0; i < W.length; i++) { const m = MASSA[i]; M += m; vc.addScaledVector(W[i], m); } vc.divideScalar(M);
     { const sp = Math.hypot(vc.x, vc.z), k = 1 - Math.exp(-(!this.bateu && !toca ? this.acorda ? 2.5 : .6 : toca > 1 ? 1.2 + Math.min(4.5, sp * .9) : 2.2) * H), sobe = (this.bateu || toca) && vc.y > .7 ? (vc.y - .7) * .35 : 0; for (const w of W) { w.x += (vc.x - w.x) * k; w.y += (vc.y - w.y) * k - sobe; w.z += (vc.z - w.z) * k; } }
-    if (!this.K.ac?.fica && this.acorda) this.reage(vc);
+    if (!this.K.ac?.fica && this.acorda || this.t < .6 && !this.bateu) this.reage(vc);
   }
   passo(dt) {
     const K = this.K, P = this.p, X = this.x, W = this.v; this.t += dt; this.forte = 0; this.chaoDe(); this.resto = Math.min(this.resto + dt, .07); let toca = 0;

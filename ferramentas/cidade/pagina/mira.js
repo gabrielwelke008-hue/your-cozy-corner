@@ -3,7 +3,7 @@
 // Levou tiro: um arco vermelho em volta do centro mostra de que lado veio.
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), TAU = Math.PI * 2;
 //            firme, aberto, abre por tiro, fecha por segundo
-const ARMA = { pistola: [.006, .013, .008, 4.2], rifle: [.005, .012, .0042, 5], doze: [.012, .02, .018, 3] };
+const ARMA = { pistola: [.006, .013, .008, 4.2], beretta: [.0055, .012, .008, 4.2], magnum: [.004, .012, .016, 3], mac: [.011, .021, .0056, 4.4], tripla: [.016, .024, .02, 3], vityaz: [.0065, .0135, .004, 5], rifle: [.005, .012, .0042, 5], m4: [.0042, .0105, .0036, 5.4], doze: [.012, .02, .018, 3], sniper: [.02, .034, .02, 2.6], sniper2: [.018, .03, .02, 2.8] };
 export function criarMira(caixa) {
   caixa.innerHTML = '<svg aria-hidden="true"><g></g><circle class="p"/></svg><svg class="veio" aria-hidden="true"></svg>';
   const svg = caixa.firstChild, [xis, ponto] = svg.children, veio = caixa.lastChild, arcos = []; let t = 0, tiros = 0, mov = 0, R = .012, x = 0, morte = false, D = .3, w = 0, h = 0, dono = '', a0 = 0;

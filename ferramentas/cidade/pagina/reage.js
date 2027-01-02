@@ -14,7 +14,7 @@ export function gesto(corpo, a, g, dt) {
 export function criarReacoes({ povo, J, corpo, jogo, policia, mundo, carro, som, C }) {
   const eu = { alvo: null, vontade, enfrenta, evento, cumprimenta, provoca, nasce, passo, percebe, recupera, sJ: null }, gestos = new Map();
   // o jogador também pode levar soco
-  const sJ = eu.sJ = { dono: J, x: 0, z: 0, caido: false, leva(dx, dz, f) { if (J.noCarro) return; jogo.ferido(3.5 + f * 2.6); if (f > 1.5 || Math.random() < .4) J.apanhar(f > 3 ? 'derrubado' : 'apanha'); som(f, true); } }; mundo.gente.push(sJ);
+  const sJ = eu.sJ = { dono: J, x: 0, z: 0, caido: false, leva(dx, dz, f) { if (J.noCarro) return; jogo.ferido(3.5 + f * 2.6); if (f > 3) J.tomba(dx, dz); else if (f > 1.5 || Math.random() < .4) J.apanhar('apanha'); som(f, true); } }; mundo.gente.push(sJ);
   function nasce(p) { const r = Math.random(); p.jeito = r < .3 ? 'brabo' : r < .72 ? 'calmo' : 'medroso'; p.raiva = 0; p.oi = -99; p.viu = p.esq = null; p.lembra = false; if (!p.J.aoGolpe) p.J.aoGolpe = (g, s) => { if (!s) som(0, true); }; }
   const dist = g => hyp(g.J.p.x - J.p.x, g.J.p.z - J.p.z), larga = g => { const K = g.J; if (K.dancando) K.pararDanca(); if (K.leva) K.leva.sai = true; g.par = null; }, faz = (g, k, fim = 1.5) => gestos.set(g, { k, t: 0, fim });
   const responde = (g, t, s = 2.6) => { larga(g); g.est = 'responde'; g.t = s; povo.fala(g, t, 1); }, briga = g => { larga(g); g.est = 'briga'; g.t = 26; g.bt = sorte(.5, 1); eu.evento(g.J.p.x, g.J.p.z, 'briga', g); };
