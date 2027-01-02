@@ -15,14 +15,14 @@ export function linhaLed(tipo) {
 }
 // a lataria perto da lanterna e embaixo da linha fica vermelha. uF: x = força da lanterna, y = força da linha
 export function banhaLata(m, tipo, r, desl, uF) {
-  const L = LINHA[tipo], a = m.onBeforeCompile, ck = m.customProgramCacheKey(), cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, f = n => `(${(+n).toFixed(4)})`;
-  m.onBeforeCompile = (s, k) => { a.call(m, s, k); s.uniforms.ledF = uF; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLed;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvLed=position+vec3(${desl.map(f).join()});`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLed; uniform vec2 ledF; float ledB=0.;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      if(ledF.x>.001&&vLed.z<${f(r[4] + 1.5)}){ vec3 q=vec3(max(abs(abs(vLed.x)-${f(cx)})-${f((r[2] - r[0]) / 2)},0.),max(abs(vLed.y-${f(cy)})-${f((r[3] - r[1]) / 2)},0.),max(vLed.z-${f(r[4] + .22)},0.)*1.3); float b=ledF.x*exp(-length(q)*7.);
-      ${L ? `{ float xl=min(abs(vLed.x)/${f(L[4][0])},1.); vec3 p=vec3(max(abs(vLed.x)-${f(L[4][0])},0.),vLed.y-mix(${f(L[0][1])},${f(L[4][1])},xl*xl),vLed.z-mix(${f(L[0][2])},${f(L[4][2])},xl*xl)); b+=ledF.y*exp(-length(p)*(p.y>.01?16.:5.)); }` : ''}
+  const L = LINHA[tipo], a = m.onBeforeCompile, ck = m.customProgramCacheKey(), V4 = THREE.Vector4, U = { ledF: uF, ledD: { value: new THREE.Vector3(...desl) }, ledA: { value: new V4((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (r[2] - r[0]) / 2, (r[3] - r[1]) / 2) }, ledZ: { value: new THREE.Vector2(r[4], L ? L[4][2] : 0) }, ledL: { value: L ? new V4(L[4][0], L[0][1], L[4][1], L[0][2]) : new V4(0, 0, 0, 0) } }; // tudo por uniforme: um programa só serve a todos os carros
+  m.onBeforeCompile = (s, k) => { a.call(m, s, k); Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLed; uniform vec3 ledD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLed=position+ledD;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLed; uniform vec2 ledF, ledZ; uniform vec4 ledA, ledL; float ledB=0.;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if(ledF.x>.001&&vLed.z<ledZ.x+1.5){ vec3 q=vec3(max(abs(abs(vLed.x)-ledA.x)-ledA.z,0.),max(abs(vLed.y-ledA.y)-ledA.w,0.),max(vLed.z-ledZ.x-.22,0.)*1.3); float b=ledF.x*exp(-length(q)*7.);
+      if(ledL.x>0.){ float xl=min(abs(vLed.x)/ledL.x,1.); vec3 p=vec3(max(abs(vLed.x)-ledL.x,0.),vLed.y-mix(ledL.y,ledL.z,xl*xl),vLed.z-mix(ledL.w,ledZ.y,xl*xl)); b+=ledF.y*exp(-length(p)*(p.y>.01?16.:5.)); }
       ledB=b; }`).replace('#include <opaque_fragment>', `#include <opaque_fragment>
       if(ledB>.002){ float q=1.-exp(-ledB*2.2); gl_FragColor.rgb=gl_FragColor.rgb*mix(vec3(1.),vec3(.9,.10,.10),q)+(diffuseColor.rgb*vec3(.34,.004,.005)+vec3(.018,0.,0.))*q; }`); };
-  m.customProgramCacheKey = () => ck + 'led' + tipo + desl.map(f).join();
+  m.customProgramCacheKey = () => ck + 'led';
 }
 // vermelho no asfalto atrás do carro: uma mancha por carro
 export function chaoVermelho(cena, N) {

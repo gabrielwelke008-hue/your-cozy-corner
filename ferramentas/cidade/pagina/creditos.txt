@@ -1,0 +1,6 @@
+Modelos 3D usados no jogo (Sketchfab), adaptados: peças separadas, malha reduzida, sem emblemas.
+CC BY 4.0: Jacobdesigns (moto de trilha), DevanirGrau (moto aventureira), kjxws (cupê de pista), RT3X (cupê largo)
+CC BY-SA 4.0: Blender Boy (sedã 2017)
+CC BY-NC 4.0: Ricy (cupê 2021), Alex.Ka. (cupê de corrida)
+CC BY-NC-SA 4.0: Ddiaz Design (hatch esportivo), VTX (motos esportivas)
+Ruas: dados do OpenStreetMap (ODbL).

@@ -44,7 +44,7 @@ export function criarGrau({ J, carro, jogo, direcao, policia, mundo, K, pedal, t
   // o corpo joga a moto de um lado para o outro: atrasa um pouco em relação ao comando, e no grau a moto dança
   function corpo(dt) { const n = Math.abs(eu.a) > .25 ? 1 : 0, da = eu.pose === 1 ? .5 : 1, al = n * da * (-xs * .3 + Math.sin(eu.t * 1.35) * .07 + Math.sin(eu.t * 3.1) * .025), k = 1 - Math.exp(-dt * 5); eu.rol += (al - eu.rol) * k; eu.lado += (n * (xs * .9 - Math.sin(eu.t * 1.35 - .5) * .3) - eu.lado) * k; }
   // RL virando: a moto gira meia volta em cima da roda da frente, a traseira cai do outro lado e ela sai andando para trás do que vinha
-  const ZR = EIXOS.ZT, ZF = EIXOS.ZF, DUR = .95;
+  const ZR = EIXOS.ZT, ZF = EIXOS.ZF, DUR = .95; // as motos quase não mudam de entre-eixos
   function anda(da, px, pz, zp) { const s0 = Math.sin(carro.a), c0 = Math.cos(carro.a), x = carro.p.x + s0 * zp + px, z = carro.p.z + c0 * zp + pz; carro.a = Math.atan2(Math.sin(carro.a + da), Math.cos(carro.a + da)); carro.p.x = x - Math.sin(carro.a) * zp; carro.p.z = z - Math.cos(carro.a) * zp; mundo.bateCarro(carro); carro.nivel?.(dtN); }
   let dtN = .016;
   function viraRL(dt) { const V = eu.vira, k0 = suave(V.t / DUR); dtN = dt; V.t += dt; const k = suave(V.t / DUR), q = V.t / DUR; eu.rl = true; V.u *= Math.exp(-dt * 3.2); anda(V.s * Math.PI * (k - k0), V.dx * V.u * dt, V.dz * V.u * dt, ZF); carro.v = carro.vx = carro.vz = 0; carro.w = 0;

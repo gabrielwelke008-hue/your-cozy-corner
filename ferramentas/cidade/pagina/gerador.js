@@ -21,6 +21,12 @@ export const FICHAS = {
   integra: { nome: 'Sedã esportivo', eixos: [1.144, -1.595], bitola: .815, raioRoda: .322, larguraPneu: .22, porta: [.66, -.48], assento: .241, tela: [0, 1.0, .53] },
   nsx: { nome: 'Superesportivo', eixos: [1.246, -1.385], bitola: .825, bitolaT: .846, raioRoda: .332, raioT: .350, larguraPneu: .30, porta: [.80, -.58], assento: .438, tela: [0, .755, .47] },
   nsxgt: { nome: 'Superesportivo GT', eixos: [1.269, -1.369], bitola: .883, bitolaT: .872, raioRoda: .329, raioT: .348, larguraPneu: .28, porta: [.81, -.57], assento: .446, tela: [0, .745, .46] },
+  corolla: { nome: 'Sedã 2017', eixos: [1.213, -1.487], bitola: .770, bitolaT: .778, raioRoda: .326, raioT: .326, larguraPneu: .22, porta: [.79, -.33], assento: .262, tela: [-.03, .93, .55] },
+  civic: { nome: 'Hatch de pista', eixos: [1.277, -1.423], bitola: .8125, bitolaT: .7945, raioRoda: .332, raioT: .331, larguraPneu: .245, porta: [.84, -.37], assento: .251, tela: [0, .95, .55] },
+  m4: { nome: 'Cupê alemão', eixos: [1.509, -1.336], bitola: .8105, raioRoda: .3445, larguraPneu: .27, porta: [.84, -.55], assento: .209, tela: [0, .95, .55] },
+  m3: { nome: 'Lenda das ruas', eixos: [1.45, -1.28], bitola: .824, bitolaT: .796, raioRoda: .316, raioT: .316, larguraPneu: .25, porta: [.81, -.52], assento: .376, tela: [0, .78, .45] },
+  g82: { nome: 'Cupê alemão preparado', eixos: [1.506, -1.353], bitola: .893, bitolaT: .884, raioRoda: .337, raioT: .337, larguraPneu: .29, porta: [.90, -.56], assento: .300, tela: [0, .88, .5] },
+  gt3: { nome: 'Alemão de pista', eixos: [1.289, -1.169], bitola: .811, bitolaT: .8065, raioRoda: .330, raioT: .347, larguraPneu: .30, porta: [.79, -.54], assento: .391, tela: [0, .78, .45] },
   viatura: { nome: 'Viatura', eixos: [1.545, -1.485], bitola: .868, raioRoda: .364, larguraPneu: .31, porta: [.88, -.36], assento: .24, tela: [0, .93, .50] },
   sedan: { nome: 'Sedã', costelas: [
     [2.24, .74, .26, .48, .66, .66, .675, .5, .3], [2.08, .85, .23, .52, .755, .74, .75, .55, .34], [1.75, .905, .2, .58, .84, .81, .825, .6, .4], [1.38, .925, .2, .6, .885, .865, .885, .64, .44], [1.1, .92, .2, .62, .9, .895, .93, .69, .47], [.85, .915, .2, .62, .91, .92, .985, .73, .5],
