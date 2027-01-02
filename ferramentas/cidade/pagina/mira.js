@@ -1,12 +1,12 @@
-// A mira da tela: só uma bolinha branca no centro. Quando o tiro pega em alguém, quatro pétalas vermelhas acendem em volta dela; quando mata, ficam maiores e mais vivas.
+// A mira da tela: só uma bolinha branca pequena, sempre igual. Quando o tiro pega, um X bem pequeno aparece em volta dela: branco se feriu, vermelho se matou.
 // R é o quanto a bala pode desviar (abre a cada tiro e andando, fecha parado e agachado). Não aparece na tela.
 // Levou tiro: um arco vermelho em volta do centro mostra de que lado veio.
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), TAU = Math.PI * 2;
 //            firme, aberto, abre por tiro, fecha por segundo
 const ARMA = { pistola: [.006, .013, .008, 4.2], rifle: [.005, .012, .0042, 5], doze: [.012, .02, .018, 3] };
 export function criarMira(caixa) {
-  caixa.innerHTML = '<svg aria-hidden="true"><g></g><circle class="h"/><circle class="p"/></svg><svg class="veio" aria-hidden="true"></svg>';
-  const svg = caixa.firstChild, [xis, halo, ponto] = svg.children, veio = caixa.lastChild, arcos = []; let t = 0, tiros = 0, mov = 0, R = .012, x = 0, morte = false, D = .3, w = 0, h = 0, dono = '', a0 = 0;
+  caixa.innerHTML = '<svg aria-hidden="true"><g></g><circle class="p"/></svg><svg class="veio" aria-hidden="true"></svg>';
+  const svg = caixa.firstChild, [xis, ponto] = svg.children, veio = caixa.lastChild, arcos = []; let t = 0, tiros = 0, mov = 0, R = .012, x = 0, morte = false, D = .3, w = 0, h = 0, dono = '', a0 = 0;
   const poe = (e, o) => { for (const k in o) e.setAttribute(k, o[k]); };
   function passo(dt, { modo, fov, v = 0, baixo = false, arma = 'pistola' }) {
     const A = ARMA[arma] || ARMA.pistola; if (modo !== 'nada' && modo !== dono && modo === 'anel') { t = 0; R = .006; } dono = modo; if (modo === 'anel') t += dt;
@@ -17,9 +17,9 @@ export function criarMira(caixa) {
     if (w !== L) { w = L; poe(svg, { width: L, height: L, viewBox: `${-L / 2} ${-L / 2} ${L} ${L}` }); }
     olhaArcos(dt, H);
     const liga = modo === 'nada' ? 0 : 1; a0 += (liga - a0) * (1 - Math.exp(-dt * 30)); svg.style.opacity = a0 < .02 ? 0 : a0; if (a0 < .02) return;
-    poe(ponto, { r: (modo === 'anel' ? 2.35 : 1.7) * u }); poe(halo, { r: (modo === 'anel' ? 3.7 : 2.7) * u });
-    if (x > 0) { // cada pétala: estreita perto do centro, larga e redonda na ponta
-      const k = (morte ? 1.32 : 1) * u, ch = k + (morte ? 'm' : 'a'); if (h !== ch) { h = ch; const d = `M${4.2 * k} ${-.7 * k}C${6.4 * k} ${-1.9 * k} ${9 * k} ${-2.5 * k} ${11.2 * k} ${-1.9 * k}Q${13.2 * k} 0 ${11.2 * k} ${1.9 * k}C${9 * k} ${2.5 * k} ${6.4 * k} ${1.9 * k} ${4.2 * k} ${.7 * k}Z`; xis.innerHTML = [45, 135, 225, 315].map(a => `<path transform="rotate(${a})" d="${d}" fill="${morte ? '#e8122c' : '#c3122c'}" stroke="rgba(20,0,2,.5)" stroke-width="${.8 * u}"/>`).join(''); }
+    poe(ponto, { r: 1.9 * u });
+    if (x > 0) { // quatro risquinhos em X, sem encostar na bolinha
+      const k = (morte ? 1.12 : 1) * u, ch = k + (morte ? 'm' : 'a'); if (h !== ch) { h = ch; xis.innerHTML = [45, 135, 225, 315].map(a => `<path transform="rotate(${a})" d="M${4.1 * k} 0H${7.6 * k}" stroke="rgba(0,0,0,.45)" stroke-width="${2.3 * u}" stroke-linecap="round"/><path transform="rotate(${a})" d="M${4.1 * k} 0H${7.6 * k}" stroke="${morte ? '#ff2b36' : '#fff'}" stroke-width="${1.35 * u}" stroke-linecap="round"/>`).join(''); }
       const q = Math.min(1, (D - x) / .05); xis.style.transform = `scale(${1.35 - .35 * q})`; xis.style.opacity = Math.min(1, x / .14); } else if (xis.style.opacity !== '0') xis.style.opacity = '0';
   }
   // arcos de onde veio o tiro: giram junto com a câmera e somem sozinhos

@@ -3,7 +3,21 @@
 <title>Jogo do bairro</title>
 <meta name="claude:search" content="Jogo 3D de mundo aberto numa cidade brasileira, no navegador. A pessoa anda, corre, luta, atira, rouba carros e dirige. Tem mapa com caminho marcado, pedestres, polícia com seis estrelas, dinheiro, vida, fome, gasolina, lanchonetes, lojas de armas e de roupas, postos, assalto, hospital, delegacia, favelas e praças. Funciona no computador com teclado e mouse e no celular deitado. Também conhecido como jogo tipo GTA, teste da cidade, jogo oficial.">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/","three/examples/jsm/":"./lib/","postprocessing":"./lib/vazio.js"}}</script>
+<script>
+// Celular em pé: o jogo inteiro é desenhado deitado, girado 90 graus. É só virar o aparelho, mesmo com a rotação de tela travada.
+(function () {
+  if (!matchMedia('(pointer:coarse)').matches) return; var W = Object.getOwnPropertyDescriptor(window, 'innerWidth'), H = Object.getOwnPropertyDescriptor(window, 'innerHeight'); if (!W || !W.get || !W.configurable) return;
+  var w = function () { return W.get.call(window); }, h = function () { return H.get.call(window); }, pe = function () { return h() > w(); };
+  Object.defineProperty(window, 'innerWidth', { configurable: true, get: function () { return pe() ? h() : w(); } }); Object.defineProperty(window, 'innerHeight', { configurable: true, get: function () { return pe() ? w() : h(); } });
+  // o toque chega na posição da tela em pé: troca para a posição do jogo deitado. Só em toque de verdade
+  var P = [MouseEvent.prototype, window.Touch && Touch.prototype].filter(Boolean); P.forEach(function (p) { var X = Object.getOwnPropertyDescriptor(p, 'clientX'), Y = Object.getOwnPropertyDescriptor(p, 'clientY'); if (!X || !Y) return; var ok = function (e) { return pe() && e.isTrusted !== false; };
+    Object.defineProperty(p, 'clientX', { configurable: true, get: function () { return ok(this) ? Y.get.call(this) : X.get.call(this); } }); Object.defineProperty(p, 'clientY', { configurable: true, get: function () { return ok(this) ? w() - X.get.call(this) : Y.get.call(this); } }); });
+  var poe = function () { var r = document.documentElement; r.classList.toggle('empe', pe()); r.style.setProperty('--lw', innerWidth + 'px'); r.style.setProperty('--lh', innerHeight + 'px'); }; poe(); addEventListener('resize', poe, true); addEventListener('orientationchange', function () { setTimeout(function () { poe(); dispatchEvent(new Event('resize')); }, 300); });
+})();
+</script>
 <style>
+.empe body{position:absolute;left:0;top:0;width:var(--lw);height:var(--lh);transform-origin:0 0;transform:translateX(var(--lh)) rotate(90deg)}.empe{overflow:hidden}
+.empe #ui{inset:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#b9c9d3;font:600 13px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;color:#14202a;touch-action:none;overscroll-behavior:none}
 #tela{position:fixed;inset:0}#tela canvas{display:block;width:100%;height:100%}
