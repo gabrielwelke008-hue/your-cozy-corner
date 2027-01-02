@@ -4,6 +4,7 @@ export const AR = {
   pistola: { c: 'pistola', b: 'pistola', nome: 'Pistola 9 mm', tipo: 'PISTOLA', arq: 'nove', pente: 17, cad: .2, dano: 1, sobe: .026, mao: 1, alvo: .0605, curso: .034, preco: 350, som: [false, 1, 1] },
   beretta: { c: 'pistola', b: 'pistola', nome: 'Beretta', tipo: 'PISTOLA', arq: 'beretta', pente: 15, cad: .19, dano: 1.08, sobe: .027, mao: 1.05, alvo: .067, curso: .034, preco: 520, som: [false, .93, 1] },
   magnum: { c: 'pistola', b: 'magnum', nome: 'Magnum', tipo: 'REVÓLVER', arq: 'magnum', pente: 6, cad: .46, dano: 2.1, sobe: .06, mao: 2, alvo: .081, curso: 0, preco: 950, som: [true, .84, 1] },
+  pesada: { c: 'pistola', b: 'magnum', nome: 'Pistola pesada', tipo: 'PISTOLA CALIBRE .50', arq: 'pesada', pente: 7, cad: .3, dano: 2.3, sobe: .066, mao: 2.1, alvo: .0735, curso: .046, preco: 1250, som: [true, .76, 1.05] },
   mac: { c: 'pistola', b: 'pistola', nome: 'MAC-11', tipo: 'SUBMETRALHADORA', arq: 'mac', pente: 32, cad: .062, dano: .6, sobe: .011, mao: .5, alvo: .0925, curso: .05, abre: 1.9, preco: 1400, som: [false, 1.2, .8] },
   tripla: { c: 'pistola', b: 'doze', nome: 'Cano triplo', tipo: 'ESPINGARDA CURTA', arq: 'jolly', pente: 3, cad: .62, dano: 1, chumbo: 9, larga: 1.7, sobe: .085, mao: 2.6, alvo: .111, curso: 0, abre: 1.4, preco: 1100, som: [true, .66, 1] },
   vityaz: { c: 'rifle', b: 'pistola', nome: 'Vityaz', tipo: 'SUBMETRALHADORA', arq: 'vityaz', pente: 30, cad: .082, dano: .78, sobe: .0085, mao: .45, alvo: .098, curso: 0, preco: 1700, som: [false, 1.1, .9] },

@@ -80,10 +80,10 @@ const RECEITA = {
 // empunhadura da frente (cabo em pé): mão esquerda como numa pistola. Guarda-mão: a palma vem por baixo
 const CABO = (y, z) => ({ F: un(.2, -.12, 1), pn: v(-1, 0, .2), no: v(.02, y, z - .01), alvo: { Thumb: v(-.02, y + .032, z - .006) } }), BAIXO = (y, z, t = .05) => ({ F: un(-.8, -.25, .55), pn: v(-.3, .95, 0), no: v(.008, y, z), alvo: { Thumb: v(.03, y + t, z - .01) } });
 const LONGA = z => ({ F: un(-.42, -.22, 1), pn: v(1, 0, .42), no: v(-.028, -.002, z), alvo: { Index: v(.004, .008, .043), Thumb: v(.021, .016, z - .042) } });
-for (const k of ['beretta', 'magnum', 'mac', 'tripla']) RECEITA[k] = { Right: { ...RECEITA.pistola.Right }, Left: { ...RECEITA.pistola.Left } };
+for (const k of ['beretta', 'magnum', 'pesada', 'mac', 'tripla']) RECEITA[k] = { Right: { ...RECEITA.pistola.Right }, Left: { ...RECEITA.pistola.Left } };
 Object.assign(RECEITA, { rifle: { Right: LONGA(.015), Left: CABO(0, .28) }, m4: { Right: LONGA(.025), Left: CABO(-.005, .293) }, vityaz: { Right: LONGA(.025), Left: BAIXO(0, .27) }, doze: { Right: LONGA(.02), Left: BAIXO(-.008, .3) }, sniper: { Right: LONGA(.01), Left: BAIXO(.008, .3) }, sniper2: { Right: { ...LONGA(.01), F: un(-.35, -.28, .95) }, Left: BAIXO(.013, .32) } });
 // armas curtas de duas mãos: o punho fica abaixo da linha da mira. A de três canos tem o cabo serrado, caído para trás
-for (const k of ['pistola', 'beretta', 'magnum']) RECEITA[k] = { Right: { ...RECEITA.pistola.Right }, Left: { F: v(.3, -.15, 1), pn: v(-1, 0, .3), no: v(.03, -.02, .028), alvo: { Thumb: v(.021, .03, .05) } } };
+for (const k of ['pistola', 'beretta', 'magnum', 'pesada']) RECEITA[k] = { Right: { ...RECEITA.pistola.Right }, Left: { F: v(.3, -.15, 1), pn: v(-1, 0, .3), no: v(.03, -.02, .028), alvo: { Thumb: v(.021, .03, .05) } } };
 RECEITA.tripla = { Right: { F: v(-.2, -.5, .9), pn: v(1, 0, .2), no: v(-.022, -.02, -.045), alvo: { Index: v(.004, 0, .03), Thumb: v(.02, .02, -.05) } }, Left: { F: v(.3, -.3, .9), pn: v(-1, 0, .3), no: v(.032, -.04, -.018), alvo: { Thumb: v(.021, .01, -.01) } } };
 // ajuste fino de cada arma, achado por busca: a palma encosta no cabo e os cinco dedos tocam sem entrar. Ordem: F.x F.y pn.z no.y no.z mole pn.y polegar.y polegar.z no.x polegar.x
 const AJUSTE = {
@@ -93,6 +93,7 @@ const AJUSTE = {
   beretta: [[0.3257, 0.295, -0.4492, -0.0114, 0.0023, 0.0054, 0.1253, -0.0512, -0.0427, 0.0221, 0.0052], [-0.6241, -0.0506, 1.2482, -0.0087, 0.0324, 0.0055, 0.0893, -0.0511, 0.0149, 0.0004, 0.0047]],
   sniper: [[0.4035, 0.2338, -0.4083, -0.0109, -0.0242, 0.004, 0.141, 0, 0, 0, 0], [-0.2187, -0.1471, 0.3783, -0.0053, 0.0143, 0.0039, -0.064, 0, 0, 0, 0]],
   magnum: [[0.1219, 0.0556, 0.1698, -0.0053, 0.0018, 0.0054, 0.1176, 0.0249, -0.0029, 0.0031, 0.0029], [-0.5593, -0.2529, 1.048, -0.0248, 0.0144, 0.0055, 0.0366, -0.0325, -0.0021, -0.0052, 0.0049]],
+  pesada: [[0.5106, 0.5881, -0.6073, -0.023, -0.0062, 0.0024, 0.1451, -0.0306, -0.0695, 0.032, 0.0059], [-0.3889, 0.2571, -0.0223, 0.0069, -0.0075, 0.0055, 0.5499, -0.0168, -0.0235, 0.0108, 0.0036]],
   sniper2: [[0.165, -0.4935, 0.0745, 0.0195, -0.0181, 0.0024, -0.0501, 0, 0, 0, 0], [0.1341, 0.291, -0.0834, 0.0087, -0.0159, 0.0022, -0.089, 0, 0, 0, 0]],
   mac: [[0.519, 0.4294, -1.544, -0.0373, 0.0212, 0.0033, 0.5164, -0.0397, -0.0058, -0.0065, -0.0052], [-0.3212, 0.4554, 3.0817, 0.0252, 0.0368, 0.0054, 0.6742, -0.002, 0.011, 0.0042, 0.0031]],
   tripla: [[0.6031, 0.3242, 0.7857, -0.0083, 0.0301, 0.0029, 0.0059, 0.0288, -0.0598, -0.0494, -0.0051], [-0.8617, 0.0178, 0.8776, 0.0049, -0.0374, 0.0055, 0.3804, -0.022, -0.0274, -0.0184, 0.0019]],

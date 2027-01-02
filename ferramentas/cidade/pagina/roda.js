@@ -17,7 +17,7 @@ export const ICONES = {
 };
 // lugar de cada cartão, começando em cima e girando como o relógio
 const LUGAR = [[0, -305], [281, -183], [354, 0], [281, 181], [0, 304], [-281, 181], [-354, 0], [-281, -183]];
-export const ARMAS = [['pistola', 'beretta', 'magnum'], ['rifle', 'm4'], 'mao', ['sniper', 'sniper2'], null, ['mac', 'vityaz'], ['doze', 'tripla'], 'granada'];
+export const ARMAS = [['pistola', 'beretta', 'magnum', 'pesada'], ['rifle', 'm4'], 'mao', ['sniper', 'sniper2'], null, ['mac', 'vityaz'], ['doze', 'tripla'], 'granada'];
 const FIXO = { mao: ['DESARMADO', 'NA MÃO'], granada: ['GRANADA', 'EXPLOSIVO'] }, desenho = k => AR[k] ? `<img src="./dados/armas/ic_${AR[k].arq}.webp" alt="" draggable="false">` : `<svg viewBox="0 0 120 70" aria-hidden="true">${ICONES[k]}</svg>`;
 export const ITENS = [['curativo', 'CURATIVO', 'RECUPERA A VIDA'], ['colete', 'COLETE', 'SEGURA OS TIROS'], null, null, ['galao', 'GALÃO', '20 LITROS DE GASOLINA'], null, null, ['lanche', 'LANCHE', 'MATA A FOME']];
 const CSS = `@font-face{font-family:Placa;src:url(./fontes/barlow-condensed-700.woff2) format('woff2');font-weight:700;font-display:swap}
