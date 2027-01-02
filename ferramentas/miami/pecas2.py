@@ -5,7 +5,8 @@ from formas import Malha
 from hoteis import hx, BR, ESC, CIN
 from pecas import folhudo, espada, flor
 pi = math.pi; PRETO = hx('1d1f21'); GALV = hx('9ea1a0')
-def folha(M, o, a, ergue, C, pares, cai, larg, cores, r, mat='palma', N=10):
+def folha(M, o, a, ergue, C, pares, cai, larg, cores, r, mat='palma', N=10, gros=1, rijo=0):
+    if mat == 'palma': s_ = r.random(); folha(M, o, a, ergue, C, max(8, round(pares / 2.7)), cai, larg, cores, random.Random(s_), 'palmaL', N, gros * 2.5, rijo); r = random.Random(s_) # a mesma folha com menos folíolos, mais largos: é a que se vê de longe
     """folha de coqueiro: nervura que enverga com o peso, folíolos compridos que pendem; cada um com base escura, meio e ponta queimada"""
     d = np.array([math.cos(a), math.sin(a), 0]); lado = np.array([-d[1], d[0], 0]); tor = r.uniform(-.35, .35); p = np.array(o, float); E = [p.copy()]; th = ergue
     for k in range(N): p = p + (d * math.cos(th) + np.array([0, 0, 1]) * math.sin(th)) * C / N; E.append(p.copy()); th -= cai / N * (.5 + 1.1 * k / N)
@@ -16,10 +17,44 @@ def folha(M, o, a, ergue, C, pares, cai, larg, cores, r, mat='palma', N=10):
         t = .13 + .87 * (k + .5) / pares; q = em(t); tg = em(min(1, t + .04)) - em(max(0, t - .04)); tg /= np.linalg.norm(tg); nf = np.cross(lado, tg); nf = nf if nf[2] > 0 else -nf; L = larg * (math.sin(min(1, t * .88 + .16) * pi) ** .5) * (1 if t < .94 else .75)
         for s in (-1, 1):
             if r.random() < .04: continue
-            ab = .95 - .45 * t; v = lado * s * ab + tg * (.42 + .5 * t) + nf * (.22 + tor * s); v /= np.linalg.norm(v); l = L * r.uniform(.86, 1.12); cae = .30 + .25 * r.random(); w = tg * .032; m1 = q + v * l * .4 + np.array([0, 0, -.05 * cae * l]); m2 = q + v * l * .75 + np.array([0, 0, -.28 * cae * l]); f = q + v * l * .98 + np.array([0, 0, -.72 * cae * l]); V = r.uniform(.78, 1.2); nn = nf * .75 + v * .1 + np.array([0, 0, .35]); nn /= np.linalg.norm(nn); j = len(P); seca = r.random() ** 3
+            ab = .95 - .45 * t; v = lado * s * ab + tg * (.42 + .5 * t) + nf * (.22 + tor * s); v /= np.linalg.norm(v); l = L * r.uniform(.86, 1.12); cae = .30 + .25 * r.random(); cae *= 1 - .8 * rijo; w = tg * .032 * gros; m1 = q + v * l * .4 + np.array([0, 0, -.05 * cae * l]); m2 = q + v * l * .75 + np.array([0, 0, -.28 * cae * l]); f = q + v * l * .98 + np.array([0, 0, -.72 * cae * l]); V = r.uniform(.78, 1.2); nn = nf * .75 + v * .1 + np.array([0, 0, .35]); nn /= np.linalg.norm(nn); j = len(P); seca = r.random() ** 3
             P += [q - w * .8, q + w * .8, m1 - w * 1.25, m1 + w * 1.25, m2 - w, m2 + w, f]; Q += [nn] * 7; U += [(0, 0), (1, 0), (0, .4), (1, .4), (0, .75), (1, .75), (.5, 1)]; K += [c0 * V * .7] * 2 + [c1 * V] * 2 + [(c1 * .45 + c2 * .55) * V] * 2 + [c2 * (1 - .45 * seca) * V]; I += [j, j + 1, j + 3, j, j + 3, j + 2, j + 2, j + 3, j + 5, j + 2, j + 5, j + 4, j + 4, j + 5, j + 6]
     b = M._b(mat); b['p'].append(np.array(P, np.float32)); b['n'].append(np.array(Q, np.float32)); b['u'].append(np.array(U, np.float32)); b['c'].append(np.clip(np.array(K, np.float32), 0, 1)); b['i'].append(np.array(I) + b['q']); b['q'] += len(P)
 VD = [hx('33561f'), hx('4f7a2c'), hx('6f9238')]; AM = [hx('3f5f24'), hx('627f30'), hx('87943e')]; OU = [hx('58682c'), hx('7f8438'), hx('a08c48')]; SE = [hx('6a5436'), hx('8a6e46'), hx('9c8054')]
+def curva(M, H, lado, barriga, gira):
+    """entorta a palmeira inteira: sai deitada do chão, faz barriga e endireita perto da copa"""
+    def eixo(z): t = np.clip(z / H, 0, 1); return lado * (t ** 1.6) + barriga * np.sin(t * pi) * (1 - .35 * t) + np.where(z > H, (z - H) / H * lado * .55, 0), gira * np.sin(t * pi * 1.1)
+    for b in M.m.values():
+        for p, n in zip(b['p'], b['n']):
+            z = p[:, 2].astype(np.float64); x, y = eixo(z); x2, y2 = eixo(z + .05); sx, sy = (x2 - x) / .05, (y2 - y) / .05; p[:, 0] += x; p[:, 1] += y; n[:, 2] -= n[:, 0] * sx + n[:, 1] * sy; n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9
+    return M
+def tamareira(sem, H, nf=46, lado=.9, barriga=.3, gira=.1):
+    """palmeira das Canárias: tronco grosso de escamas, o bulbo de tocos cortados embaixo da copa e dezenas de folhas em arco"""
+    M = Malha(); r = random.Random(sem); R = .36; P, N, K, I, U = [], [], [], [], []
+    def raio(z): return R * (1 + .32 * math.exp(-z * 2.2)) * (1 - .10 * min(1, z / H))
+    zb = H - .15; fundo = [(raio(z), z) for z in np.linspace(0, zb, 14)] + [(R * 1.25, H + .05), (R * 1.62, H + .45), (R * 1.66, H + .85), (R * 1.35, H + 1.25), (R * .7, H + 1.5)]
+    M.torno('escama', (0, 0, 0), fundo, lados=14, cores=[hx('3a2b1e')] * 14 + [hx('3d2a1a')] * 5)
+    def escama(z, g, rr, h, l, sai, c, inc=0):
+        V = lambda q, zz, e: np.array([math.cos(g + q) * (rr + e), math.sin(g + q) * (rr + e), zz]); q = l / rr
+        of = r.random() * 9; W_ = np.array([[-l, z], [l, z], [0, z - h], [0, z + h * .8], [0, z + h * .22]]) + [of, 0]; a, b, d, u, ap = V(-q, z, .004), V(q, z, .004), V(0, z - h, .002), V(0, z + h * .8, .0), V(0, z + h * .22, sai); v = r.uniform(.78, 1.15); c = np.array(c)
+        for t, k, w in (((a, d, ap), 1.0, (0, 2, 4)), ((d, b, ap), .92, (2, 1, 4)), ((b, u, ap), .70, (1, 3, 4)), ((u, a, ap), .70, (3, 0, 4))):
+            n = np.cross(t[1] - t[0], t[2] - t[0]); n /= np.linalg.norm(n) + 1e-9
+            if n @ [math.cos(g), math.sin(g), 0] < 0: n = -n; t = (t[0], t[2], t[1]); w = (w[0], w[2], w[1]) # todas as escamas viradas para fora
+            n = n * .6 + np.array([math.cos(g), math.sin(g), 0]) * .5; n /= np.linalg.norm(n); j = len(P); P.extend(t); U.extend(W_[list(w)]); N.extend([n] * 3); K.extend([c * v * k * .74, c * v * k * .74, c * v * k * 1.12]); I.extend([j, j + 1, j + 2])
+    n = 11; p = .118; z = .10; l = 0
+    while z < H - .1:
+        for i in range(n): escama(z + r.uniform(-.012, .012), (i + .5 * (l % 2)) * 2 * pi / n + .05 * l, raio(z), .13, raio(z) * pi / n * 1.02, r.uniform(.035, .062), hx('a98a66') if r.random() < .8 else hx('8a7158'))
+        z += p; l += 1
+    for k in range(11): # bulbo: tocos das folhas podadas, cor de palha e laranja
+        zz = H + .02 + k * .125; rr = np.interp(zz, [q[1] for q in fundo], [q[0] for q in fundo])
+        for i in range(15): escama(zz, (i + .5 * (k % 2)) * 2 * pi / 15, rr, .12, rr * pi / 15 * .95, r.uniform(.10, .19), hx('c98f52') if r.random() < .55 else hx('a56a38') if r.random() < .6 else hx('d8b27c'))
+    b = M._b('escama'); b['p'].append(np.array(P, np.float32)); b['n'].append(np.array(N, np.float32)); b['u'].append(np.array(U, np.float32)); b['c'].append(np.clip(np.array(K, np.float32), 0, 1)); b['i'].append(np.array(I) + b['q']); b['q'] += len(P)
+    for k in range(7): # cachos alaranjados entre as folhas
+        g = k * .9 + r.random() * .4; o = np.array([math.cos(g) * .35, math.sin(g) * .35, H + 1.25]); M.tubo('escama', [o, o + [math.cos(g) * .5, math.sin(g) * .5, .45], o + [math.cos(g) * 1.0, math.sin(g) * 1.0, .30], o + [math.cos(g) * 1.25, math.sin(g) * 1.25, -.10]], [.03, .035, .07, .03], hx('c9742c'), 5)
+    for k in range(nf):
+        f = (k + .5) / nf; g = k * 2.39996 + r.uniform(-.12, .12); cs = [hx('3b5526'), hx('57763a'), hx('7d9450')] if f < .72 else [hx('4a5c2c'), hx('6f7f42'), hx('98975a')]
+        folha(M, (math.cos(g) * .22, math.sin(g) * .22, H + 1.42 - .35 * f), g, 1.42 - 1.95 * f ** 1.15 + r.uniform(-.07, .07), r.uniform(3.7, 4.3) * (.90 + .14 * math.sin(f * pi)), 44, 1.15 + .35 * f + r.uniform(-.1, .1), .58, cs, r, gros=.80, rijo=1)
+    return curva(M, H, lado, barriga, gira)
 def tronco(M, pts, R, cor, r, lados=11):
     """anéis de cicatriz, mancha clara e escura, pé inchado com raízes"""
     P, N, U, C = [], [], [], []; n = len(pts)
@@ -53,7 +88,7 @@ def cartao(M, p, t, n, qual, cor, r):
     n = np.array(n, float); n /= np.linalg.norm(n); u = np.cross(n, [r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1)]); u /= np.linalg.norm(u); w = np.cross(n, u); p = np.array(p, float); m = M._b('copa'); x, y = (qual & 1) * .5, (1 - (qual >> 1)) * .5
     P = [p - u * t - w * t, p + u * t - w * t, p + u * t + w * t, p - u * t + w * t]; m['p'].append(np.array(P, np.float32)); m['n'].append(np.array([n * .45 + (np.array(q) - p) / t * .25 + [0, 0, .35] for q in P], np.float32)); m['u'].append(np.array([(x + .004, y + .004), (x + .496, y + .004), (x + .496, y + .496), (x + .004, y + .496)], np.float32)); m['c'].append(np.clip(np.array([cor] * 4, np.float32), 0, 1)); m['i'].append(np.array([0, 1, 2, 0, 2, 3]) + m['q']); m['q'] += 4
 def novas(P):
-    r = random.Random(21); P['coco1'] = coqueiro(2, 7.2, 1.5); P['coco2'] = coqueiro(9, 8.8, .7, 32); P['coco3'] = coqueiro(12, 5.6, 2.3, 26); P['coco4'] = coqueiro(17, 4.2, .5, 26); P['coco5'] = coqueiro(23, 10.2, -1.5, 30); P['real1'] = real(1, 9.6); P['real2'] = real(5, 11.4, 20)
+    r = random.Random(21); P['coco1'] = coqueiro(2, 7.2, 1.5); P['coco2'] = coqueiro(9, 8.8, .7, 32); P['coco3'] = coqueiro(12, 5.6, 2.3, 26); P['coco4'] = coqueiro(17, 4.2, .5, 26); P['coco5'] = coqueiro(23, 10.2, -1.5, 30); P['tamara1'] = tamareira(3, 4.9, 46, 1.15, .34, .16); P['tamara2'] = tamareira(8, 6.2, 50, -1.5, -.42, .22); P['tamara3'] = tamareira(14, 3.8, 44, .75, .42, -.20); M = P['holofote'] = Malha(); M.torno('metal', (0, 0, 0), [(.09, 0), (.10, .03), (.085, .13), (.095, .16), (.075, .165)], CIN, 10); M.torno('lampada', (0, 0, .166), [(.072, 0), (.05, .006), (.005, .008)], (1, .84, .60), 10); P['real1'] = real(1, 9.6); P['real2'] = real(5, 11.4, 20)
     M = P['palmeto'] = Malha(); leque(M, (0, 0, .05), 1.15, 30, hx('9db0a0'), r); M = P['palmeto2'] = Malha(); leque(M, (0, 0, .05), 1.3, 26, hx('5f8c3c'), r)
     M = P['sebe'] = Malha(); M.caixa('folhagem', -.27, .27, -1.03, 1.03, 0, .90, hx('1c3312'), .5)
     for k in range(64):

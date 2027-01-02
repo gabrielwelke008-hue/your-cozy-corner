@@ -22,7 +22,8 @@ for o in S.objects: o.select_set(o.name != 'chao')
 bpy.context.view_layer.objects.active = T[0][0]; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS')
 for o, d in T:
     a = np.empty(len(d['p']) * 4, np.float32); o.data.color_attributes['luz'].data.foreach_get('color', a); d['l'] = np.clip(a.reshape(-1, 4)[:, :3], 0, 1.5)
-    if 'folhagem' in o.name or 'palma' in o.name: d['l'] = .42 + d['l'] * .58
+    if 'palma' in o.name: z = d['p'][:, 2] / d['p'][:, 2].max(); d['l'] = (.14 + d['l'] * .86) * (.45 + .55 * np.clip(d['n'][:, 2:3] * .5 + .62, 0, 1)) # a copa faz sombra nela mesma
+    elif 'folhagem' in o.name: d['l'] = .42 + d['l'] * .58
     if o.name.startswith('arvore') and 'galho' in o.name: f = Q[o.name.split('galho')[0]].ve; z = d['p'] + d['n'] * .1; c, iv = np.unique(np.round(z / .5).astype(int), axis=0, return_inverse=True); s = np.array([.16 + .84 * f(q * .5) for q in c]); d['l'] = d['l'] * s[iv.reshape(-1)][:, None]
 B = []; off = [0]
 def poe(a): a = np.ascontiguousarray(a); q = off[0]; b = a.tobytes(); b += b'\0' * (-len(b) % 4); B.append(b); off[0] += len(b); return q
