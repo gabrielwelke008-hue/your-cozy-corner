@@ -78,7 +78,7 @@ def bone(V, ey, n=72, m=14):
     A, B = 36, 12; Va, Fa = [], []
     for j in range(B + 1):
         for i in range(A + 1):
-            u = i / A * 2 - 1; v = j / B; az = u * 1.02; p = pt(az, 0.02, .0005); L = .078 * (1 - abs(u) ** 3.2) ** .62; o = np.array([np.sin(az) * .35, 0, 1]); o /= np.linalg.norm(o); q = p + o * L * v; q[1] += -.010 * v - .030 * v * 0 - .024 * (u * u) * v ** .6 + .004; Va.append(q)
+            u = i / A * 2 - 1; v = j / B; az = u * 1.02; p = pt(az, 0.02, .0005); L = .078 * (1 - abs(u) ** 3.2) ** .62; o = np.array([np.sin(az) * .35, 0, 1]); o /= np.linalg.norm(o); q = p + o * L * v; q[1] += (-.010 * v - .020 * (u * u) * v ** .8) * (L / .078) + .003 * (L / .078); Va.append(q)
     for j in range(B):
         for i in range(A): a = j * (A + 1) + i; Fa.append((a, a + 1, a + A + 2, a + A + 1))
     P['aba'] = (np.array(Va), Fa)
@@ -140,11 +140,12 @@ def nuca(C, V, ey, rim, alto=True):
             for _ in range(5): P = C.fora(P, 0)[0]; q, nn = C.fora(P, 0); d, ix = C.t.query(P); P = P - nn * np.maximum(0, ((P - C.P[ix]) * nn).sum(1) - .0042 - .0016 * cam)[:, None]
             L.append(mecha(P, C, .0062, .0022, lambda s: np.minimum(1, .12 + 3.2 * s), 0, 6))
     return junta(L)
-def curto(C, V, F, ey, n=3000, seed=6, topo=.040, lado=.010):
+def curto(C, V, F, ey, n=3000, seed=6, topo=.040, lado=.010, teto=None):
     """corte curto em degradê: alto e solto em cima, jogado para o lado, baixinho nas laterais"""
     r = np.random.default_rng(seed); P0, fs, _ = touca(C, V, F, ey, .0015); A = np.array([np.linalg.norm(np.cross(P0[f[1]] - P0[f[0]], P0[f[2]] - P0[f[0]])) for f in fs]); L = []; c = np.array([0, ey[1] + .01, ey[2] - .078]); top = P0[:, 1].max()
     for i in r.choice(len(fs), n, p=A / A.sum()):
         w = r.dirichlet([1.2] * len(fs[i])); p = (P0[list(fs[i])] * w[:, None]).sum(0); q, nn = C.fora(p[None], .001); p = q[0]; nn = nn[0]; h = S(ey[1] + .050, ey[1] + .100, p[1]); co = (lado + (topo - lado) * h) * r.uniform(.75, 1.15)
         if h < .05 and r.random() < .25: continue
+        if teto is not None and (p[1] > teto(p) + .006 or (p[2] > ey[2] - .068 and p[1] < ey[1] + .012)): continue
         rumo = nn * (.10 + .24 * h) + np.array([.60 * h, .10 * h - .8 * (1 - h), .85 * h - .30 * (1 - h)]) + r.normal(0, .05 + .04 * h, 3); g = fio(C, p, rumo, co, .0025 + .017 * h * r.uniform(.15, 1), .50, 9, None, (.0035 * h, 1.2, r.uniform(0, 6))); L.append(mecha(g, C, .0015 + .0026 * h, .0008 + .0016 * h, lambda s: np.minimum(1, .6 + 2 * s) * (1 - s ** 3) + .03, r.normal(0, .4), 5))
     return junta(L)

@@ -1,7 +1,7 @@
 // Manobras de moto, do jeito que se faz na rua: grau, em pé na rabeta, deitado com as mãos no chão, uma mão solta, RL, RL virando, borrachão, zerinho e corte de giro.
 // a > 0: frente no alto; a < 0: traseira no alto. O equilíbrio é do jogador: segura demais vira para trás, solta e a moto desce.
 import { EIXOS } from './moto.js';
-const lim = (v, a, b) => Math.max(a, Math.min(b, v)), PONTO = .92, CAI = 1.32, CAIR = -1.3, suave = t => { t = lim(t, 0, 1); return t * t * (3 - 2 * t); };
+const lim = (v, a, b) => Math.max(a, Math.min(b, v)), PONTO = .92, CAI = 1.32, CAIR = -1.3, BOMBA = .2, suave = t => { t = lim(t, 0, 1); return t * t * (3 - 2 * t); };
 export const POSE = ['', 'Em pé na rabeta', 'Mãos no chão', 'Uma mão só'];
 export function criarGrau({ J, carro, jogo, direcao, policia, mundo, K, pedal, toque, cair, faisca, estoura }) {
   const el = document.createElement('div'); el.id = 'grau'; el.innerHTML = '<i></i><b></b><span></span>'; el.hidden = true; document.getElementById('ui').append(el); const [, marca, txt] = el.children;
@@ -9,7 +9,7 @@ export function criarGrau({ J, carro, jogo, direcao, policia, mundo, K, pedal, t
   const bt = document.createElement('button'); bt.className = 'b'; bt.id = 'gpose'; bt.textContent = 'Manobra'; document.getElementById('ui').append(bt); bt.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); eu.troca((eu.pose + 1) % 4); });
   let recorde = 0; try { recorde = +localStorage.getItem('cidade_grau2') || 0; } catch {}
   // combo: cada manobra diferente dentro da mesma sequência aumenta a conta; parou 2,5 s, a conta fecha
-  const eu = { a: 0, w: 0, pose: 0, p1: 0, p2: 0, p3: 0, m: 0, t: 0, rl: false, vira: null, borracha: 0, corte: false, lado: 0, rol: 0, pontos: 0, feitas: new Set(), troca(n) { if (eu.a < .35 && n) return; eu.pose = n; }, solta() { eu.a = eu.w = eu.pose = eu.p1 = eu.p2 = eu.p3 = eu.m = eu.t = eu.lado = eu.rol = eu.borracha = eu.pontos = 0; eu.vira = null; eu.corte = false; eu.feitas.clear(); } }; let c1 = 0, x1 = 0, z1 = 0, risca = 0, mostra = null, folga = 0, xs = 0, est = 0;
+  const eu = { a: 0, w: 0, pose: 0, p1: 0, p2: 0, p3: 0, m: 0, t: 0, rl: false, vira: null, borracha: 0, corte: false, lado: 0, rol: 0, pontos: 0, bo: 0, bt: 9, feitas: new Set(), troca(n) { if (eu.a < .35 && n) return; eu.pose = n; }, solta() { eu.a = eu.w = eu.pose = eu.p1 = eu.p2 = eu.p3 = eu.m = eu.t = eu.lado = eu.rol = eu.borracha = eu.pontos = eu.bo = 0; eu.bt = 9; eu.vira = null; eu.corte = false; eu.feitas.clear(); } }; let c1 = 0, x1 = 0, z1 = 0, risca = 0, mostra = null, folga = 0, xs = 0, est = 0, puxou = false;
   const faz = (n, p) => { eu.feitas.add(n); eu.pontos += p; folga = 2.5; };
   const fecha = () => { const p = Math.round(eu.pontos * Math.max(1, eu.feitas.size)); eu.pontos = 0; if (p >= 60) { const novo = p > recorde; if (novo) { recorde = p; try { localStorage.setItem('cidade_grau2', p); } catch {} } jogo.avisa(`Manobras: ${p} pontos` + (novo ? '. Seu recorde!' : '')); } eu.feitas.clear(); };
   const fim = () => { eu.m = eu.t = 0; eu.pose = 0; };
@@ -21,13 +21,16 @@ export function criarGrau({ J, carro, jogo, direcao, policia, mundo, K, pedal, t
     const cx = J.comando.x; xs += (cx - xs) * (1 - Math.exp(-dt * 7)); eu.corte = !!K.KeyR && !direcao.E.morreu && jogo.S.gas > 0; if (eu.corte && (est -= dt) < 0) { est = .085; estoura(); }
     if (eu.pontos && !eu.a && !eu.vira && !eu.borracha && (folga -= dt) < 0) fecha();
     if (eu.vira) return viraRL(dt); if (borrachao(dt, cx)) return;
+    eu.bt += dt; eu.bo = eu.bt < BOMBA ? Math.sin(eu.bt / BOMBA * Math.PI / 2) : eu.bt < .36 ? Math.cos((eu.bt - BOMBA) / (.36 - BOMBA) * Math.PI) : eu.bt < 1 ? -1 + suave((eu.bt - .36) / .64) : 0;
     let f = 0; // força que gira a moto em volta da roda que está no chão
     if (eu.a < -.001 || segura && freia && v > 5 && eu.a < .05) { // RL: só enquanto freia
       const puxa = segura && freia && v > 1.2; f = puxa ? -(4.4 + v * .1) : 7; if (puxa && eu.a < -.62) f += (-eu.a - .62) * 15; f -= eu.w * 2.8; eu.rl = true; faz('rl', 14 * dt);
       if (eu.a < -.42 && Math.abs(cx) > .4 && v > 1.5) { eu.vira = { t: 0, a0: carro.a, s: -Math.sign(cx), u: v, dx: Math.sin(carro.a), dz: Math.cos(carro.a) }; faz('vira', 45); direcao.corta(); return viraRL(dt); }
     } else {
       eu.gira = 0; eu.rl = false; const alto = eu.a - PONTO, puxa = segura && (gas || v > 4) && v > 2 && !freia;
-      if (eu.a > 0 || puxa) { f = alto * 3.4 - .9 - eu.w * 2.1; if (puxa) f += eu.a < .25 ? 6.4 : 3.9; else if (eu.a < PONTO) f -= 1.5; if (gas && !puxa) f += .75; if (freia) f -= 9; if (eu.pose === 1) f -= .3; if (eu.pose === 2) f += .3; f += ladeira + Math.sin(eu.t * 1.7) * .35 * (eu.pose ? 1.4 : 1); }
+      // o piloto joga o peso: primeiro afunda na frente, depois puxa para trás, e só aí a roda sobe
+      if (puxa && !puxou && eu.pose === 0) { eu.bt = eu.a > .05 ? .1 : 0; carro.incXV = (carro.incXV || 0) + .3; } puxou = puxa; if (puxa && eu.a === 0 && eu.bt < BOMBA) f = 0; else
+      if (eu.a > 0 || puxa) { f = alto * 3.4 - .9 - eu.w * 2.1; if (puxa) f += (eu.a < .25 ? 6.4 : 3.9) + (eu.bt < .55 && eu.a < .5 ? 1.6 : 0); else if (eu.a < PONTO) f -= 1.5; if (gas && !puxa) f += .75; if (freia) f -= 9; if (eu.pose === 1) f -= .3; if (eu.pose === 2) f += .3; f += ladeira + Math.sin(eu.t * 1.7) * .35 * (eu.pose ? 1.4 : 1); }
     }
     eu.w += f * dt; const antes = eu.a; eu.a += eu.w * dt; if (antes > 0 && eu.a <= 0 || antes < 0 && eu.a >= 0 || antes === 0 && (eu.a > 0) === (eu.w < 0)) { if (Math.abs(eu.w) > 1.2) { carro.incXV = (carro.incXV || 0) + .5; direcao.aoBaque?.(Math.abs(eu.w)); } if (antes) fim(); eu.a = eu.w = 0; }
     if (eu.a > 0) { eu.m += Math.abs(v) * dt; eu.t += dt; if (eu.a > .35) faz(['grau', 'pe', 'chao', 'mao'][eu.pose], Math.abs(v) * dt * [1, 1.6, 2, 1.4][eu.pose]); if (v < 1.2 && eu.a > .2) eu.w -= 6 * dt; if (eu.m > 25 && !eu.viu) { eu.viu = true; policia.crime('grau'); jogo.filma?.(); } } else eu.viu = false;
