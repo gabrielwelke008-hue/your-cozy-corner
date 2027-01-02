@@ -1,7 +1,7 @@
 """Receitas de rosto e corpo. Cada pessoa é uma lista de controles; depois vem a escultura que dá o estilo."""
 from base import *
 CORPO_F = {'X/macrodetails/universal-female-young-averagemuscle-averageweight': .55, 'X/macrodetails/universal-female-young-maxmuscle-averageweight': .45, 'X/macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions': .9, 'X/breast/female-young-averagemuscle-averageweight-averagecup-averagefirmness': 0}
-CORPO_M = {'X/macrodetails/universal-male-young-averagemuscle-averageweight': .45, 'X/macrodetails/universal-male-young-maxmuscle-averageweight': .55, 'X/macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions': .9}
+CORPO_M = {'X/macrodetails/universal-male-young-averagemuscle-averageweight': .85, 'X/macrodetails/universal-male-young-maxmuscle-averageweight': .15, 'X/macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions': .9}
 ROSTO_F = {'X/expression/units/caucasian/eye-left-closure': .20, 'X/expression/units/caucasian/eye-right-closure': .20, 'X/macrodetails/caucasian-female-young': .55, 'X/macrodetails/african-female-young': .25, 'X/macrodetails/asian-female-young': .2,
   'head/head-oval': 0, 'X/head/head-oval': .5, 'X/head/head-invertedtriangular': .35, 'X/chin/chin-triangle': .35, 'chin/chin-width': -.25, 'chin/chin-height': -.15,
   'eyes/l-eye-scale': .55, 'eyes/l-eye-height2': .25, 'eyes/l-eye-height1': -.1, 'eyes/l-eye-corner2': .55, 'eyes/l-eye-corner1': -.15, 'eyes/l-eye-bag': -.6,
@@ -46,3 +46,10 @@ def esfera(c, r, n=32, m=24):
     return np.array(Vs), Fs, [[U[a] for a in f] for f in Fs]
 MULHER = {'esc': {'olho': 1.30, 'cabeca': 1.09, 'pescoco': .10, 'fundo': -.0035, 'desce': -.0015, 'afasta': .0015}, 'iris': (.20, .085, .03),
   'pele': {'pele': (.60, .285, .165), 'rubor': (1.0, .66, .62), 'corada': .9, 'sombra': (.62, .42, .38), 'delineado': (.018, .010, .009), 'gatinho': 1, 'labio': (.46, .095, .085), 'contorno': 1, 'sobr': {'pts': [(-.92, 1.02), (-.1, 1.22), (.75, 1.42), (1.42, 1.10)], 'larg': .17, 'cor': (.045, .022, .015)}}}
+ROSTO_M = {'X/expression/units/caucasian/eye-left-closure': .24, 'X/expression/units/caucasian/eye-right-closure': .24, 'X/macrodetails/caucasian-male-young': .5, 'X/macrodetails/african-male-young': .35, 'X/macrodetails/asian-male-young': .15,
+  'X/head/head-square': .35, 'X/head/head-rectangular': .2, 'chin/chin-width': .25, 'chin/chin-bones': .55, 'chin/chin-prominent': .3, 'chin/chin-height': .1, 'forehead/forehead-scale-vert': -.15,
+  'eyes/l-eye-scale': .35, 'eyes/l-eye-corner2': .25, 'eyes/l-eye-bag': -.5, 'eyebrows/eyebrows-trans': -.35, 'eyebrows/eyebrows-angle': -.1,
+  'nose/nose-scale-horiz': -.2, 'nose/nose-point-width': -.3, 'nose/nose-hump': -.05, 'nose/nose-nostrils-width': -.25, 'nose/nose-width2': -.15, 'nose/nose-scale-vert': -.15,
+  'mouth/mouth-upperlip-volume': .2, 'mouth/mouth-lowerlip-volume': .3, 'mouth/mouth-scale-horiz': .1, 'cheek/l-cheek-bones': .5, 'cheek/l-cheek-inner': -.45, 'cheek/l-cheek-volume': -.3}
+HOMEM = {'esc': {'olho': 1.18, 'cabeca': 1.07, 'pescoco': -.06, 'fundo': -.003, 'desce': -.0005, 'afasta': .001}, 'iris': (.10, .05, .022),
+  'pele': {'pele': (.50, .235, .135), 'rubor': (1.0, .74, .68), 'corada': .45, 'sombra': (.66, .5, .46), 'delineado': (.05, .028, .022), 'forca_del': .55, 'labio': (.36, .125, .095), 'forca_labio': .7, 'contorno': .9, 'couro': (.045, .026, .019), 'barba': {'cor': (.075, .042, .03), 'forca': .52}, 'sobr': {'pts': [(-.95, 1.05), (-.1, 1.20), (.85, 1.30), (1.50, .98)], 'larg': .27, 'cor': (.030, .016, .011)}}}

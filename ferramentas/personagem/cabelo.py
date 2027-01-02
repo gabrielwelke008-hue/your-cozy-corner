@@ -69,11 +69,10 @@ def bone(V, ey, n=72, m=14):
     def rim(az): return ey[1] + .052 * (.5 + .5 * np.cos(az)) ** .8 + .004 - .004 * np.cos(az)
     def pt(az, t, e=0):
         a = t * np.pi / 2; k = np.cos(a) ** .78; h = np.sin(a) ** .96; gomo = abs(((az + np.pi / 6) / (np.pi / 3)) % 1 - .5) * 2; co = -.0016 * np.exp(-((1 - gomo) / .05) ** 2) + .0022 * np.sin(np.pi * min(1, gomo)) ** .5 * 0; y = rim(az) + (top - rim(az)) * h; fr = 1 + .03 * np.exp(-(az / .8) ** 2) * np.sin(np.pi * min(1, t * 1.25)); return np.array([np.sin(az) * (w * k * fr + e + co), y + e * h, cz + np.cos(az) * (rz * k * fr + e + co)])
-    Vs = [pt(-np.pi + 2 * np.pi * i / n, j / m) for j in range(m + 1) for i in range(n)]; Fs = []
+    def t0(az): da = np.pi - abs(az); return .40 * np.sqrt(max(0, 1 - (da / .60) ** 2)) # boca de trás: a borda segue a curva
+    Vs = [(lambda az, a: pt(az, a + (1 - a) * j / m))(-np.pi + 2 * np.pi * i / n, t0(-np.pi + 2 * np.pi * i / n)) for j in range(m + 1) for i in range(n)]; Fs = []
     for j in range(m):
         for i in range(n):
-            az = -np.pi + 2 * np.pi * (i + .5) / n; az = az if az < np.pi else az - 2 * np.pi; da = np.pi - abs(az)
-            if da < .62 and j / m < .36 * np.sqrt(max(0, 1 - (da / .62) ** 2)): continue
             Fs.append((j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i))
     P = {'copa': (np.array(Vs), Fs)}
     A, B = 36, 12; Va, Fa = [], []
@@ -112,4 +111,40 @@ def dois_lados(C, V, BF, ey, yo, rim):
     def aro(a): p = c + [np.sin(a) * .084, rim(a) - ey[1] + .020, np.cos(a) * .104]; return K.fora(p[None], .010)[0][0]
     z = c[2]; y = ey[1]; L = massa(C, c, aro, (1.22, 4.15), [(.088, y + .01, z), (.100, y - .07, z + .005), (.112, yo + .055, z + .050), (.112, yo - .02, z + .125), (.108, yo - .14, z + .165), (.112, yo - .25, z + .170), (.100, yo - .33, z + .160)], [.07, .060, .050, .050, .052, .046, .020], [.03, .030, .028, .028, .030, .026, .010], [(-.1, 0, 1), (-.1, 0, 1), (-.5, 0, .9), (-1, 0, .3), (-1, 0, .1), (-1, 0, 0), (-1, 0, 0)], 3)
     L += massa(C, c, aro, (-1.22, -2.45), [(-.088, y + .01, z), (-.098, y - .07, z + .005), (-.110, yo + .05, z + .045), (-.112, yo - .02, z + .115), (-.112, yo - .12, z + .150), (-.104, yo - .20, z + .150)], [.06, .046, .036, .034, .032, .012], [.022, .022, .020, .020, .019, .006], [(.1, 0, 1), (.1, 0, 1), (.5, 0, .9), (1, 0, .3), (1, 0, .1), (1, 0, 0)], 7, 80, 56, 5, pontas=10, soltos=9)
+    return junta(L)
+
+def rabo(C, V, ey, comp=.46, seed=4):
+    """rabo de cavalo alto saindo pela boca de trás do boné: elástico, feixe de mechas que abre no meio e fecha na ponta, e duas mechas finas soltas no rosto"""
+    r = np.random.default_rng(seed); b = V[grupo('body')]; cr = b[b[:, 1] > ey[1] + .03]; zn = cr[:, 2].min(); o = np.array([0, ey[1] + .074, zn - .016]); L = []
+    tr = _cat([o + [0, -.004, .030], o, o + [0, .012, -.040], o + [.004, -.030, -.088], o + [.010, -.13, -.108], o + [.016, -.13 - comp * .32, -.100], o + [.010, -.13 - comp * .62, -.088], o + [0, -.13 - comp * .84, -.100]], np.linspace(0, 1, 46)); t = np.linspace(0, 1, 46); T = np.gradient(tr, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); X = np.tile([1., 0, 0], (46, 1)); X -= T * (X * T).sum(1, keepdims=True); X /= np.linalg.norm(X, axis=1, keepdims=True); N = np.cross(T, X); W_ = np.interp(t, [0, .04, .10, .25, .5, .75, .92, 1], [.020, .016, .024, .044, .054, .047, .026, .008])
+    for cam, n, lg, gr in ((.30, 7, .017, .010), (.72, 15, .0125, .0062), (.98, 26, .0095, .0045)):
+        for i in range(n):
+            a = 2 * np.pi * (i + .5 * r.random()) / n; tw = .5 * r.normal(0, .5); e = a + tw * t; rr = W_ * cam * (1 + .06 * r.normal()) ; fim = r.uniform(.86, 1.0); P = tr + X * (np.cos(e) * rr)[:, None] + N * (np.sin(e) * rr * .72)[:, None]; P[:, 0] += .006 * np.sin(t * 7 + r.uniform(0, 6)) * t; k = int(46 * fim); P = P[:k:2] if k % 2 else P[:k][::2]; L.append(mecha(P, C, lg * r.uniform(.85, 1.25), gr * r.uniform(.85, 1.2), lambda s: np.minimum(1, .45 + 2.2 * s) * (1 - np.clip((s - .5) / .5, 0, 1) ** 1.8) + .03, r.normal(0, .3)))
+    for i in range(26):
+        a = r.uniform(0, 6.28); rr = W_ * r.uniform(1.02, 1.28); P = tr + X * (np.cos(a + .6 * t) * rr)[:, None] + N * (np.sin(a + .6 * t) * rr * .75)[:, None]; L.append(mecha(P[::2], C, .0015, .0009, lambda s: 1 - s ** 3 * .9, 0, 4))
+    frente = []
+    for l in (1, -1): # mecha que escapa do boné na frente da orelha
+        for q in range(4): raiz = np.array([l * (.069 + .002 * q), ey[1] + .030, ey[2] - .030 - .010 * q]); raiz = C.fora(raiz[None], .004)[0][0]; P = fio(C, raiz, (l * .15, -1, .18), .150 - .022 * q, .007 + .001 * q, .8, 20, lambda s, p, l=l: np.array([l * .16 * np.sin(s * 5), 0, .10 - .25 * s])); frente.append(mecha(P, C, .0052 - .0007 * q, .0024, lambda s: np.minimum(1, .5 + 2 * s) * (1 - s ** 2.2) + .03, .2 * l))
+    an = [o + [np.cos(a) * .0175, np.sin(a) * .0175, .004 * np.sin(a)] for a in np.linspace(0, 2 * np.pi, 25)]
+    return junta(L), junta(frente), np.array(an)
+
+def nuca(C, V, ey, rim, alto=True):
+    """cabelo da nuca e das têmporas puxado para cima: mechas finas que nascem na linha do cabelo e somem debaixo do boné"""
+    L = []; c = np.array([0, ey[1], ey[2] - .078]); r = np.random.default_rng(8)
+    for cam, n in ((0, 64), (1, 52)):
+        for i in range(n):
+            u = (i + .5 * cam) / (n - 1) * 2 - 1; u = np.clip(u, -1, 1); az = np.pi + u * 1.98; da = abs(u) * 1.98; bx = np.interp(da, [0, .5, .95, 1.25, 1.5, 1.72, 1.98], [-.072, -.066, -.046, -.018, .016, .012, -.002]) + r.uniform(-.004, .003) + .012 * cam; azt = np.pi + u * 1.98 * (.72 if alto else 1); K = 12; P = []
+            for j in range(K):
+                s = j / (K - 1); a = az + (azt - az) * s ** 1.3; yt = ey[1] + rim(a if a <= np.pi else a - 2 * np.pi) - ey[1] + .020; y = ey[1] + bx + (yt - ey[1] - bx) * s; P.append(c + [np.sin(a) * .10, y - c[1], np.cos(a) * .12])
+            P = np.array(P)
+            for _ in range(5): P = C.fora(P, 0)[0]; q, nn = C.fora(P, 0); d, ix = C.t.query(P); P = P - nn * np.maximum(0, ((P - C.P[ix]) * nn).sum(1) - .0042 - .0016 * cam)[:, None]
+            L.append(mecha(P, C, .0062, .0022, lambda s: np.minimum(1, .12 + 3.2 * s), 0, 6))
+    return junta(L)
+def curto(C, V, F, ey, n=3000, seed=6, topo=.040, lado=.010):
+    """corte curto em degradê: alto e solto em cima, jogado para o lado, baixinho nas laterais"""
+    r = np.random.default_rng(seed); P0, fs, _ = touca(C, V, F, ey, .0015); A = np.array([np.linalg.norm(np.cross(P0[f[1]] - P0[f[0]], P0[f[2]] - P0[f[0]])) for f in fs]); L = []; c = np.array([0, ey[1] + .01, ey[2] - .078]); top = P0[:, 1].max()
+    for i in r.choice(len(fs), n, p=A / A.sum()):
+        w = r.dirichlet([1.2] * len(fs[i])); p = (P0[list(fs[i])] * w[:, None]).sum(0); q, nn = C.fora(p[None], .001); p = q[0]; nn = nn[0]; h = S(ey[1] + .050, ey[1] + .100, p[1]); co = (lado + (topo - lado) * h) * r.uniform(.75, 1.15)
+        if h < .05 and r.random() < .25: continue
+        rumo = nn * (.10 + .24 * h) + np.array([.60 * h, .10 * h - .8 * (1 - h), .85 * h - .30 * (1 - h)]) + r.normal(0, .05 + .04 * h, 3); g = fio(C, p, rumo, co, .0025 + .017 * h * r.uniform(.15, 1), .50, 9, None, (.0035 * h, 1.2, r.uniform(0, 6))); L.append(mecha(g, C, .0015 + .0026 * h, .0008 + .0016 * h, lambda s: np.minimum(1, .6 + 2 * s) * (1 - s ** 3) + .03, r.normal(0, .4), 5))
     return junta(L)

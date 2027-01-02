@@ -34,7 +34,7 @@ def estudio(fundo=(.09, .30, .22), chao=0):
     s = bpy.context.scene; w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.75, .85, 1, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .32
     def luz(p, e, t, c):
         d = bpy.data.lights.new('l', 'AREA'); d.energy = e; d.size = t; d.color = c; o = bpy.data.objects.new('l', d); s.collection.objects.link(o); o['rel'] = p; return o
-    L = [luz((-1.8, -2.4, 1.9), 95, 1.3, (1, .95, .88)), luz((2.4, -1.6, .6), 28, 2, (.8, .9, 1)), luz((1.3, 2.3, 1.7), 130, .9, (1, .97, .92)), luz((-1.9, 1.9, 1), 60, .8, (.85, .95, 1))]
+    L = [luz((-1.8, -2.4, 1.9), 150, 1.5, (1, .95, .88)), luz((2.4, -1.6, .6), 62, 2, (.8, .9, 1)), luz((1.3, 2.3, 1.7), 130, .9, (1, .97, .92)), luz((-1.9, 1.9, 1), 60, .8, (.85, .95, 1))]
     m = bpy.data.materials.new('f'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*fundo, 1); b.inputs['Roughness'].default_value = .9
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, chao)); bpy.context.object.data.materials.append(m)
     s['L'] = 1; return L

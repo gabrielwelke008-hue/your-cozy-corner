@@ -40,7 +40,7 @@ def legging(V, BF, C, cintura, faixa_=.06):
     ok = (V[:, 1] < cintura) & (W('Foot', 'Toe') < .62) & (W('Hand', 'Arm') < .1); P, F, u = recorta(V, BF, ok); A = viz(F, len(P)); P = apara(P, F, cintura); x, y = V[u, 0], V[u, 1]; J = ossos(V); gan = J['LeftUpLeg'][0][1]; meio_ = np.exp(-(x / .035) ** 2) * S(gan - .16, gan - .08, y) * S(cintura + .01, cintura - .06, y); fo = .0035 + .010 * meio_; Q = C.fora(P, 0)[0] + C.fora(P, 0)[1] * fo[:, None]
     for i in range(26): q = Q * .5 + (A @ Q) * .5; w = np.clip(.10 + meio_ * 1.1, 0, .9)[:, None]; Q = Q * (1 - w) + q * w; Q = C.fora(Q, .0028)[0]
     for a in beira(F): Q[a] = C.fora(P[a], .0035)[0]
-    D, G = divide(Q, F); _, N = C.fora(D, 0); t = J['LeftFoot'][0][1]; jo = J['LeftLeg'][0][1]; r = lambda f, k: np.sin(D[:, 1] * f + np.sin(D[:, 0] * 40 + D[:, 2] * 55) * k); D += N * (.0011 * r(330, 1.3) * np.exp(-((D[:, 1] - t - .05) / .03) ** 2) + .0007 * r(210, 1.6) * np.exp(-((D[:, 1] - jo) / .035) ** 2) * (D[:, 2] < J['LeftLeg'][0][2]))[:, None]; cx = D[:, 1] > cintura - faixa_; A2 = viz(G, len(D)); cs = np.clip(A2 @ (A2 @ cx.astype(float)), 0, 1); D += N * (.0022 * cs)[:, None]; l = max(beira(G), key=lambda l: D[l].mean(0)[1]); d = D[l].copy(); cs_ = canelado(d - [0, faixa_ * .9, 0], (0, 1, 0), faixa_ * .92, C, 160, 1.0, 0.); q = C.fora(cs_[0], 0); cs_ = (q[0] + q[1] * .0062, cs_[1]); return {'calca': (D, G), 'cos': cs_}
+    D, G = divide(Q, F); _, N = C.fora(D, 0); t = J['LeftFoot'][0][1]; jo = J['LeftLeg'][0][1]; r = lambda f, k: np.sin(D[:, 1] * f + np.sin(D[:, 0] * 40 + D[:, 2] * 55) * k); D += N * (.0011 * r(330, 1.3) * np.exp(-((D[:, 1] - t - .05) / .03) ** 2) + .0007 * r(210, 1.6) * np.exp(-((D[:, 1] - jo) / .035) ** 2) * (D[:, 2] < J['LeftLeg'][0][2]))[:, None]; cx = D[:, 1] > cintura - faixa_; A2 = viz(G, len(D)); cs = np.clip(A2 @ (A2 @ cx.astype(float)), 0, 1); D += N * (.0022 * cs)[:, None]; l = max(beira(G), key=lambda l: D[l].mean(0)[1]); d = D[l].copy(); cs_ = canelado(d - [0, faixa_ * .9, 0], (0, 1, 0), faixa_ * .92, C, 160, 1.0, 0.); q = C.fora(cs_[0], 0); cs_ = (q[0] + q[1] * np.interp(cs_[0][:, 1], [cs_[0][:, 1].min(), cs_[0][:, 1].min() + .012], [.0040, .0062])[:, None], cs_[1]); G = [q for q in G if max(D[a][1] for a in q) < cintura - .014]; return {'calca': (D, G), 'cos': cs_}
 def tenis(V, lado, C, cano=.085):
     """tênis: sola em camadas, cabedal, língua, cadarço, reforços. lado 1 = esquerdo"""
     g = W('LeftFoot', 'LeftToe') if lado > 0 else W('RightFoot', 'RightToe'); p = V[g > .6]; ta = ossos(V)[('Left' if lado > 0 else 'Right') + 'Foot'][0]; pf = p[p[:, 1] < p[:, 1].min() + .05]; dz = pf[pf[:, 2] > np.quantile(pf[:, 2], .9)].mean(0) - pf[pf[:, 2] < np.quantile(pf[:, 2], .1)].mean(0); ang = np.arctan2(dz[0], dz[2]); c, s = np.cos(ang), np.sin(ang); R_ = np.array([[c, 0, -s], [0, 1, 0], [s, 0, c]]); q = (p - ta) @ R_.T; z0, z1 = q[:, 2].min() - .010, q[:, 2].max() + .012; y0 = q[:, 1].min() - .030; comp = z1 - z0; n, m = 40, 30; larg = lambda t: np.interp(t, [0, .06, .2, .42, .62, .78, .90, .97, 1], [.012, .027, .034, .034, .042, .046, .039, .024, .008]); cen = lambda t: -lado * .004 + lado * .010 * np.sin(np.pi * np.clip((t - .25) / .75, 0, 1)) * -1
@@ -63,6 +63,7 @@ def tenis(V, lado, C, cano=.085):
             t = (j + .5) / (nz - 1); a = (i + .5) / (na - 1)
             if .075 < t < .40 and .27 < a < .73: continue
             Fu.append((j * na + i, j * na + i + 1, (j + 1) * na + i + 1, (j + 1) * na + i))
+    Fu.append(tuple(range(na)))
     Uv = np.array(U); R['cabedal'] = (volta(Uv), Fu)
     sup = lambda t, a, e=0: (lambda j, i: volta((Uv[j * na + i] + (np.array([np.cos(a * np.pi) * .5, np.sin(a * np.pi), .15]) * e))[None])[0])(int(round(t * (nz - 1))), int(round(a * (na - 1))))
     pt = lambda t, a, e: np.array([cen(t) + larg(t) * .985 * np.cos(a * np.pi) * (1 - .42 * (np.sin(a * np.pi) ** (.62 if t > .45 else .5)) ** 2), 0, 0])
@@ -74,12 +75,69 @@ def tenis(V, lado, C, cano=.085):
     for i in range(36): a = i / 36 * 2 * np.pi; t = .2375 + .165 * np.sin(a); x = np.cos(a) * larg(.25) * .74; an.append([cen(.25) + x, y0 + topo(t) * 1.05 + .004 - .010 * abs(np.cos(a)) + .010 * max(0, -np.sin(a)) ** 2, z0 + comp * t])
     an = volta(np.array(an)); R['colarinho'] = tubo(np.vstack([an, an[:2]]), .0062, 10, False); Li = []
     for j in range(10):
-        for i in range(9): s_ = j / 9; x = (i / 8 * 2 - 1); Li.append([cen(.5) + x * (.020 - .003 * s_), y0 + topo(.52 - .17 * s_) * 1.05 + .004 + .030 * s_ ** 2 - .006 * x * x, z0 + comp * (.56 - .19 * s_)])
+        for i in range(9): s_ = j / 9; x = (i / 8 * 2 - 1); Li.append([cen(.5) + x * (.020 - .003 * s_), y0 + topo(.52 - .17 * s_) * 1.05 + .004 + .016 * s_ ** 2 - .006 * x * x, z0 + comp * (.56 - .19 * s_)])
     R['lingua'] = (volta(np.array(Li)), [(j * 9 + i, j * 9 + i + 1, (j + 1) * 9 + i + 1, (j + 1) * 9 + i) for j in range(9) for i in range(8)]); return R
 def poe_pose(V, Wm, J, giros, mexe=None):
     """dobra as juntas: giros = {osso: (rx, ry, rz) em graus}; Wm = pesos dos vértices"""
     n, _ = pesos(); M = {}
     def mat(k):
         if k in M: return M[k]
-        h, pai = J[k]; g = giros.get(k, (0, 0, 0)); a, b, c = np.radians(g); X = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]); Y = np.array([[np.cos(b), 0, np.sin(b)], [0, 1, 0], [-np.sin(b), 0, np.cos(b)]]); Z = np.array([[np.cos(c), -np.sin(c), 0], [np.sin(c), np.cos(c), 0], [0, 0, 1]]); R = Z @ Y @ X; T = np.eye(4); T[:3, :3] = R; T[:3, 3] = h - R @ h; M[k] = (mat(pai) @ T) if pai in J else T; return M[k]
+        h, pai = J[k]; g = giros.get(k, (0, 0, 0)); R = np.asarray(g, float)
+        if R.shape == (3, 3): T = np.eye(4); T[:3, :3] = R; T[:3, 3] = h - R @ h; M[k] = (mat(pai) @ T) if pai in J else T; return M[k]
+        a, b, c = np.radians(g); X = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]); Y = np.array([[np.cos(b), 0, np.sin(b)], [0, 1, 0], [-np.sin(b), 0, np.cos(b)]]); Z = np.array([[np.cos(c), -np.sin(c), 0], [np.sin(c), np.cos(c), 0], [0, 0, 1]]); R = Z @ Y @ X; T = np.eye(4); T[:3, :3] = R; T[:3, 3] = h - R @ h; M[k] = (mat(pai) @ T) if pai in J else T; return M[k]
     A = np.stack([mat(k) for k in n]); B = np.einsum('ij,jkl->ikl', Wm, A); return np.einsum('ikl,il->ik', B, np.c_[V, np.ones(len(V))])[:, :3]
+
+def alisa_z(P, sel, sig, h=.004):
+    """alisa a frente do tronco como um relevo visto de frente: não depende de quantos pontos a malha tem ali"""
+    from scipy.interpolate import griddata; from scipy.ndimage import gaussian_filter, map_coordinates
+    Q = P[sel]; x0, y0 = Q[:, 0].min(), Q[:, 1].min(); nx, ny = int(np.ptp(Q[:, 0]) / h) + 2, int(np.ptp(Q[:, 1]) / h) + 2; X, Y = np.meshgrid(x0 + np.arange(nx) * h, y0 + np.arange(ny) * h); Z = griddata(Q[:, :2], Q[:, 2], (X, Y)); m = np.isfinite(Z); Z = np.where(m, Z, 0); k = sig / h; G = gaussian_filter(Z, k) / np.maximum(gaussian_filter(m * 1., k), 1e-6); z = P[:, 2].copy(); z[sel] = map_coordinates(G, [(Q[:, 1] - y0) / h, (Q[:, 0] - x0) / h], order=1, mode='nearest'); return z
+def bolso_limpo(D, c, yb, alto=.150, base=.112, topo=.070, nx=40, ny=26):
+    """bolso canguru de pano inteiro, com a boca cortada na diagonal"""
+    from scipy.interpolate import griddata; m = (D[:, 2] > c[2]) & (abs(D[:, 0]) < .2) & (D[:, 1] > yb - .03) & (D[:, 1] < yb + alto + .04); V = []
+    for j in range(ny):
+        t = j / (ny - 1); l = base if t < .28 else base + (topo - base) * ((t - .28) / .72) ** .9
+        for i in range(nx): V.append([(i / (nx - 1) * 2 - 1) * l, yb + alto * t])
+    V = np.array(V); z = griddata(D[m][:, :2], D[m][:, 2], V, method='linear'); n = griddata(D[m][:, :2], D[m][:, 2], V, method='nearest'); z = np.where(np.isfinite(z), z, n).reshape(ny, nx)
+    from scipy.ndimage import gaussian_filter; z = gaussian_filter(z, 2.2, mode="nearest") + .0075 + .004 * np.sin(np.pi * np.linspace(0, 1, ny))[:, None]; return np.c_[V, z.ravel()], [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]
+def liso_no_peito(D, G, C, J, voltas=60, folga=.016):
+    """o pano de moletom não marca o corpo: passa reto de um lado ao outro do peito"""
+    y0 = J['Spine1'][0][1] - .01; y1 = J['LeftArm'][0][1]; c = J['Spine2'][0]; w = S(y0 - .03, y0 + .03, D[:, 1]) * S(y1 + .02, y1 - .05, D[:, 1]) * S(c[2] - .01, c[2] + .05, D[:, 2]) * S(.19, .14, abs(D[:, 0])); A = viz(G, len(D)); Q = D.copy(); frente = D[:, 2] * 0
+    # perfil liso: em cada altura, a frente vira um arco único entre as axilas
+    for y in np.linspace(y0 - .03, y1 + .02, 40):
+        m = (abs(D[:, 1] - y) < .006) & (w > .02)
+        if m.sum() < 4: continue
+        x = D[m, 0]; z = D[m, 2]; zm = np.quantile(z, .93); arco = zm + .004 - (np.clip(abs(x) / .15, 0, 1) ** 2.6) * (zm - c[2] - .02) * .75; Q[m, 2] = np.maximum(z, arco)
+    D = D + (Q - D) * w[:, None]
+    for _ in range(voltas): q = D * .4 + (A @ D) * .6; D = D + (q - D) * w[:, None]; r = C.fora(D, folga * .6)[0]; D = D + (r - D) * w[:, None]
+    s = np.nonzero((D[:, 2] > c[2] - .01) & (abs(D[:, 0]) < .21) & (D[:, 1] > y0 - .07) & (D[:, 1] < y1 + .05))[0]; z = alisa_z(D, s, .016); D[:, 2] += (z - D[:, 2]) * w; return D
+def sem_marca(V, BF, J, voltas=90):
+    """corpo de prova da roupa: peito liso e sem pontas, só para o pano cair em cima"""
+    A = viz(BF, len(V)); c = J['Spine2'][0]; y0 = J['Spine1'][0][1] - .04; y1 = J['LeftArm'][0][1]; w = S(y0 - .03, y0 + .04, V[:, 1]) * S(y1 + .01, y1 - .06, V[:, 1]) * S(c[2] - .02, c[2] + .03, V[:, 2]) * S(.19, .13, abs(V[:, 0])); ix = np.unique(np.concatenate([np.array(q) for q in BF])); m = np.zeros(len(V)); m[ix] = 1; w = (w * m)[:, None]; Q = V.copy()
+    for _ in range(voltas): Q = Q + ((A @ Q) - Q) * w * .8
+    s = np.nonzero((m > 0) & (V[:, 2] > c[2] - .01) & (abs(V[:, 0]) < .21) & (V[:, 1] > y0 - .07) & (V[:, 1] < y1 + .05))[0]; z = alisa_z(Q, s, .024); Q[:, 2] += (z - Q[:, 2]) * w[:, 0]; return Q
+def barra_limpa(a, C, folga, n=180):
+    """refaz a barra por fora da calça: anéis lisos, canelado regular e a beirada dobrada para dentro"""
+    R = C.fora(a, folga)[0].reshape(-1, n, 3); K = len(R); O = []
+    for j in range(K - 1):
+        q = R[j]; y = a.reshape(-1, n, 3)[j, :, 1].mean()
+        for _ in range(10): q = (np.roll(q, 1, 0) + q * 2 + np.roll(q, -1, 0)) / 4
+        r = q - q.mean(0); r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True); q = q + r * (.0016 * (np.arange(n) % 2 * 2 - 1) * (0 < j < K - 2))[:, None]; q[:, 1] = y; O.append(q)
+    O.append(O[-1] - r * .007 + [0, .001, 0]); q = O[0]; r = q - q.mean(0); r[:, 1] = 0; r /= np.linalg.norm(r, axis=1, keepdims=True); O[0] = q - r * .009 + [0, .022, 0]; return np.vstack(O)
+def calca_larga(V, BF, C, cintura, folga=(.010, .020, .026), sobra=.06):
+    """jeans ou calça cargo: folga crescente até a barra, dobras atrás do joelho e no tornozelo"""
+    J = ossos(V); t = J['LeftFoot'][0][1]; ok = (V[:, 1] < cintura) & (W('Foot', 'Toe') < .75) & (W('Hand', 'Arm') < .1); P, F, u = recorta(V, BF, ok); P = apara(P, F, cintura); fo = np.interp(P[:, 1], [t, J['LeftLeg'][0][1], J['LeftUpLeg'][0][1], cintura], [folga[2], folga[1] + .003, folga[1], folga[0]]); P = solta(P, F, C, fo, 30)
+    for l in beira(F):
+        if P[l].mean(0)[1] < t + .1: P[l, 1] = t - .012
+    # perna reta: abaixo do joelho o pano não segue a batata
+    for h, s_ in (('Left', 1), ('Right', -1)):
+        k, a = J[h + 'Leg'][0], J[h + 'Foot'][0] - [0, .012, 0]; m = (P[:, 0] * s_ > 0) & (P[:, 1] < k[1] + .12); q = np.clip((k[1] - P[:, 1]) / (k[1] - a[1]), -1, 1); ce = k + (a - k) * np.clip(q, -.3, 1)[:, None] + [0, 0, -.004]; d = P - ce; d[:, 1] = 0; r = np.linalg.norm(d, axis=1, keepdims=True); alvo = np.interp(q, [-.3, 0, .5, 1], [.088, .080, .080, .080])[:, None]; w = (S(-.35, .1, q) * m)[:, None]; novo = ce + d / np.maximum(r, 1e-6) * np.maximum(alvo, np.minimum(r, alvo * 1.08)); novo[:, 1] = P[:, 1]; P = P + (novo - P) * w
+    for l in beira(F):
+        if P[l].mean(0)[1] < t + .1:
+            for _ in range(8): P[l] = (np.roll(P[l], 1, 0) + P[l] * 2 + np.roll(P[l], -1, 0)) / 4
+    D, G = divide(P, F); A = viz(G, len(D)); y = D[:, 1]; pin = S(cintura - .10, cintura - .03, y); ba = [l for l in beira(G) if D[l].mean(0)[1] < t + .1]
+    for l in ba: pin[l] = 1
+    D = simula(D, G, V, BF, pin * (pin > .05), sobra, rigido=14)
+    for _ in range(2): D = D * .6 + (A @ D) * .4
+    D = C.fora(D, .005)[0]; cs = np.clip((D[:, 1] - cintura + .045) / .004, 0, 1); _, N = C.fora(D, 0); D += N * (.0018 * cs)[:, None]; R = {'jeans': (D, G)}
+    for i, l in enumerate(ba): c = D[l].mean(0); R['bainha' + ('E' if c[0] > 0 else 'D')] = (np.vstack([D[l], c + (D[l] - c) * .90 + [0, .004, 0]]), [(a, (a + 1) % len(l), (a + 1) % len(l) + len(l), a + len(l)) for a in range(len(l))])
+    return R
